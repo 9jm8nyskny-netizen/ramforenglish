@@ -101,6 +101,17 @@ svg{display:block}
 .pop::before{content:"";position:absolute;bottom:100%;left:50%;transform:translateX(-50%);border:10px solid transparent;border-bottom-color:var(--c)}
 .pop.locked::before{border-bottom-color:var(--line)}
 
+.lvlhead{display:flex;gap:14px;align-items:center;padding:16px;border:2px solid var(--line);border-radius:18px;margin-top:10px;background:linear-gradient(120deg,#fff 0%,var(--soft) 100%)}
+.lvlhead.locked{opacity:.75}
+.lvlbadge{width:62px;height:62px;border-radius:18px;background:var(--fg);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;flex:none;box-shadow:0 4px 0 #222}
+.lvlhead.locked .lvlbadge{background:#c9c9c9;box-shadow:0 4px 0 #aaa}
+.lvlt{display:grid;gap:3px;min-width:0;flex:1}
+.lvlt b{font-size:19px}
+.lvlt > span{color:var(--muted);font-size:14px}
+.lvlt small{color:var(--muted);font-size:12.5px}
+.lvlbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}
+.lvlbar i{display:block;height:100%;background:var(--green);border-radius:6px}
+
 /* Player */
 .player{position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 .ptop{display:flex;align-items:center;gap:16px;max-width:1000px;width:100%;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
@@ -421,9 +432,68 @@ const UNITS=[
    tip:"Turn left = لف يسار، Go straight = سيدا / على طول.",
    q:[["___ is the airport?",["What","Where","Who"],1,"Where للسؤال عن المكان."],["How much ___ these shoes?",["is","are","am"],1,"shoes جمع فنستخدم are."],["The bank is next ___ the school.",["to","at","in"],0,"next to = بجانب."]]},
   dialog:{title:"وين البنك؟",lines:[["A","Excuse me, where is the bank?","لو سمحت، وين البنك؟"],["B","Go straight, then turn left.","امشِ على طول، بعدين لف يسار."],["B","It's next to the mosque.","جنب المسجد."],["A","Is it far?","بعيد؟"],["B","No, it's near. About five minutes.","لا، قريب. تقريباً خمس دقايق."],["A","Thank you very much!","شكراً جزيلاً!"]]}}
+,
+ {id:9,ar:"أحداث الماضي",en:"Past Events",
+  words:[["Went","ذهب (ماضي go)","I went to Jeddah last week."],["Saw","رأى (ماضي see)","We saw a good movie."],["Ate","أكل (ماضي eat)","She ate breakfast at seven."],["Bought","اشترى (ماضي buy)","He bought a new phone."],["Visited","زار","I visited my uncle."],["Played","لعب","They played football."],["Watched","شاهد","We watched the match."],["Stayed","بقي / أقام","I stayed at home."],["Last night","البارحة بالليل","I slept early last night."],["Last week","الأسبوع الماضي","She traveled last week."],["Ago","قبل (مدة)","I moved here two years ago."],["Weekend","نهاية الأسبوع","How was your weekend?"],["Was / Were","كان / كانوا","The trip was great."],["Did","فعل مساعد للماضي","Did you call him?"]],
+  grammar:{title:"الماضي البسيط",en:"Past simple",intro:"نستخدمه لشيء حصل وانتهى. الأفعال المنتظمة نضيف لها ed، وبعض الأفعال لها شكل خاص لازم ينحفظ. في النفي والسؤال نستخدم did والفعل يرجع لأصله.",
+   rows:[["I worked yesterday.","اشتغلت أمس","+ed"],["She played tennis.","لعبت تنس","+ed"],["We went to the beach.","رحنا البحر","go ← went"],["He bought a car.","اشترى سيارة","buy ← bought"],["I didn't see him.","ما شفته","نفي"],["Did you eat?","أكلت؟","سؤال"]],
+   tip:"بعد did و didn't يرجع الفعل لأصله: Did you go? وليس Did you went?",
+   q:[["Yesterday I ___ to the market.",["go","went","goes"],1,"go في الماضي تصير went."],["She ___ the movie last night.",["watched","watch","watches"],0,"فعل منتظم نضيف له ed."],["___ you call your mother?",["Do","Did","Was"],1,"للسؤال في الماضي نستخدم Did."]]},
+  dialog:{title:"كيف كانت إجازتك؟",lines:[["A","How was your weekend?","كيف كانت نهاية أسبوعك؟"],["B","It was great! I went to Abha with my family.","كانت رائعة! رحت أبها مع عائلتي."],["A","Really? What did you do there?","صدق؟ وش سويتوا هناك؟"],["B","We visited the mountains and ate local food.","زرنا الجبال وأكلنا أكل شعبي."],["A","Did you take photos?","صورتوا؟"],["B","Yes, I took a lot of photos.","إيه، صورت صور كثيرة."]]}},
+ {id:10,ar:"العمل والوظائف",en:"Jobs & Work",
+  words:[["Job","وظيفة","I have a new job."],["Office","مكتب","My office is on the third floor."],["Manager","مدير","The manager is in a meeting."],["Employee","موظف","She is a good employee."],["Meeting","اجتماع","The meeting starts at nine."],["Salary","راتب","My salary is paid monthly."],["Customer","عميل","The customer is waiting."],["Shift","وردية","I work the morning shift."],["Busy","مشغول","I'm busy right now."],["Email","بريد إلكتروني","Please send me an email."],["Call","يتصل / مكالمة","Can I call you later?"],["Teacher","معلم","My brother is a teacher."],["Engineer","مهندس","She is an engineer."],["Doctor","طبيب","The doctor is very kind."]],
+  grammar:{title:"المضارع المستمر",en:"Present continuous",intro:"نستخدمه لشيء يحصل الحين. نكوّنه من am أو is أو are مع الفعل + ing.",
+   rows:[["I am working now.","أنا أشتغل الحين","I am"],["She is talking on the phone.","هي تتكلم بالجوال","she is"],["They are having a meeting.","عندهم اجتماع الحين","they are"],["I'm not sleeping.","أنا ما أنام","نفي"],["Are you working today?","تشتغل اليوم؟","سؤال"],["What are you doing?","وش تسوي؟","سؤال"]],
+   tip:"كلمات تدل عليه: now و right now و at the moment.",
+   q:[["She ___ working now.",["am","is","are"],1,"she تأخذ is."],["They are ___ a meeting.",["have","having","has"],1,"بعد are يجي الفعل + ing."],["What ___ you doing?",["is","am","are"],2,"you تأخذ are."]]},
+  dialog:{title:"اتصال من المدير",lines:[["A","Hi Khalid, are you busy right now?","هلا خالد، مشغول الحين؟"],["B","A little. I'm answering customer emails.","شوي. أرد على إيميلات العملاء."],["A","We have a meeting at two o'clock.","عندنا اجتماع الساعة ثنتين."],["B","No problem. I'll be there.","ما في مشكلة. بكون موجود."],["A","Great. Please bring the sales report.","ممتاز. لو سمحت جيب تقرير المبيعات."],["B","Sure, I'm finishing it now.","أكيد، أخلصه الحين."]]}},
+ {id:11,ar:"السفر والمواصلات",en:"Travel & Transport",
+  words:[["Ticket","تذكرة","I booked a ticket."],["Flight","رحلة طيران","The flight is at ten."],["Passport","جواز سفر","Don't forget your passport."],["Hotel","فندق","We stayed in a nice hotel."],["Taxi","تاكسي","Let's take a taxi."],["Bus","باص","The bus is late."],["Train","قطار","The train to Makkah is fast."],["Luggage","أمتعة / شنط","My luggage is heavy."],["Arrive","يصل","We arrive at night."],["Leave","يغادر","The bus leaves at eight."],["Trip","رحلة","Have a nice trip!"],["Book a room","يحجز غرفة","I want to book a room."],["Map","خريطة","Look at the map."],["Vacation","إجازة","We are on vacation."]],
+  grammar:{title:"المستقبل بـ going to",en:"Future: going to",intro:"نستخدم am أو is أو are مع going to + الفعل للخطط اللي قررناها من قبل.",
+   rows:[["I'm going to travel next week.","بسافر الأسبوع الجاي","خطة"],["She is going to visit London.","بتزور لندن","she is"],["We are going to stay in a hotel.","بنسكن في فندق","we are"],["I'm not going to drive.","ما راح أسوق","نفي"],["Are you going to take a taxi?","بتاخذ تاكسي؟","سؤال"]],
+   tip:"بعد going to يجي الفعل بأصله بدون أي إضافة: going to travel.",
+   q:[["I'm going ___ book a hotel.",["to","for","at"],0,"going to + الفعل."],["They ___ going to travel by train.",["is","are","am"],1,"they تأخذ are."],["She is going to ___ her family.",["visits","visit","visited"],1,"بعد to يجي الفعل بأصله."]]},
+  dialog:{title:"في المطار",lines:[["A","Good morning. Your passport and ticket, please.","صباح الخير. جوازك وتذكرتك لو سمحت."],["B","Here you are.","تفضل."],["A","Are you going to check in any luggage?","بتشحن شنط؟"],["B","Yes, one bag.","إيه، شنطة وحدة."],["A","Your flight leaves from gate twelve.","رحلتك تطلع من البوابة ١٢."],["B","Thank you. What time is boarding?","شكراً. متى الصعود للطيارة؟"],["A","At nine thirty. Have a nice trip!","الساعة تسع ونص. رحلة سعيدة!"]]}},
+ {id:12,ar:"الصحة والجسم",en:"Health & Body",
+  words:[["Head","رأس","My head hurts."],["Stomach","بطن / معدة","I have a stomach ache."],["Back","ظهر","My back hurts."],["Tooth","سن","My tooth hurts."],["Fever","حرارة","He has a fever."],["A cold","زكام","I have a cold."],["Cough","كحة","She has a bad cough."],["Medicine","دواء","Take this medicine."],["Pharmacy","صيدلية","The pharmacy is open."],["Appointment","موعد","I have an appointment at four."],["Tired","تعبان","I feel tired."],["Sick","مريض","He is sick today."],["Healthy","صحي","Eat healthy food."],["Rest","يرتاح","You need to rest."]],
+  grammar:{title:"النصيحة بـ should",en:"should / shouldn't",intro:"نستخدم should للنصيحة، و shouldn't للنهي. بعدها يجي الفعل بأصله.",
+   rows:[["You should rest.","المفروض ترتاح","نصيحة"],["You should drink water.","لازم تشرب موية","نصيحة"],["You shouldn't eat too much sugar.","لا تاكل سكر كثير","نهي"],["He should see a doctor.","المفروض يشوف دكتور","he"],["Should I take medicine?","آخذ دواء؟","سؤال"]],
+   tip:"should ما تتغير مع he أو she: He should وليس He shoulds.",
+   q:[["You look tired. You ___ rest.",["should","shouldn't","are"],0,"للنصيحة نستخدم should."],["You ___ eat fast food every day.",["should","shouldn't","do"],1,"للنهي نستخدم shouldn't."],["He should ___ a doctor.",["sees","see","seeing"],1,"بعد should الفعل بأصله."]]},
+  dialog:{title:"عند الطبيب",lines:[["A","What's the problem?","وش المشكلة؟"],["B","I have a headache and a fever.","عندي صداع وحرارة."],["A","Since when?","من متى؟"],["B","Since yesterday morning.","من أمس الصبح."],["A","You should rest and drink a lot of water.","لازم ترتاح وتشرب موية كثير."],["B","Should I take any medicine?","آخذ أي دواء؟"],["A","Yes, take this twice a day.","إيه، خذ هذا مرتين في اليوم."]]}},
+ {id:13,ar:"التسوق والملابس",en:"Shopping & Clothes",
+  words:[["Shirt","قميص","I like this shirt."],["Shoes","حذاء","These shoes are comfortable."],["Dress","فستان","She bought a red dress."],["Jacket","جاكيت","Take your jacket, it's cold."],["Size","مقاس","What size do you need?"],["Price","سعر","The price is good."],["Discount","خصم","Is there a discount?"],["Pay","يدفع","Can I pay by card?"],["Cash","كاش / نقداً","I'll pay cash."],["Try on","يجرب (الملابس)","Can I try it on?"],["Big","كبير","This bag is too big."],["Small","صغير","The shirt is small."],["Bigger","أكبر","Do you have a bigger size?"],["Cheaper","أرخص","This one is cheaper."]],
+  grammar:{title:"المقارنة",en:"Comparatives",intro:"للمقارنة بين شيئين: الصفة القصيرة نضيف لها er، والطويلة نضع قبلها more، وبعدها نقول than.",
+   rows:[["cheap → cheaper","رخيص ← أرخص","+er"],["big → bigger","كبير ← أكبر","+ger"],["This shirt is cheaper than that one.","هذا القميص أرخص من ذاك","than"],["expensive → more expensive","غالي ← أغلى","more"],["The jacket is more expensive than the shirt.","الجاكيت أغلى من القميص","more … than"],["good → better","زين ← أحسن","شاذ"]],
+   tip:"good تصير better و bad تصير worse، وهذي لازم تنحفظ.",
+   q:[["This bag is ___ than that one.",["cheap","cheaper","more cheap"],1,"صفة قصيرة نضيف لها er."],["The dress is more ___ than the shirt.",["expensive","expensiver","expensives"],0,"الصفة الطويلة نضع قبلها more."],["This phone is ___ than my old one.",["gooder","more good","better"],2,"good تصير better."]]},
+  dialog:{title:"في محل الملابس",lines:[["A","Can I help you?","أقدر أساعدك؟"],["B","Yes, I'm looking for a jacket.","إيه، أدور جاكيت."],["A","What size do you need?","وش مقاسك؟"],["B","Medium. Can I try this one on?","ميديم. أقدر أجرب هذا؟"],["A","Of course. The fitting room is over there.","أكيد. غرفة القياس هناك."],["B","It's nice, but do you have a cheaper one?","حلو، بس عندكم أرخص منه؟"],["A","Yes, this one is cheaper and it has a discount.","إيه، هذا أرخص وعليه خصم."]]}},
+ {id:14,ar:"البيت",en:"Home",
+  words:[["House","بيت","Our house is big."],["Room","غرفة","My room is small."],["Kitchen","مطبخ","Mom is in the kitchen."],["Bathroom","حمام","Where is the bathroom?"],["Bedroom","غرفة نوم","The bedroom has two beds."],["Living room","الصالة","We watch TV in the living room."],["Window","نافذة","Open the window, please."],["Bed","سرير","The bed is comfortable."],["Sofa","كنبة","Sit on the sofa."],["Fridge","ثلاجة","The juice is in the fridge."],["Upstairs","فوق (الدور العلوي)","My room is upstairs."],["Under","تحت","The cat is under the table."],["Next to","بجانب","The lamp is next to the bed."],["Between","بين","The bank is between the school and the mosque."]],
+  grammar:{title:"There is و There are",en:"There is / There are",intro:"نستخدم There is للمفرد و There are للجمع، عشان نقول إن الشيء موجود في مكان.",
+   rows:[["There is a sofa in the living room.","فيه كنبة في الصالة","مفرد"],["There are two bedrooms.","فيه غرفتين نوم","جمع"],["Is there a kitchen?","فيه مطبخ؟","سؤال"],["There isn't a garden.","ما فيه حديقة","نفي"],["The keys are on the table.","المفاتيح على الطاولة","on"],["The shoes are under the bed.","الحذاء تحت السرير","under"]],
+   tip:"مع الجمع نستخدم are: There are three rooms.",
+   q:[["There ___ a fridge in the kitchen.",["is","are","am"],0,"fridge مفرد."],["There ___ four chairs.",["is","are","be"],1,"chairs جمع."],["The cat is ___ the bed.",["under","between","at"],0,"under = تحت."]]},
+  dialog:{title:"شقة للإيجار",lines:[["A","Hello, I'm calling about the apartment for rent.","هلا، أتصل بخصوص الشقة اللي للإيجار."],["B","Yes, it's still available.","إيه، لسه متاحة."],["A","How many bedrooms are there?","كم غرفة نوم فيها؟"],["B","There are three bedrooms and two bathrooms.","فيها ثلاث غرف نوم وحمامين."],["A","Is there a big kitchen?","فيها مطبخ كبير؟"],["B","Yes, and it's next to the living room.","إيه، وجنب الصالة."],["A","Great. Can I see it tomorrow?","ممتاز. أقدر أشوفها بكرة؟"]]}},
+ {id:15,ar:"الهوايات ووقت الفراغ",en:"Hobbies & Free Time",
+  words:[["Swimming","سباحة","I love swimming."],["Reading","قراءة","Reading is my hobby."],["Cooking","طبخ","She enjoys cooking."],["Drawing","رسم","He is good at drawing."],["Gym","نادي رياضي","I go to the gym every day."],["Running","جري","Running is good for you."],["Camping","تخييم","We go camping in winter."],["Fishing","صيد السمك","My father likes fishing."],["Video games","ألعاب الفيديو","My son plays video games."],["Hobby","هواية","What is your hobby?"],["Free time","وقت الفراغ","What do you do in your free time?"],["Enjoy","يستمتع","I enjoy reading."],["Hate","يكره","I hate waiting."],["Can","يقدر / يعرف","I can swim."]],
+  grammar:{title:"like + ing و can",en:"like / love / hate + -ing, can",intro:"بعد like و love و hate و enjoy نضيف ing للفعل. و can للقدرة، وبعدها الفعل بأصله.",
+   rows:[["I like reading.","أحب القراءة","like + ing"],["She loves cooking.","تموت في الطبخ","love + ing"],["He hates waiting.","يكره الانتظار","hate + ing"],["I can swim.","أقدر أسبح","can"],["I can't drive.","ما أقدر أسوق","can't"],["Can you cook?","تعرف تطبخ؟","سؤال"]],
+   tip:"can ما يجي بعدها to: I can swim وليس I can to swim.",
+   q:[["I enjoy ___ books.",["read","reading","reads"],1,"بعد enjoy نستخدم ing."],["She can ___ very fast.",["runs","running","run"],2,"بعد can الفعل بأصله."],["He hates ___ early.",["waking up","wake up","wakes up"],0,"بعد hate نستخدم ing."]]},
+  dialog:{title:"وقت الفراغ",lines:[["A","What do you do in your free time?","وش تسوي في وقت فراغك؟"],["B","I love swimming and reading.","أحب السباحة والقراءة."],["A","Can you swim well?","تعرف تسبح زين؟"],["B","Yes, I go to the pool every Saturday.","إيه، أروح المسبح كل سبت."],["A","I can't swim, but I enjoy camping.","أنا ما أعرف أسبح، بس أستمتع بالتخييم."],["B","Camping sounds fun!","التخييم شكله ممتع!"]]}},
+ {id:16,ar:"الخطط والدعوات",en:"Plans & Invitations",
+  words:[["Invite","يعزم / يدعو","I want to invite you."],["Party","حفلة","There is a party on Friday."],["Wedding","زواج / عرس","My cousin's wedding is next month."],["Birthday","عيد ميلاد","Happy birthday!"],["Free","فاضي","Are you free tonight?"],["Maybe","يمكن","Maybe next time."],["Of course","أكيد","Of course I'll come."],["Plan","خطة","What's your plan for tomorrow?"],["Together","مع بعض","Let's go together."],["Tonight","الليلة","See you tonight."],["Next month","الشهر الجاي","We will travel next month."],["Promise","وعد / يعد","I promise I'll call you."],["Accept","يقبل","I accept your invitation."],["Sorry, I can't","آسف، ما أقدر","Sorry, I can't come."]],
+  grammar:{title:"will و Would you like to",en:"will / Would you like to…?",intro:"نستخدم will لقرار نأخذه الحين أو لوعد. و Would you like to للدعوة بأدب.",
+   rows:[["I will call you later.","بتصل عليك بعدين","will"],["I'll help you.","بساعدك","اختصار"],["It won't rain tomorrow.","ما بتمطر بكرة","won't"],["Would you like to come?","تحب تجي؟","دعوة"],["I'd love to!","يسعدني!","قبول"],["Sorry, I can't. I'm busy.","آسف، ما أقدر. مشغول.","اعتذار"]],
+   tip:"won't = will not، و I'll = I will.",
+   q:[["Don't worry, I ___ help you.",["will","am","do"],0,"للوعد نستخدم will."],["Would you like ___ come to my party?",["to","for","at"],0,"Would you like to + الفعل."],["It ___ rain tomorrow. The sky is clear.",["will","won't","isn't"],1,"won't = will not."]]},
+  dialog:{title:"دعوة لعشاء",lines:[["A","Are you free on Thursday night?","أنت فاضي ليلة الخميس؟"],["B","I think so. Why?","أظن. ليش؟"],["A","Would you like to come to dinner at my house?","تحب تجي تتعشى عندي في البيت؟"],["B","I'd love to! What time?","يسعدني! متى؟"],["A","At eight. I'll send you the location.","الساعة ثمان. بأرسل لك اللوكيشن."],["B","Great, I'll be there. Thank you!","ممتاز، بكون موجود. شكراً!"]]}}
 ];
-const PAL=[["#3fb950","#2e9140"],["#ff9600","#d67c00"],["#1cb0f6","#1690cc"],["#ce82ff","#a85fdb"],["#ff5a79","#d93d5c"],["#00b8a0","#00927f"],["#f5b400","#cc9500"],["#5b6cff","#4253d9"]];
-UNITS.forEach((u,i)=>{u.c=PAL[i][0];u.cd=PAL[i][1]});
+const PAL=[["#3fb950","#2e9140"],["#ff9600","#d67c00"],["#1cb0f6","#1690cc"],["#ce82ff","#a85fdb"],["#ff5a79","#d93d5c"],["#00b8a0","#00927f"],["#f5b400","#cc9500"],["#5b6cff","#4253d9"],
+  ["#e8743b","#c25a26"],["#2f7fe0","#2163b5"],["#11a37f","#0b7f62"],["#e05297","#b83a78"],["#8b5cf6","#6d3fd6"],["#d4a015","#a87d0b"],["#0e94b0","#0b7389"],["#ef5a4c","#c43f33"]];
+UNITS.forEach((u,i)=>{u.c=PAL[i%PAL.length][0];u.cd=PAL[i%PAL.length][1];u.lvl=u.id<=8?1:2});
+const LVL_INFO={1:["المستوى الأول","A1","مبتدئ: التحية، الأرقام، العائلة، الأكل، والروتين اليومي."],2:["المستوى الثاني","A2","ما بعد المبتدئ: الماضي، العمل، السفر، الصحة، التسوق، والخطط."]};
 const LESSONS=[];
 UNITS.forEach(u=>{const k=Math.ceil(u.words.length/2);
   LESSONS.push({key:u.id+"-1",u,type:"words",words:u.words.slice(0,k),title:"كلمات جديدة ١",icon:"star",xp:10},
@@ -718,7 +788,8 @@ function finish(){
   foot("","","متابعة",true);
   S.after=()=>{if(first){showStreak()}else closePlayer()};
 }
-const LEVELS=[[0,"مبتدئ تماماً","A0","ما عليك، كلنا بدأنا من الصفر. ابدأ من أول درس وبتتقدّم بسرعة."],[1,"مبتدئ","A1 بداية","تعرف الأساسيات. نكمّل من بعدها."],[4,"مبتدئ متوسط","A1","أساسك جيد. نقلناك لمنتصف الدورة."],[7,"مبتدئ متقدّم","A1 متقدّم","ممتاز! باقي لك القليل لتخلص المستوى."],[8,"أنهيت مستوى المبتدئين","A1 مكتمل","مستواك فوق محتوى هذه الدورة. راجع بالتدريب وبالاختبارات."]];
+const LEVELS=[[0,"مبتدئ تماماً","A0","ما عليك، كلنا بدأنا من الصفر. ابدأ من أول درس وبتتقدّم بسرعة."],[1,"مبتدئ","A1 بداية","تعرف الأساسيات. نكمّل من بعدها."],[4,"مبتدئ متوسط","A1","أساسك جيد. نقلناك لمنتصف المستوى الأول."],[7,"مبتدئ متقدّم","A1 متقدّم","ممتاز! باقي لك القليل وتخلص المستوى الأول."],
+  [8,"جاهز للمستوى الثاني","A2 بداية","خلصت أساسيات المستوى الأول. نبدأ معك المستوى الثاني."],[11,"ما بعد المبتدئ","A2","مستواك جيد. نقلناك لمنتصف المستوى الثاني."],[14,"ما بعد المبتدئ المتقدّم","A2 متقدّم","قريب جداً من إنهاء المستوى الثاني."],[16,"أنهيت المستوى الثاني","A2 مكتمل","مستواك فوق محتوى الدورة الحالي. راجع بالتدريب وبالاختبارات."]];
 function finishPlacement(){
   const secs=Math.round((Date.now()-S.start)/1000);let passed=0;
   for(const u of UNITS){if((S.ur[u.id]||0)>=2)passed++;else break}
@@ -796,13 +867,15 @@ function render(){
   document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go===view)));
   if(view==="learn")renderPath();else if(view==="practice")renderPractice();else renderProfile();
 }
+function lvlHead(l){const [t,c,d]=LVL_INFO[l],ls=LESSONS.filter(x=>x.u.lvl===l),dn=ls.filter(x=>P.done[x.key]).length,lock=l>1&&!LESSONS.filter(x=>x.u.lvl===l-1).every(x=>P.done[x.key])&&!dn;
+  return `<div class="lvlhead${lock?" locked":""}"><div class="lvlbadge en">${c}</div><div class="lvlt"><b>${t}</b><span>${d}</span><div class="lvlbar"><i style="width:${Math.round(dn/ls.length*100)}%"></i></div><small><span class="en">${dn}/${ls.length}</span> درس${lock?" · يفتح بعد إكمال المستوى السابق أو باختبار تحديد المستوى":""}</small></div></div>`}
 function renderPath(){
   const cur=currentIdx(),hr=new Date().getHours(),morning=hr>=4&&hr<12;
   const OFF=[0,-48,-72,-48,0];
   const pc=P.placed?`<button type="button" class="pcard" data-placement><span class="pic" style="background:var(--blue)">${ic("target")}</span><div><b>مستواك: ${esc(P.placed.level)}</b><span>أعد اختبار تحديد المستوى في أي وقت</span></div></button>`
     :`<button type="button" class="pcard" data-placement><span class="pic" style="background:var(--blue)">${ic("target")}</span><div><b>تعرف شوية إنجليزي؟</b><span>سوّ اختبار تحديد المستوى (دقيقتين تقريباً) ونبدأ معك من المكان المناسب.</span></div></button>`;
   $("#view").innerHTML=`<div class="path">${Object.keys(P.done).length<3||P.placed?pc:""}<p class="hello">${morning?"صباح الخير":"مساء الخير"} ياسر · ${Object.keys(P.done).length} من ${LESSONS.length} درس</p>
-    ${UNITS.map(u=>`<section style="--c:${u.c};--cd:${u.cd}"><div class="ubanner"><div><small>الوحدة ${u.id}</small><h2>${esc(u.ar)}</h2><div class="en">${esc(u.en)}</div></div>
+    ${UNITS.map((u,ui)=>`${ui===0||UNITS[ui-1].lvl!==u.lvl?lvlHead(u.lvl):""}<section style="--c:${u.c};--cd:${u.cd}"><div class="ubanner"><div><small>الوحدة ${u.id}</small><h2>${esc(u.ar)}</h2><div class="en">${esc(u.en)}</div></div>
       <button type="button" class="guide" data-guide="${u.id}">${ic("book")}الدليل</button></div>
       <div class="nodes">${LESSONS.filter(l=>l.u===u).map((l,j)=>{const i=lessonIndex(l.key),done=!!P.done[l.key],isCur=i===cur&&!done,lock=!unlocked(i);
         return `<div class="nwrap" style="transform:translateX(${OFF[j]}px)" id="n-${l.key}">${isCur?`<span class="startbub">${i===0&&!Object.keys(P.done).length?"ابدأ":"كمّل"}</span>`:""}
@@ -833,7 +906,7 @@ function renderPractice(){
   const kn=Object.keys(P.known).filter(k=>P.known[k]).length;
   $("#view").innerHTML=`<div class="view"><h1>التدريب</h1>
     <button type="button" class="pcard" data-practice><span class="pic" style="background:var(--green)">${ic("dumbbell")}</span><div><b>تدريب سريع</b><span>راجع الكلمات اللي تعلمتها. ما تخسر قلوب، وتكسب قلب و10 XP.</span></div></button>
-    <button type="button" class="pcard" data-placement><span class="pic" style="background:var(--gold)">${ic("target")}</span><div><b>اختبار تحديد المستوى</b><span>${P.placed?`آخر نتيجة: ${esc(P.placed.level)}. `:""}16 سؤال من السهل للأصعب، ويوقف بعد 3 أخطاء.</span></div></button>
+    <button type="button" class="pcard" data-placement><span class="pic" style="background:var(--gold)">${ic("target")}</span><div><b>اختبار تحديد المستوى</b><span>${P.placed?`آخر نتيجة: ${esc(P.placed.level)}. `:""}يغطي المستويين A1 و A2، من السهل للأصعب، ويوقف بعد 3 أخطاء.</span></div></button>
     <button type="button" class="pcard" id="cardsBtn"><span class="pic" style="background:var(--blue)">${ic("cards")}</span><div><b>البطاقات</b><span>اقلب البطاقة وشوف المعنى، وعلّم الكلمات اللي حفظتها.</span></div></button>
     <div class="box"><h3>كلماتي <span class="en" style="color:var(--muted);font-weight:500">(${kn})</span></h3>
       ${kn?`<div class="wordlist">${UNITS.flatMap(u=>u.words).filter(w=>P.known[w[0]]).slice(0,60).map(w=>`<div class="wrow"><button type="button" class="spk sm" data-ws="${esc(w[0])}" aria-label="استمع">${ic("spk")}</button><b class="en">${esc(w[0])}</b><span>${esc(w[1])}</span></div>`).join("")}</div>`:`<p>ابدأ أول درس وتظهر كلماتك هنا.</p>`}</div></div>`;
