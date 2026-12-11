@@ -112,6 +112,42 @@ svg{display:block}
 .lvlbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}
 .lvlbar i{display:block;height:100%;background:var(--green);border-radius:6px}
 
+.phead{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.phead p{margin:4px 0 0;color:var(--muted)}
+.pring{--v:0;width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--green) calc(var(--v)*1%),var(--line) 0);position:relative}
+.pring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff}
+.pring span{position:relative;font-weight:800;font-size:16px}
+.pcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pcat{position:relative;display:flex;gap:14px;align-items:center;text-align:start;border:2px solid var(--line);border-radius:18px;background:#fff;padding:14px;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.pcat:hover{border-color:var(--c)}
+.pcat:active{transform:translateY(4px);box-shadow:none}
+.pcat .pic{width:56px;height:56px;border-radius:16px;background:var(--c);box-shadow:0 4px 0 var(--cd);color:#fff;display:grid;place-items:center;flex:none}
+.pcat .pic svg{width:30px;height:30px}
+.pnum{position:absolute;top:8px;inset-inline-end:12px;font-weight:800;color:#d6d6d6;font-size:15px}
+.pt{display:grid;gap:2px;min-width:0;flex:1}
+.pt b{font-size:17px}
+.pt > span{color:var(--muted);font-size:13.5px}
+.pt small{color:var(--muted);font-size:12px}
+.pbar2{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}
+.pbar2 i{display:block;height:100%;background:var(--c);border-radius:5px}
+.plist2{display:grid;gap:10px}
+.prow2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:#fff;transition:border-color .2s,background .2s}
+.prow2.known{border-color:#a5ed6e;background:var(--green-soft)}
+.prow2.playing{border-color:#84d8ff;background:var(--blue-soft)}
+.ptx{display:grid;gap:2px;min-width:0}
+.ptx b{font-size:17.5px;text-align:start}
+.ptx > span{color:var(--muted);font-size:14.5px}
+.pact{display:flex;gap:6px;align-items:center}
+.spk.sm.slow{width:38px;height:38px;border-radius:12px;box-shadow:0 3px 0 var(--line)}
+.spk.sm.slow svg{width:20px;height:20px}
+.pmark{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:#fff;color:#c4c4c4;cursor:pointer;display:grid;place-items:center}
+.pmark svg{width:18px;height:18px}
+.prow2.known .pmark{background:var(--green);border-color:var(--green);color:#fff}
+.sc{font-style:normal;font-size:12.5px;font-weight:700;border-radius:20px;padding:1px 9px;justify-self:start}
+.sc.ok{background:var(--green-soft);color:var(--green-d)}.sc.mid{background:#fff3d6;color:#9a6a00}.sc.no{background:var(--red-soft);color:var(--red-d)}
+.pres:empty{display:none}
+@media (max-width:520px){.prow2{grid-template-columns:auto minmax(0,1fr)}.pact{grid-column:1/-1;justify-content:flex-end}}
+
 /* Player */
 .player{position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 .ptop{display:flex;align-items:center;gap:16px;max-width:1000px;width:100%;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
@@ -324,6 +360,7 @@ svg{display:block}
     <button type="button" class="backbtn" data-home aria-label="رجوع لشاشة البداية"><svg><use href="#i-back"/></svg><span>رجوع للبداية</span></button>
     <nav class="nav">
       <button type="button" data-go="learn"><svg><use href="#i-home"/></svg><span>التعلّم</span></button>
+      <button type="button" data-go="phrases"><svg><use href="#i-chat"/></svg><span>جمل يومية</span></button>
       <button type="button" data-go="practice"><svg><use href="#i-dumbbell"/></svg><span>التدريب</span></button>
       <button type="button" data-go="profile"><svg><use href="#i-user"/></svg><span>ملفي</span></button>
     </nav>
@@ -336,6 +373,7 @@ svg{display:block}
 </div>
 <nav class="bottomnav">
   <button type="button" data-go="learn" aria-label="التعلّم"><svg><use href="#i-home"/></svg></button>
+  <button type="button" data-go="phrases" aria-label="جمل يومية"><svg><use href="#i-chat"/></svg></button>
   <button type="button" data-go="practice" aria-label="التدريب"><svg><use href="#i-dumbbell"/></svg></button>
   <button type="button" data-go="profile" aria-label="ملفي"><svg><use href="#i-user"/></svg></button>
 </nav>
@@ -502,12 +540,36 @@ UNITS.forEach(u=>{const k=Math.ceil(u.words.length/2);
     {key:u.id+"-4",u,type:"grammar",title:"قاعدة: "+u.grammar.title,icon:"book",xp:10},
     {key:u.id+"-5",u,type:"test",title:"اختبار الوحدة",icon:"trophy",xp:20})});
 
+const PHRASES=[
+ {id:"start",ar:"بدء المحادثة",en:"Starting a conversation",desc:"جمل تفتح فيها أي كلام مع شخص",icon:"chat",c:"#3fb950",cd:"#2e9140",items:[
+  ["Hi, how are you doing?","هلا، كيف حالك؟"],["Good morning! Did you sleep well?","صباح الخير! نمت زين؟"],["Excuse me, can I ask you something?","لو سمحت، أقدر أسألك سؤال؟"],["Nice to meet you. My name is Ali.","تشرفت بمعرفتك. اسمي علي."],["Long time no see!","من زمان ما شفتك!"],["What's up?","وش الأخبار؟"],["How's it going?","كيف الأمور؟"],["Is this seat taken?","هذا الكرسي محجوز؟"],["Where are you from?","من وين أنت؟"],["What do you do for a living?","وش تشتغل؟"],["Lovely weather today, isn't it?","الجو حلو اليوم، صح؟"]]},
+ {id:"reply",ar:"الرد والتفاعل",en:"Replying",desc:"ردود سريعة تخلي المحادثة تمشي",icon:"check",c:"#1cb0f6",cd:"#1690cc",items:[
+  ["I'm good, thanks. And you?","بخير، شكراً. وأنت؟"],["Not bad.","تمام، مو بطال."],["Me too.","وأنا بعد."],["That's great!","رائع!"],["Really?","صدق؟"],["I see.","فهمت."],["No problem.","ما في مشكلة."],["You're right.","معك حق."],["I don't think so.","ما أظن."],["Sounds good!","فكرة حلوة!"],["Never mind.","ولا يهمك."]]},
+ {id:"understand",ar:"لما ما تفهم",en:"When you don't understand",desc:"تطلب إعادة أو توضيح بدون إحراج",icon:"spk",c:"#ce82ff",cd:"#a85fdb",items:[
+  ["Sorry, I don't understand.","آسف، ما فهمت."],["Could you repeat that, please?","ممكن تعيد لو سمحت؟"],["Can you speak more slowly?","ممكن تتكلم أبطأ؟"],["What does this word mean?","وش معنى هذي الكلمة؟"],["How do you say this in English?","كيف تقولها بالإنجليزي؟"],["Can you write it down?","ممكن تكتبها؟"],["I'm still learning English.","لسه أتعلم إنجليزي."],["What did you say?","وش قلت؟"],["Do you speak Arabic?","تتكلم عربي؟"],["Let me think.","خلني أفكر."]]},
+ {id:"help",ar:"طلب المساعدة",en:"Asking for help",desc:"جمل تحتاجها لما تطلب شيء أو تضيع",icon:"star",c:"#ff9600",cd:"#d67c00",items:[
+  ["Can you help me, please?","ممكن تساعدني لو سمحت؟"],["Where is the restroom?","وين دورة المياه؟"],["How much is this?","بكم هذا؟"],["Could you show me the way?","ممكن تدلني الطريق؟"],["I'm lost.","أنا ضايع."],["Can I use your phone?","أقدر أستخدم جوالك؟"],["I need a doctor.","أحتاج طبيب."],["Please call an ambulance.","اتصل بالإسعاف لو سمحت."],["Is there a pharmacy near here?","فيه صيدلية قريبة من هنا؟"],["Thank you for your help.","شكراً على مساعدتك."]]},
+ {id:"food",ar:"في المطعم والمقهى",en:"At a restaurant or café",desc:"من طلب الطاولة إلى دفع الحساب",icon:"bolt",c:"#ff5a79",cd:"#d93d5c",items:[
+  ["A table for two, please.","طاولة لشخصين لو سمحت."],["Can I see the menu?","ممكن المنيو؟"],["What do you recommend?","وش تنصحني فيه؟"],["I'd like to order, please.","أبغى أطلب لو سمحت."],["No sugar, please.","بدون سكر لو سمحت."],["Is it spicy?","هو حار؟"],["Can I have the bill, please?","الحساب لو سمحت."],["Can I pay by card?","أقدر أدفع بالبطاقة؟"],["This is delicious!","هذا لذيذ!"],["Takeaway, please.","سفري لو سمحت."]]},
+ {id:"shop",ar:"التسوق",en:"Shopping",desc:"تسأل عن السعر والمقاس وتطلب خصم",icon:"gem",c:"#00b8a0",cd:"#00927f",items:[
+  ["I'm just looking, thanks.","أتفرج بس، شكراً."],["Do you have this in another color?","عندك هذا بلون ثاني؟"],["Can I try this on?","أقدر أجربه؟"],["It's too expensive.","غالي مرة."],["Can you give me a discount?","ممكن تعطيني خصم؟"],["I'll take it.","باخذه."],["Can I return it?","أقدر أرجعه؟"],["Where is the cashier?","وين الكاشير؟"],["Do you have a smaller size?","عندك مقاس أصغر؟"],["Can I get a receipt?","ممكن فاتورة؟"]]},
+ {id:"work",ar:"في العمل",en:"At work",desc:"جمل للاجتماعات والإيميلات والزملاء",icon:"trophy",c:"#5b6cff",cd:"#4253d9",items:[
+  ["Let's start the meeting.","خلونا نبدأ الاجتماع."],["I'll send you an email.","بأرسل لك إيميل."],["Can we talk later?","نتكلم بعدين؟"],["I'm working on it.","أشتغل عليه."],["When is the deadline?","متى آخر موعد للتسليم؟"],["Good job, everyone!","شغل ممتاز يا جماعة!"],["I have a question.","عندي سؤال."],["I agree with you.","أتفق معك."],["Let me check and get back to you.","خلني أتأكد وأرد عليك."],["Sorry for the delay.","آسف على التأخير."]]},
+ {id:"phone",ar:"الهاتف والرسائل",en:"Phone & messages",desc:"ترد على مكالمة وتترك رسالة",icon:"mic",c:"#f5b400",cd:"#cc9500",items:[
+  ["Hello, who's calling?","ألو، مين معي؟"],["Can I speak to Ahmed, please?","أقدر أكلم أحمد لو سمحت؟"],["Just a moment, please.","لحظة لو سمحت."],["He's not here right now.","هو مو موجود الحين."],["Can I leave a message?","أقدر أترك رسالة؟"],["I'll call you back.","بتصل عليك بعدين."],["Sorry, wrong number.","آسف، الرقم غلط."],["The line is bad.","الخط مو واضح."],["Text me when you arrive.","أرسل لي رسالة لما توصل."],["Talk to you soon.","نتكلم قريب."]]},
+ {id:"feel",ar:"المشاعر والرأي",en:"Feelings & opinions",desc:"تعبّر عن شعورك وتهنّي وتواسي",icon:"heart",c:"#e8743b",cd:"#c25a26",items:[
+  ["I'm so happy for you!","مبسوط عشانك!"],["I'm a bit tired today.","تعبان شوي اليوم."],["Don't worry.","لا تشيل هم."],["I'm sorry to hear that.","آسف إني أسمع كذا."],["Congratulations!","مبروك!"],["I think it's a good idea.","أظنها فكرة حلوة."],["I love it!","عجبني مرة!"],["I'm not sure.","مو متأكد."],["Take care of yourself.","انتبه على نفسك."],["Good luck!","بالتوفيق!"]]},
+ {id:"bye",ar:"إنهاء المحادثة",en:"Ending a conversation",desc:"تودّع بلطف وتتفق على لقاء ثاني",icon:"flame",c:"#0e94b0",cd:"#0b7389",items:[
+  ["It was nice talking to you.","تشرفت بالحديث معك."],["I have to go now.","لازم أمشي الحين."],["See you later!","أشوفك بعدين!"],["See you tomorrow.","أشوفك بكرة."],["Have a nice day!","يومك سعيد!"],["Keep in touch!","خلنا على تواصل!"],["Let's meet again soon.","نتقابل قريب إن شاء الله."],["Say hello to your family.","سلّم على أهلك."],["Good night!","تصبح على خير!"],["Thanks for everything.","شكراً على كل شيء."]]}
+];
+
 /* ---------- State ---------- */
 const KEY="eng-duo-v1",MAXH=5,REGEN=20*60*1000;
 const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=()=>dkey(new Date());
-let P={xp:0,daily:{},goal:20,days:[],done:{},known:{},hearts:MAXH,heartAt:0,sound:true,rate:.85};
+let P={xp:0,daily:{},goal:20,days:[],done:{},known:{},phr:{},hearts:MAXH,heartAt:0,sound:true,rate:.85};
 try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r)P=Object.assign(P,r);else{const o=JSON.parse(localStorage.getItem("eng-learn-progress-v1")||"null");if(o){P.known=o.known||{};P.xp=o.xp||0;P.days=o.days||[]}}}catch(e){}
+P.phr=P.phr||{};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 function hearts(){if(P.hearts<MAXH&&P.heartAt){const n=Math.floor((Date.now()-P.heartAt)/REGEN);if(n>0){P.hearts=Math.min(MAXH,P.hearts+n);P.heartAt=P.hearts>=MAXH?0:P.heartAt+n*REGEN;save()}}return P.hearts}
 function loseHeart(){hearts();if(P.hearts===MAXH)P.heartAt=Date.now();P.hearts=Math.max(0,P.hearts-1);save()}
@@ -603,6 +665,19 @@ function build(L){
     const l=pick(u.dialog.lines.filter(x=>toks(x[1]).length<=9));out.push(exTiles(l[1],l[2],extraFor(u)));
     const w=pick(list.filter(x=>toks(x.ex).length<=7));if(w)out.push(exTiles(w.ex,null,extraFor(u)));
     const lines=u.dialog.lines;for(let i=1;i<lines.length;i++){if(lines[i-1][0]!==lines[i][0]){out.push(exNext(lines[i-1],lines[i],UNITS.filter(x=>x!==u).flatMap(x=>x.dialog.lines).map(l=>l[1])));break}}
+  }
+  if(L.phr){
+    const cat=PHRASES.find(c=>c.id===L.phr),items=cat.items.map(i=>({en:i[0],ar:i[1]})),lines=cat.items.map(i=>["A",i[0],i[1]]);
+    const extra=[...new Set(PHRASES.filter(c=>c!==cat).flatMap(c=>c.items.flatMap(i=>toks(i[0]))))];
+    shuffle(items).forEach((it,k)=>{
+      const kind=k%4;
+      if(kind===0)out.push(exTrans(["A",it.en,it.ar],lines));
+      else if(kind===1)out.push(exListen(it,items));
+      else if(kind===2&&toks(it.en).length<=8)out.push(exTiles(it.en,it.ar,extra));
+      else out.push(exPick(it,items));
+    });
+    if(SR)out.push(exSpeak(pick(items).en,""));
+    return out.map(e=>Object.assign(e,{phrase:e.say||e.ans}));
   }
   if(L.type==="placement"){
     const q=[];
@@ -729,7 +804,7 @@ function check(){
     if(ok){S.right++;S.ur[e.pu]=(S.ur[e.pu]||0)+1;sGood();foot("ok",okMsg(),"متابعة",true)}
     else{S.mist++;sBad();updHearts();foot("no",`<span class="ic">${ic("x")}</span><div><b>الإجابة الصحيحة:</b><span class="${["pick","trans"].includes(e.t)?"":"en"}">${esc(e.ans)}</span></div>`,"متابعة",true)}
     S.doneCount++;setProg();return}
-  if(ok){S.right++;S.doneCount++;sGood();if(e.word)P.known[e.word]=1;if(e.t==="tiles"||e.t==="pick")speak(e.say);
+  if(ok){S.right++;S.doneCount++;sGood();if(e.word&&!S.L.phr)P.known[e.word]=1;if(S.L.phr){const en=e.t==="trans"?e.line[1]:(e.w&&e.w.en)||e.en;if(en)P.phr[en]=1}if(e.t==="tiles"||e.t==="pick")speak(e.say);
     foot("ok",okMsg(),"متابعة",true)}
   else{S.mist++;sBad();if(S.L.type!=="practice"){loseHeart();updHearts()}
     if(!S.requeued.has(S.i)){S.requeued.add(S.queue.length);S.queue.push(Object.assign({},e,{opts:e.opts?shuffle(e.opts):e.opts,bank:e.bank?shuffle(e.bank):e.bank}))}else S.doneCount++;
@@ -865,7 +940,7 @@ function railHTML(){
 function render(){
   $("#mbar").innerHTML=`<button type="button" class="mback" data-home aria-label="رجوع لشاشة البداية"><svg><use href="#i-back"/></svg></button>`+statsHTML();$("#rail").innerHTML=railHTML();
   document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go===view)));
-  if(view==="learn")renderPath();else if(view==="practice")renderPractice();else renderProfile();
+  if(view==="learn")renderPath();else if(view==="phrases")renderPhrases();else if(view==="practice")renderPractice();else renderProfile();
 }
 function lvlHead(l){const [t,c,d]=LVL_INFO[l],ls=LESSONS.filter(x=>x.u.lvl===l),dn=ls.filter(x=>P.done[x.key]).length,lock=l>1&&!LESSONS.filter(x=>x.u.lvl===l-1).every(x=>P.done[x.key])&&!dn;
   return `<div class="lvlhead${lock?" locked":""}"><div class="lvlbadge en">${c}</div><div class="lvlt"><b>${t}</b><span>${d}</span><div class="lvlbar"><i style="width:${Math.round(dn/ls.length*100)}%"></i></div><small><span class="en">${dn}/${ls.length}</span> درس${lock?" · يفتح بعد إكمال المستوى السابق أو باختبار تحديد المستوى":""}</small></div></div>`}
@@ -893,7 +968,8 @@ function showPop(i){
   w.classList.add("open");w.appendChild(p);
 }
 document.addEventListener("click",e=>{
-  const g=e.target.closest("[data-go]");if(g){view=g.dataset.go;render();scrollTo(0,0);return}
+  const g=e.target.closest("[data-go]");if(g){phrStop=true;if(g.dataset.go==="phrases"&&view==="phrases")phrCat=null;view=g.dataset.go;render();scrollTo(0,0);return}
+  const pc=e.target.closest("[data-cat]");if(pc){phrStop=true;phrCat=pc.dataset.cat;view="phrases";render();scrollTo(0,0);return}
   const n=e.target.closest("[data-node]");if(n){sTap();showPop(+n.dataset.node);return}
   const st=e.target.closest("[data-start]");if(st){document.querySelectorAll(".pop").forEach(p=>p.remove());openPop=null;startLesson(LESSONS[+st.dataset.start]);return}
   const gd=e.target.closest("[data-guide]");if(gd){guide(UNITS[+gd.dataset.guide-1]);return}
@@ -902,6 +978,43 @@ document.addEventListener("click",e=>{
   if(!e.target.closest(".pop")&&openPop!==null){document.querySelectorAll(".pop").forEach(p=>p.remove());openPop=null}
 });
 
+let phrCat=null,phrStop=false;
+function renderPhrases(){
+  if(phrCat){renderPhraseCat(PHRASES.find(c=>c.id===phrCat));return}
+  const total=PHRASES.reduce((a,c)=>a+c.items.length,0),kn=PHRASES.reduce((a,c)=>a+c.items.filter(i=>P.phr[i[0]]).length,0);
+  $("#view").innerHTML=`<div class="view"><div class="phead"><div><h1>جمل يومية</h1><p>جمل جاهزة تستخدمها في حياتك من أول كلمة لآخر كلمة، بنطق حقيقي.</p></div>
+    <div class="pring" style="--v:${Math.round(kn/total*100)}"><span class="en">${kn}/${total}</span></div></div>
+    <div class="pcats">${PHRASES.map((c,i)=>{const n=c.items.filter(x=>P.phr[x[0]]).length;return `<button type="button" class="pcat" data-cat="${c.id}" style="--c:${c.c};--cd:${c.cd}">
+      <span class="pnum en">${i+1}</span><span class="pic">${ic(c.icon)}</span>
+      <div class="pt"><b>${esc(c.ar)}</b><span>${esc(c.desc)}</span><div class="pbar2"><i style="width:${Math.round(n/c.items.length*100)}%"></i></div><small><span class="en">${n}/${c.items.length}</span> جملة${n===c.items.length?" · مكتمل":""}</small></div></button>`}).join("")}</div></div>`;
+}
+function updPhrCount(c){const el=$("#phrCount");if(el)el.textContent=`${c.items.filter(x=>P.phr[x[0]]).length}/${c.items.length}`}
+function renderPhraseCat(c){
+  const idx=PHRASES.indexOf(c),n=c.items.filter(x=>P.phr[x[0]]).length;
+  $("#view").innerHTML=`<div class="view"><button type="button" class="backbtn" id="phrBack" style="align-self:flex-start"><svg><use href="#i-back"/></svg><span style="display:inline">كل الأقسام</span></button>
+    <div class="ubanner" style="--c:${c.c};--cd:${c.cd}"><div><small>القسم ${idx+1}</small><h2>${esc(c.ar)}</h2><div class="en">${esc(c.en)}</div></div>
+      <button type="button" class="guide" id="phrPlay">${ic("spk")}شغّل الكل</button></div>
+    <button type="button" class="b3 wide" id="phrPractice">تدرّب على هذا القسم (+10 XP)</button>
+    <p class="hello"><span id="phrCount" class="en">${n}/${c.items.length}</span> جملة حفظتها · اضغط ✓ على الجملة لما تحفظها${SR?"، أو «قلها» لتختبر نطقك":""}</p>
+    <div class="plist2">${c.items.map((it,k)=>`<div class="prow2${P.phr[it[0]]?" known":""}" data-k="${k}">
+      <button type="button" class="spk sm" data-ps="${k}" aria-label="استمع">${ic("spk")}</button>
+      <div class="ptx"><b class="en">${esc(it[0])}</b><span>${esc(it[1])}</span><span class="pres" data-pr="${k}"></span></div>
+      <div class="pact"><button type="button" class="spk sm slow" data-pslow="${k}" aria-label="استمع ببطء">${ic("turtle")}</button>
+      ${SR?`<button type="button" class="spk sm slow" data-pmic="${k}" aria-label="قلها">${ic("mic")}</button>`:""}
+      <button type="button" class="pmark" data-pk="${k}" aria-label="حفظتها">${ic("check")}</button></div></div>`).join("")}</div>
+    ${idx<PHRASES.length-1?`<button type="button" class="b3 ghost wide" data-cat="${PHRASES[idx+1].id}">القسم التالي: ${esc(PHRASES[idx+1].ar)}</button>`:""}</div>`;
+  const v=$("#view");
+  $("#phrBack").addEventListener("click",()=>{phrStop=true;phrCat=null;render();scrollTo(0,0)});
+  $("#phrPractice").addEventListener("click",()=>{phrStop=true;startLesson({type:"practice",phr:c.id,u:UNITS[0],key:"phr-"+c.id,xp:10})});
+  $("#phrPlay").addEventListener("click",async()=>{phrStop=false;for(let k=0;k<c.items.length&&!phrStop;k++){const row=v.querySelector(`[data-k="${k}"]`);row.classList.add("playing");row.scrollIntoView({block:"nearest",behavior:"smooth"});await speak(c.items[k][0]);row.classList.remove("playing");await new Promise(r=>setTimeout(r,500))}});
+  v.querySelectorAll("[data-ps]").forEach(b=>b.addEventListener("click",()=>{phrStop=true;speak(c.items[+b.dataset.ps][0])}));
+  v.querySelectorAll("[data-pslow]").forEach(b=>b.addEventListener("click",()=>{phrStop=true;speak(c.items[+b.dataset.pslow][0],.55)}));
+  v.querySelectorAll("[data-pk]").forEach(b=>b.addEventListener("click",()=>{const en=c.items[+b.dataset.pk][0];if(P.phr[en])delete P.phr[en];else{P.phr[en]=1;addXP(1);sGood()}save();b.closest(".prow2").classList.toggle("known",!!P.phr[en]);updPhrCount(c)}));
+  v.querySelectorAll("[data-pmic]").forEach(b=>b.addEventListener("click",async()=>{phrStop=true;const k=+b.dataset.pmic,out=v.querySelector(`[data-pr="${k}"]`);out.innerHTML='<em class="sc mid">أسمعك…</em>';
+    try{const alts=await listen();const best=Math.max(0,...alts.map(a=>similarity(c.items[k][0],a)));const cls=best>=80?"ok":best>=55?"mid":"no";
+      out.innerHTML=`<em class="sc ${cls}">${best>=80?"ممتاز":best>=55?"قريب":"حاول مرة ثانية"} ${best}%</em>`;if(best>=80&&!P.phr[c.items[k][0]]){P.phr[c.items[k][0]]=1;addXP(2);save();b.closest(".prow2").classList.add("known");updPhrCount(c)}}
+    catch(err){out.innerHTML=`<em class="sc no">${err==="not-allowed"?"اسمح للمتصفح باستخدام المايكروفون":"ما وصلني صوت، جرّب مرة ثانية"}</em>`}}));
+}
 function renderPractice(){
   const kn=Object.keys(P.known).filter(k=>P.known[k]).length;
   $("#view").innerHTML=`<div class="view"><h1>التدريب</h1>
@@ -953,7 +1066,7 @@ function renderProfile(){
   v.querySelectorAll("[data-snd]").forEach(b=>b.addEventListener("click",()=>{P.sound=b.dataset.snd==="1";save();render();sGood()}));
   $("#reset").addEventListener("click",e=>{const b=e.currentTarget;
     if(!resetArm){resetArm=true;b.textContent="اضغط مرة ثانية للتأكيد";setTimeout(()=>{resetArm=false;b.textContent="إعادة التقدّم من الصفر"},3000);return}
-    resetArm=false;P=Object.assign(P,{xp:0,daily:{},days:[],done:{},known:{},hearts:MAXH,heartAt:0,placed:null});save();toast("بدأت من جديد");render()});
+    resetArm=false;P=Object.assign(P,{xp:0,daily:{},days:[],done:{},known:{},hearts:MAXH,heartAt:0,placed:null,phr:{}});save();toast("بدأت من جديد");render()});
 }
 function showWelcome(){
   const started=Object.keys(P.done).length>0;
