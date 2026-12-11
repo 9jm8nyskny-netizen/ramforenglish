@@ -138,6 +138,18 @@ svg{display:block}
 .lvlbar{height:8px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:4px}
 .lvlbar i{display:block;height:100%;background:var(--orange);border-radius:5px}
 
+/* Grammar */
+.grow{width:100%;border:0;background:none;text-align:start;cursor:pointer;font:inherit}
+.grow:hover{background:var(--soft)}
+.gmeta{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;white-space:nowrap}
+.gmeta svg{width:14px;height:14px;color:var(--orange)}
+.vbox{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:var(--sh)}
+.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vsrc{color:var(--muted);font-size:12.5px;margin-top:-8px}
+.vtabs button{font-size:14px}
+.vdur{opacity:.7;margin-inline-start:4px}
+.row2 .b3{font-size:14.5px}
+
 /* Phrases */
 .ubanner{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--navy);color:#fff;border-radius:14px;padding:18px 20px}
 .ubanner small{display:block;font-weight:600;color:#FFB48A;font-size:13px}
@@ -397,6 +409,7 @@ svg{display:block}
   <symbol id="i-turtle" viewBox="0 0 24 24"><path fill="currentColor" d="M4 15c0-4 3.4-7 8-7s7.5 2.6 8 5.5l1.6.4a1.2 1.2 0 0 1-.3 2.3H19l.6 2.3h-2.4l-.8-2.1H8.4l-.8 2.1H5.2l.7-2.4A1.9 1.9 0 0 1 4 15zm6.5-4.6L9 13h6l-1.5-2.6z"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></symbol>
   <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="15" rx="2.5" fill="currentColor"/><path d="M8 3h11a2 2 0 0 1 2 2v13" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
 </svg>
 
@@ -407,6 +420,7 @@ svg{display:block}
     <nav class="nav">
       <button type="button" data-go="learn"><svg><use href="#i-home"/></svg><span>الدروس</span></button>
       <button type="button" data-go="phrases"><svg><use href="#i-chat"/></svg><span>جمل يومية</span></button>
+      <button type="button" data-go="grammar"><svg><use href="#i-book"/></svg><span>القواعد</span></button>
       <button type="button" data-go="practice"><svg><use href="#i-dumbbell"/></svg><span>التدريب</span></button>
       <button type="button" data-go="profile"><svg><use href="#i-user"/></svg><span>ملفي</span></button>
     </nav>
@@ -420,6 +434,7 @@ svg{display:block}
 <nav class="bottomnav">
   <button type="button" data-go="learn"><svg><use href="#i-home"/></svg><span>الدروس</span></button>
   <button type="button" data-go="phrases"><svg><use href="#i-chat"/></svg><span>جمل يومية</span></button>
+  <button type="button" data-go="grammar"><svg><use href="#i-book"/></svg><span>القواعد</span></button>
   <button type="button" data-go="practice"><svg><use href="#i-dumbbell"/></svg><span>التدريب</span></button>
   <button type="button" data-go="profile"><svg><use href="#i-user"/></svg><span>ملفي</span></button>
 </nav>
@@ -666,13 +681,86 @@ const PHRASES=[
   ["It was nice talking to you.","تشرفت بالحديث معك."],["I have to go now.","لازم أمشي الحين."],["See you later!","أشوفك بعدين!"],["See you tomorrow.","أشوفك بكرة."],["Have a nice day!","يومك سعيد!"],["Keep in touch!","خلنا على تواصل!"],["Let's meet again soon.","نتقابل قريب إن شاء الله."],["Say hello to your family.","سلّم على أهلك."],["Good night!","تصبح على خير!"],["Thanks for everything.","شكراً على كل شيء."]]}
 ];
 
+const GRAM=[
+ {id:"g1",lvl:1,ar:"الضمائر",en:"Subject pronouns",vids:[["spdQr6L84k0","د. سندس عبدالحليم","17:26"]],
+  intro:"الضمير يجي بدل الاسم في أول الجملة. للإنسان نستخدم he و she، ولغير الإنسان it، وللجمع they.",
+  rows:[["I am a student.","أنا طالب","I"],["You are my friend.","أنت صديقي","you"],["He is a doctor.","هو طبيب","he"],["She is my sister.","هي أختي","she"],["It is a big house.","هو بيت كبير","it"],["We are from Jeddah.","نحن من جدة","we"],["They are at school.","هم في المدرسة","they"]],
+  tip:"I تنكتب دائماً حرف كبير حتى لو في وسط الجملة.",
+  q:[["___ is my brother. His name is Ali.",["She","He","It"],1,"للمذكر نستخدم he."],["My mother is a teacher. ___ is kind.",["She","He","They"],0,"للمؤنث نستخدم she."],["The car is new. ___ is red.",["He","It","We"],1,"لغير الإنسان نستخدم it."],["Ali and Omar are friends. ___ play football.",["We","He","They"],2,"للجمع الغائب نستخدم they."]]},
+ {id:"g2",lvl:1,ar:"فعل الكينونة",en:"am / is / are",vids:[["JA1wukeUI6c","د. سندس عبدالحليم","12:38"]],
+  intro:"am مع I، و is مع he و she و it، و are مع you و we و they.",
+  rows:[["I am from Riyadh.","أنا من الرياض","am"],["She is happy.","هي سعيدة","is"],["It is hot today.","الجو حار اليوم","is"],["You are late.","أنت متأخر","are"],["We are ready.","نحن جاهزين","are"],["They are teachers.","هم معلمين","are"]],
+  tip:"تقدر تختصر: I am = I'm، he is = he's، they are = they're.",
+  q:[["I ___ hungry.",["is","am","are"],1,"مع I نستخدم am."],["My father ___ at work.",["are","am","is"],2,"المفرد الغائب يأخذ is."],["We ___ in the car.",["are","is","am"],0,"مع we نستخدم are."],["The books ___ on the desk.",["is","are","am"],1,"الجمع يأخذ are."]]},
+ {id:"g3",lvl:1,ar:"النفي والسؤال مع am / is / are",en:"Negatives & questions with be",vids:[["qfUw_Z_GUj8","النفي","12:58"],["e7iwW99S2sE","السؤال","30:04"]],
+  intro:"للنفي نضيف not بعد am أو is أو are. وللسؤال نقدّم am أو is أو are قبل الضمير.",
+  rows:[["I am not tired.","أنا مو تعبان","نفي"],["He isn't at home.","هو مو في البيت","isn't"],["They aren't here.","هم مو هنا","aren't"],["Is he at home?","هو في البيت؟","سؤال"],["Are you a student?","أنت طالب؟","سؤال"],["Yes, I am. No, she isn't.","إيه أنا كذا. لا، هي مو كذا","جواب قصير"]],
+  tip:"ما نقول I amn't. الصح: I'm not.",
+  q:[["___ you from Egypt?",["Is","Are","Am"],1,"مع you نستخدم Are."],["She ___ a nurse. She is a doctor.",["isn't","aren't","not"],0,"نفي is يصير isn't."],["___ it cold today?",["Are","Am","Is"],2,"مع it نستخدم Is."],["We ___ at school today.",["isn't","aren't","amn't"],1,"نفي are يصير aren't."]]},
+ {id:"g4",lvl:1,ar:"أدوات التعريف والنكرة",en:"a / an / the",vids:[["7NDeRzdHgtw","a و an","14:04"],["qB8lBH65GWo","the","27:25"]],
+  intro:"a و an بمعنى «واحد» قبل الاسم المفرد. an قبل الكلمة اللي تبدأ بصوت حرف علة. the للشيء المعروف أو اللي ما له إلا واحد.",
+  rows:[["a car","سيارة","a"],["an apple","تفاحة","an"],["an hour","ساعة","صوت علة"],["a university","جامعة","a"],["the sun","الشمس","the"],["I have a cat. The cat is white.","عندي قطة. القطة بيضاء","the"]],
+  tip:"العبرة بالصوت مو بالحرف: an hour لأن h ما تنطق، و a university لأنها تنطق «يو».",
+  q:[["I eat ___ egg every morning.",["a","an","the"],1,"egg تبدأ بصوت علة."],["She has ___ new phone.",["an","a","the"],1,"new تبدأ بحرف ساكن."],["___ moon is beautiful tonight.",["A","An","The"],2,"القمر واحد فقط فنستخدم the."],["He is ___ engineer.",["a","an","the"],1,"engineer تبدأ بصوت علة."]]},
+ {id:"g5",lvl:1,ar:"الجمع",en:"Plural nouns",vids:[["Td6ClADpYV8","د. سندس عبدالحليم","16:14"]],
+  intro:"أغلب الأسماء نضيف لها s. اللي تنتهي بـ s أو sh أو ch أو x نضيف لها es. وفيه كلمات جمعها شاذ لازم تنحفظ.",
+  rows:[["one book, two books","كتاب، كتابين","s"],["one bus, two buses","باص، باصين","es"],["one city, two cities","مدينة، مدينتين","ies"],["one man, two men","رجل، رجلين","شاذ"],["one child, three children","طفل، ثلاث أطفال","شاذ"],["one person, many people","شخص، ناس كثير","شاذ"]],
+  tip:"إذا قبل y حرف ساكن تتحول إلى ies مثل city ← cities، وإذا قبلها حرف علة نضيف s بس مثل day ← days.",
+  q:[["I have two ___.",["brother","brothers","brotheres"],1,"نضيف s للجمع."],["There are three ___ in the box.",["watchs","watches","watch"],1,"ch نضيف لها es."],["Many ___ live in Riyadh.",["peoples","persons","people"],2,"جمع person هو people."],["She has four ___.",["babys","babies","babyes"],1,"y بعد ساكن تصير ies."]]},
+ {id:"g6",lvl:1,ar:"أسماء الإشارة",en:"this / that / these / those",vids:[["_hl7dYPlk9s","د. سندس عبدالحليم","32:15"]],
+  intro:"this و these للقريب، that و those للبعيد. this و that للمفرد، these و those للجمع.",
+  rows:[["This is my phone.","هذا جوالي","قريب مفرد"],["That is our car.","هذيك سيارتنا","بعيد مفرد"],["These are my keys.","هذي مفاتيحي","قريب جمع"],["Those are my friends.","هذولاك أصحابي","بعيد جمع"],["Is this your bag?","هذي شنطتك؟","سؤال"]],
+  tip:"بعد these و those يجي are والاسم بالجمع: These books are new.",
+  q:[["___ is my pen. (قريب)",["These","This","Those"],1,"مفرد وقريب: this."],["___ are my shoes. (قريبة)",["This","That","These"],2,"جمع وقريب: these."],["Look at ___ mountain! (بعيد)",["that","these","this"],0,"مفرد وبعيد: that."],["___ people over there are my cousins.",["That","Those","This"],1,"جمع وبعيد: those."]]},
+ {id:"g7",lvl:1,ar:"الملكية",en:"my / your / his / her / our / their",vids:[["x_NXJNpI_jY","د. سندس عبدالحليم","17:33"]],
+  intro:"تجي قبل الاسم وتبيّن لمن الشيء.",
+  rows:[["My name is Ahmed.","اسمي أحمد","my"],["What is your name?","وش اسمك؟","your"],["His car is black.","سيارته سوداء","his"],["Her name is Sara.","اسمها سارة","her"],["Our house is big.","بيتنا كبير","our"],["Their children are at school.","عيالهم في المدرسة","their"]],
+  tip:"its للملكية بدون فاصلة: The cat drinks its milk. أما it's فهي اختصار it is.",
+  q:[["She is my sister. ___ name is Noura.",["His","Her","Their"],1,"لملكية المؤنث نستخدم her."],["We love ___ city.",["our","we","us"],0,"ملكية we هي our."],["Ali and Sami are with ___ father.",["his","there","their"],2,"ملكية they هي their."],["Is this ___ bag, Omar?",["you","your","yours"],1,"قبل الاسم نستخدم your."]]},
+ {id:"g8",lvl:1,ar:"have / has",en:"have / has",vids:[["YVdUZXm2hKk","د. سندس عبدالحليم","24:41"]],
+  intro:"بمعنى «عندي» أو «يملك». has مع he و she و it، و have مع الباقي.",
+  rows:[["I have a car.","عندي سيارة","have"],["He has two brothers.","عنده أخوين","has"],["She has long hair.","شعرها طويل","has"],["We have a meeting today.","عندنا اجتماع اليوم","have"],["They have three children.","عندهم ثلاث عيال","have"],["Do you have a pen?","عندك قلم؟","سؤال"]],
+  tip:"في السؤال والنفي نرجع لـ have: Does she have a car? وليس Does she has.",
+  q:[["My brother ___ a new job.",["have","has","having"],1,"مع المفرد الغائب: has."],["I ___ two sisters.",["has","have","am"],1,"مع I: have."],["The house ___ four rooms.",["have","has","is"],1,"it يأخذ has."],["Does he ___ a car?",["has","have","had"],1,"بعد does يرجع الفعل have."]]},
+ {id:"g9",lvl:1,ar:"المضارع البسيط",en:"Present simple",vids:[["r3sG2lqfOjc","د. سندس عبدالحليم","22:16"]],
+  intro:"للعادات والحقائق. مع he و she و it نضيف s أو es للفعل.",
+  rows:[["I work every day.","أشتغل كل يوم","عادة"],["She works in a bank.","تشتغل في بنك","+s"],["He watches TV at night.","يتفرج تلفزيون بالليل","+es"],["We drink coffee in the morning.","نشرب قهوة الصبح","عادة"],["The sun rises in the east.","الشمس تطلع من الشرق","حقيقة"],["My father goes to work early.","أبوي يروح الدوام بدري","+es"]],
+  tip:"كلمات تدل عليه: every day, always, usually, sometimes, never.",
+  q:[["She ___ tea every morning.",["drink","drinks","drinking"],1,"مع she نضيف s."],["They ___ football on Fridays.",["play","plays","playing"],0,"مع they يبقى الفعل بدون s."],["He ___ to school by bus.",["go","goes","gos"],1,"go مع he تصير goes."],["My mother ___ dinner at seven.",["cook","cooks","cooking"],1,"المفرد الغائب يأخذ s."]]},
+ {id:"g10",lvl:1,ar:"النفي والسؤال بـ do / does",en:"do / does",vids:[["WD0NuV0him8","د. سندس عبدالحليم","13:44"],["59xdoEj2h48","الفرق بين Are you و Do you","15:23"]],
+  intro:"في المضارع البسيط ننفي بـ don't أو doesn't، ونسأل بـ Do أو Does. does مع he و she و it، والفعل بعدها يرجع لأصله.",
+  rows:[["I don't like coffee.","ما أحب القهوة","don't"],["He doesn't drive.","هو ما يسوق","doesn't"],["Do you like tea?","تحب الشاي؟","Do"],["Does she work here?","هي تشتغل هنا؟","Does"],["Yes, I do. No, he doesn't.","إيه. لا","جواب قصير"]],
+  tip:"بعد does و doesn't لا تضيف s: She doesn't work وليس She doesn't works.",
+  q:[["___ you speak English?",["Does","Do","Are"],1,"مع you نستخدم Do."],["She ___ eat meat.",["don't","doesn't","isn't"],1,"مع she نستخدم doesn't."],["___ your father smoke?",["Do","Is","Does"],2,"father مفرد غائب: Does."],["They ___ live here.",["doesn't","don't","aren't"],1,"مع they نستخدم don't."]]},
+ {id:"g11",lvl:1,ar:"كلمات السؤال",en:"What / Where / When / Who / How",vids:[["kVO-Ky6ecbU","ZAmericanEnglish","11:53"]],
+  intro:"كلمة السؤال تجي في أول الجملة، بعدها فعل مساعد مثل is أو do.",
+  rows:[["What is your name?","وش اسمك؟","What"],["Where do you live?","وين تسكن؟","Where"],["When does the shop open?","متى يفتح المحل؟","When"],["Who is that man?","مين هذاك الرجال؟","Who"],["How are you?","كيف حالك؟","How"],["How much is this?","بكم هذا؟","How much"]],
+  tip:"What = ماذا، Where = أين، When = متى، Who = من، How = كيف، Why = لماذا.",
+  q:[["___ do you work? — In a hospital.",["When","Where","Who"],1,"الجواب مكان فنستخدم Where."],["___ is your birthday? — In May.",["When","What","How"],0,"الجواب وقت فنستخدم When."],["___ is your teacher? — Mr. Khalid.",["What","Who","Where"],1,"الجواب شخص فنستخدم Who."],["___ old are you?",["What","How","Who"],1,"للسؤال عن العمر: How old."]]},
+ {id:"g12",lvl:1,ar:"can / can't للقدرة",en:"can / can't",vids:[["7cS72DF0AtA","د. سندس عبدالحليم","25:21"]],
+  intro:"can بمعنى «يقدر». تبقى نفسها مع كل الضمائر، والفعل بعدها في أصله.",
+  rows:[["I can swim.","أقدر أسبح","can"],["She can speak English.","تقدر تتكلم إنجليزي","can"],["He can't drive.","ما يقدر يسوق","can't"],["Can you help me?","تقدر تساعدني؟","سؤال"],["Yes, I can. No, I can't.","إيه أقدر. لا ما أقدر","جواب قصير"]],
+  tip:"لا تضيف s ولا to بعد can: He can swim وليس He cans swim أو He can to swim.",
+  q:[["My son ___ read now.",["can","cans","can to"],0,"can ما تتغير مع he."],["I ___ cook. I never learned.",["can","can't","don't can"],1,"للنفي نستخدم can't."],["___ you play the piano?",["Do","Can","Are"],1,"سؤال عن القدرة يبدأ بـ Can."],["She can ___ very fast.",["runs","run","to run"],1,"بعد can يجي الفعل في أصله."]]},
+ {id:"g13",lvl:1,ar:"حروف الجر للمكان",en:"in / on / under / next to",vids:[["csbyP0P9neI","دروس أونلاين","6:07"]],
+  intro:"تبيّن مكان الشيء.",
+  rows:[["The phone is on the table.","الجوال على الطاولة","on"],["The keys are in the bag.","المفاتيح في الشنطة","in"],["The cat is under the bed.","القطوة تحت السرير","under"],["The bank is next to the mall.","البنك جنب المول","next to"],["The car is in front of the house.","السيارة قدام البيت","in front of"],["The garden is behind the house.","الحديقة ورا البيت","behind"]],
+  tip:"in للداخل (in the room)، و on للسطح (on the wall).",
+  q:[["The picture is ___ the wall.",["in","on","under"],1,"على سطح الجدار: on."],["My clothes are ___ the cupboard.",["in","on","next to"],0,"داخل الدولاب: in."],["The ball is ___ the chair.",["under","in","at"],0,"تحت الكرسي: under."],["The pharmacy is ___ the hospital.",["next to","on","in"],0,"جنب المستشفى: next to."]]},
+ {id:"g14",lvl:1,ar:"حروف الجر للوقت",en:"in / on / at",vids:[["hZqwXkFzEoI","English Start","10:47"]],
+  intro:"at للساعة، on لليوم والتاريخ، in للشهر والسنة وأجزاء اليوم.",
+  rows:[["at 5 o'clock","الساعة خمس","at"],["at night","بالليل","at"],["on Monday","يوم الاثنين","on"],["on 10 May","يوم ١٠ مايو","on"],["in July","في يوليو","in"],["in the morning","الصبح","in"],["in 2026","في ٢٠٢٦","in"]],
+  tip:"نقول at night لكن in the morning و in the evening.",
+  q:[["The meeting is ___ 9 o'clock.",["in","on","at"],2,"للساعة: at."],["My birthday is ___ June.",["on","in","at"],1,"للشهر: in."],["We have a test ___ Sunday.",["on","in","at"],0,"لليوم: on."],["I go to the gym ___ the evening.",["at","on","in"],2,"لأجزاء اليوم: in the evening."]]}
+];
+
 /* ---------- State ---------- */
 const KEY="eng-duo-v1",MAXH=5,REGEN=20*60*1000;
 const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=()=>dkey(new Date());
 let P={xp:0,daily:{},goal:20,days:[],done:{},known:{},phr:{},hearts:MAXH,heartAt:0,sound:true,rate:.85};
 try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r)P=Object.assign(P,r);else{const o=JSON.parse(localStorage.getItem("eng-learn-progress-v1")||"null");if(o){P.known=o.known||{};P.xp=o.xp||0;P.days=o.days||[]}}}catch(e){}
-P.phr=P.phr||{};
+P.phr=P.phr||{};P.gramDone=P.gramDone||{};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 function hearts(){if(P.hearts<MAXH&&P.heartAt){const n=Math.floor((Date.now()-P.heartAt)/REGEN);if(n>0){P.hearts=Math.min(MAXH,P.hearts+n);P.heartAt=P.hearts>=MAXH?0:P.heartAt+n*REGEN;save()}}return P.hearts}
 function loseHeart(){hearts();if(P.hearts===MAXH)P.heartAt=Date.now();P.hearts=Math.max(0,P.hearts-1);save()}
@@ -723,7 +811,7 @@ const exListen=(w,list)=>({t:"listen",w,opts:shuffle([w.en,...others(list,w,"en"
 const exMatch=ws=>({t:"match",pairs:ws});
 function exTiles(en,ar,extra){const t=toks(en),low=t.map(x=>x.toLowerCase());const ex=shuffle([...new Set(extra)].filter(x=>!low.includes(x.toLowerCase()))).slice(0,Math.max(2,Math.min(4,8-t.length)));
   return {t:"tiles",en,ar,bank:shuffle([...t,...ex]),ans:en,say:en}}
-const exFill=g=>({t:"fill",sent:g[0],opts:shuffle(g[1]),ans:g[1][g[2]],explain:g[3],say:g[0].replace("___",g[1][g[2]])});
+const exFill=g=>({t:"fill",sent:g[0],opts:shuffle(g[1]),ans:g[1][g[2]],explain:g[3],say:g[0].replace(/\s*\(.*?\)\s*$/,"").replace("___",g[1][g[2]])});
 const exSpeak=(en,ar)=>({t:"speak",en,ar,say:en});
 const exNext=(a,b,pool)=>({t:"next",a,ans:b[1],opts:shuffle([b[1],...shuffle(pool.filter(x=>x!==b[1])).slice(0,2)]),say:a[1]});
 const exTrans=(line,lines)=>({t:"trans",line,opts:shuffle([line[2],...shuffle(lines.filter(l=>l!==line)).slice(0,2).map(l=>l[2])]),ans:line[2],say:line[1]});
@@ -768,6 +856,15 @@ function build(L){
     const l=pick(u.dialog.lines.filter(x=>toks(x[1]).length<=9));out.push(exTiles(l[1],l[2],extraFor(u)));
     const w=pick(list.filter(x=>toks(x.ex).length<=7));if(w)out.push(exTiles(w.ex,null,extraFor(u)));
     const lines=u.dialog.lines;for(let i=1;i<lines.length;i++){if(lines[i-1][0]!==lines[i][0]){out.push(exNext(lines[i-1],lines[i],UNITS.filter(x=>x!==u).flatMap(x=>x.dialog.lines).map(l=>l[1])));break}}
+  }
+  if(L.gram){
+    const g=GRAM.find(x=>x.id===L.gram),o=[];g.q.forEach(q=>o.push(exFill(q)));
+    const rows=g.rows.filter(r=>/[a-z]/i.test(r[0])&&!/[,→/]/.test(r[0])&&toks(r[0]).length>=3&&toks(r[0]).length<=8);
+    const extra=[...new Set(GRAM.flatMap(x=>x.rows.flatMap(r=>toks(r[0]))))];
+    shuffle(rows).slice(0,2).forEach(r=>o.push(exTiles(r[0],r[1],extra)));
+    const rs=g.rows.filter(r=>/[a-z]/i.test(r[0])).map(r=>({en:r[0],ar:r[1]}));
+    if(rs.length>=3){o.push(exPick(pick(rs),rs));o.push(exListen(pick(rs),rs))}
+    return shuffle(o);
   }
   if(L.phr){
     const cat=PHRASES.find(c=>c.id===L.phr),items=cat.items.map(i=>({en:i[0],ar:i[1]})),lines=cat.items.map(i=>["A",i[0],i[1]]);
@@ -952,7 +1049,7 @@ function finish(){
   const L=S.L,secs=Math.round((Date.now()-S.start)/1000),acc=Math.round(S.right/Math.max(1,S.right+S.mist)*100);
   const perfect=S.mist===0,xp=(L.xp||10)+(perfect?5:0);
   const first=markDay();addXP(xp);
-  let gained=false;if(L.type==="practice"){hearts();if(P.hearts<MAXH){P.hearts++;gained=true;if(P.hearts>=MAXH)P.heartAt=0}}
+  let gained=false;if(L.gram){P.gramDone[L.gram]=1}if(L.type==="practice"){hearts();if(P.hearts<MAXH){P.hearts++;gained=true;if(P.hearts>=MAXH)P.heartAt=0}}
   else P.done[L.key]=1;
   save();S.phase="end";$("#pfill").style.width="100%";sWin();confetti();
   pbody.innerHTML=`<div class="end"><svg class="trophy" style="color:var(--gold)"><use href="#i-trophy"/></svg>
@@ -1043,7 +1140,7 @@ function railHTML(){
 function render(){
   $("#mbar").innerHTML=`<button type="button" class="mback" data-home aria-label="رجوع لشاشة البداية"><svg><use href="#i-back"/></svg></button>`+statsHTML();$("#rail").innerHTML=railHTML();
   document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go===view)));
-  if(view==="learn")renderPath();else if(view==="phrases")renderPhrases();else if(view==="practice")renderPractice();else renderProfile();
+  if(view==="learn")renderPath();else if(view==="phrases")renderPhrases();else if(view==="grammar")renderGrammar();else if(view==="practice")renderPractice();else renderProfile();
 }
 function lvlHead(l){const [t,c,d]=LVL_INFO[l],ls=LESSONS.filter(x=>x.u.lvl===l),dn=ls.filter(x=>P.done[x.key]).length,lock=l>1&&!LESSONS.filter(x=>x.u.lvl===l-1).every(x=>P.done[x.key])&&!dn;
   return `<div class="lvlhead${lock?" locked":""}"><div class="lvlbadge en">${c}</div><div class="lvlt"><b>${t}</b><span>${d}</span><div class="lvlbar"><i style="width:${Math.round(dn/ls.length*100)}%"></i></div><small><span class="en">${dn}/${ls.length}</span> درس${lock?" · يفتح بعد إكمال المستوى السابق أو باختبار تحديد المستوى":""}</small></div></div>`}
@@ -1074,7 +1171,9 @@ function renderPath(){
   if(!renderPath.scrolled){renderPath.scrolled=1}
 }
 document.addEventListener("click",e=>{
-  const g=e.target.closest("[data-go]");if(g){phrStop=true;if(g.dataset.go==="phrases"&&view==="phrases")phrCat=null;view=g.dataset.go;render();scrollTo(0,0);return}
+  const g=e.target.closest("[data-go]");if(g){phrStop=true;if(g.dataset.go==="phrases"&&view==="phrases")phrCat=null;if(g.dataset.go==="grammar"&&view==="grammar")gramSel=null;view=g.dataset.go;render();scrollTo(0,0);return}
+  const gr=e.target.closest("[data-gram]");if(gr){gramSel=gr.dataset.gram;view="grammar";render();scrollTo(0,0);return}
+  const gl=e.target.closest("[data-glv]");if(gl){gramLv=+gl.dataset.glv;render();return}
   const pc=e.target.closest("[data-cat]");if(pc){phrStop=true;phrCat=pc.dataset.cat;view="phrases";render();scrollTo(0,0);return}
   const lvb=e.target.closest("[data-lv]");if(lvb){sTap();lvlSel=+lvb.dataset.lv;renderPath();return}
   const st=e.target.closest("[data-start]");if(st){startLesson(LESSONS[+st.dataset.start]);return}
@@ -1083,6 +1182,34 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-practice]")){startLesson({type:"practice",u:UNITS[0],key:"practice"});return}
 });
 
+let gramSel=null,gramLv=1;
+function renderGrammar(){
+  if(gramSel){renderGramRule(GRAM.find(g=>g.id===gramSel));return}
+  const list=GRAM.filter(g=>g.lvl===gramLv),dn=list.filter(g=>P.gramDone[g.id]).length;
+  $("#view").innerHTML=`<div class="view"><div class="pagehead"><h1>القواعد</h1></div>
+    <div class="lvtabs" role="group" aria-label="المستويات">${[1,2,3].map(l=>{const has=GRAM.some(g=>g.lvl===l);return `<button type="button" ${has?`data-glv="${l}"`:"disabled"} aria-pressed="${l===gramLv}"><b class="en">${LVL_INFO[l][1]}</b><span>${has?LVL_INFO[l][0]:"قريباً"}</span></button>`}).join("")}</div>
+    <div class="lvinfo"><p></p><span class="pc"><span class="en">${dn}/${list.length}</span> قاعدة</span></div>
+    <div class="unit"><div class="lrows">${list.map((g,i)=>{const d=!!P.gramDone[g.id];return `<button type="button" class="lrow grow${d?" done":""}" data-gram="${g.id}"><span class="lic">${d?ic("check"):`<span class="en">${i+1}</span>`}</span><div class="lt"><b>${esc(g.ar)}</b><small class="en">${esc(g.en)}</small></div><span class="gmeta">${ic("play")}<span class="en">${g.vids.map(v=>v[2]).join(" + ")}</span></span></button>`}).join("")}</div></div></div>`;
+}
+const bidi=t=>t.split(/([A-Za-z][A-Za-z'’ ,/]*[A-Za-z'’])/).map((x,i)=>i%2?`<span class="en">${esc(x)}</span>`:esc(x)).join("");
+function renderGramRule(g){
+  const list=GRAM.filter(x=>x.lvl===g.lvl),i=list.indexOf(g),prev=list[i-1],next=list[i+1];
+  $("#view").innerHTML=`<div class="view"><button type="button" class="backbtn" id="gBack" style="align-self:flex-start"><svg><use href="#i-back"/></svg><span style="display:inline">كل القواعد</span></button>
+    <div class="ubanner"><div><small>المستوى ${LVL_INFO[g.lvl][1]} · القاعدة ${i+1}</small><h2>${esc(g.ar)}</h2><div class="en">${esc(g.en)}</div></div></div>
+    ${g.vids.length>1?`<div class="seg vtabs">${g.vids.map((v,k)=>`<button type="button" data-vid="${k}" aria-pressed="${k===0}">${esc(v[1])} <small class="en vdur">${v[2]}</small></button>`).join("")}</div>`:""}
+    <div class="vbox"><iframe id="gvid" src="https://www.youtube-nocookie.com/embed/${g.vids[0][0]}?rel=0&hl=ar" title="${esc(g.ar)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <small class="vsrc">الشرح: <span id="gsrc">${esc(g.vids.length>1?"د. سندس عبدالحليم":g.vids[0][1])}</span> · يوتيوب</small>
+    <div class="rulecard"><p>${bidi(g.intro)}</p>
+      ${g.rows.map(r=>`<div class="rrow"><button type="button" class="spk sm" data-gs="${esc(r[0])}" aria-label="استمع">${ic("spk")}</button><b class="en">${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join("")}
+      <div class="tip">${bidi(g.tip)}</div></div>
+    <button type="button" class="b3 wide" id="gPractice">تدرّب على القاعدة</button>
+    <div class="row2">${next?`<button type="button" class="b3 ghost" data-gram="${next.id}">التالية: ${esc(next.ar)}</button>`:"<span></span>"}${prev?`<button type="button" class="b3 ghost" data-gram="${prev.id}">السابقة: ${esc(prev.ar)}</button>`:""}</div></div>`;
+  const v=$("#view");
+  $("#gBack").addEventListener("click",()=>{gramSel=null;render();scrollTo(0,0)});
+  $("#gPractice").addEventListener("click",()=>startLesson({type:"practice",gram:g.id,u:UNITS[0],key:"gram-"+g.id,xp:10}));
+  v.querySelectorAll("[data-gs]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.gs)));
+  v.querySelectorAll("[data-vid]").forEach(b=>b.addEventListener("click",()=>{const k=+b.dataset.vid;$("#gvid").src=`https://www.youtube-nocookie.com/embed/${g.vids[k][0]}?rel=0&hl=ar`;v.querySelectorAll("[data-vid]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}));
+}
 let phrCat=null,phrStop=false;
 function renderPhrases(){
   if(phrCat){renderPhraseCat(PHRASES.find(c=>c.id===phrCat));return}
@@ -1171,7 +1298,7 @@ function renderProfile(){
   v.querySelectorAll("[data-snd]").forEach(b=>b.addEventListener("click",()=>{P.sound=b.dataset.snd==="1";save();render();sGood()}));
   $("#reset").addEventListener("click",e=>{const b=e.currentTarget;
     if(!resetArm){resetArm=true;b.textContent="اضغط مرة ثانية للتأكيد";setTimeout(()=>{resetArm=false;b.textContent="إعادة التقدّم من الصفر"},3000);return}
-    resetArm=false;P=Object.assign(P,{xp:0,daily:{},days:[],done:{},known:{},hearts:MAXH,heartAt:0,placed:null,phr:{}});save();toast("بدأت من جديد");render()});
+    resetArm=false;P=Object.assign(P,{xp:0,daily:{},days:[],done:{},known:{},hearts:MAXH,heartAt:0,placed:null,phr:{},gramDone:{}});save();toast("بدأت من جديد");render()});
 }
 function showWelcome(){
   const started=Object.keys(P.done).length>0;
