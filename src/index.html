@@ -233,6 +233,22 @@ svg{display:block}
 .fl small{color:var(--muted)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
+/* Welcome */
+.welcome{position:fixed;inset:0;z-index:55;background:radial-gradient(1200px 600px at 50% -10%,#eafbe3 0%,#fff 60%);display:grid;place-items:center;overflow:auto;
+  padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.w-in{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.w-logo{font-weight:800;font-size:34px;color:var(--green);letter-spacing:-.01em}
+.w-art{position:relative;width:100%;height:150px;margin:6px 0}
+.w-art span{position:absolute;padding:10px 16px;border-radius:18px;font-weight:700;font-size:19px;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);background:#fff;animation:bob 3s ease-in-out infinite}
+.w-art .b1{top:6px;left:8%;color:var(--blue);direction:ltr}
+.w-art .b2{top:46px;right:6%;color:var(--green);animation-delay:.5s}
+.w-art .b3c{bottom:4px;left:26%;color:var(--flame);direction:ltr;animation-delay:1s}
+.welcome h1{margin:0;font-size:27px;font-weight:800;line-height:1.3}
+.welcome p{margin:0;color:var(--muted);font-size:16.5px}
+.w-btns{display:grid;gap:14px;width:100%;margin-top:10px}
+.w-btns .b3{font-size:17px;padding:15px 22px}
+.w-note{color:var(--muted);font-size:13.5px}
+
 /* Modal */
 .modal{position:fixed;inset:0;z-index:80;background:#0008;display:grid;place-items:center;padding:16px}
 .modal .m-in{background:#fff;border-radius:22px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:24px;display:grid;gap:14px}
@@ -313,6 +329,19 @@ svg{display:block}
   </div>
   <div class="pbody" id="pbody"></div>
   <div class="pfoot" id="pfoot"><div class="pfoot-in"><div class="pmsg" id="pmsg"></div><button type="button" class="b3 wide" id="pbtn" disabled>تحقق</button></div></div>
+</section>
+<section class="welcome" id="welcome" aria-label="البداية">
+  <div class="w-in">
+    <div class="w-logo">إنجليزي</div>
+    <div class="w-art" aria-hidden="true"><span class="b1">Hello</span><span class="b2">مرحبا</span><span class="b3c">How are you?</span></div>
+    <h1 id="wTitle">تعلّم الإنجليزي بطريقة ممتعة</h1>
+    <p>دروس قصيرة، نطق حقيقي، وتمارين تخليك تتكلم من أول يوم.</p>
+    <div class="w-btns">
+      <button type="button" class="b3 blue wide" id="wPlace">تحديد المستوى</button>
+      <button type="button" class="b3 wide" id="wLearn">ابدأ التعلّم</button>
+    </div>
+    <small class="w-note" id="wNote">تعرف شوية إنجليزي؟ اختبار تحديد المستوى يأخذ دقيقتين ويبدأ معك من المكان المناسب.</small>
+  </div>
 </section>
 <div class="modal" id="modal" hidden><div class="m-in" id="modalIn"></div></div>
 <canvas id="confetti" hidden></canvas>
@@ -420,9 +449,21 @@ function tone(seq){if(!P.sound)return;try{AC=AC||new(window.AudioContext||window
   seq.forEach(([f,d,type])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.75})}catch(e){}}
 const sGood=()=>tone([[740,.1],[1108,.22]]),sBad=()=>tone([[196,.16,"triangle"],[147,.3,"triangle"]]),sWin=()=>tone([[523,.12],[659,.12],[784,.12],[1047,.4]]),sTap=()=>tone([[880,.04]]);
 const canSpeak="speechSynthesis" in window;let voice=null;
-function pickVoice(){if(!canSpeak)return;const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]US/i.test(x.lang)&&/Google|Samantha|Aria|Jenny|Microsoft/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
+function pickVoice(){if(!canSpeak)return;const v=speechSynthesis.getVoices();voice=v.find(x=>/^en/i.test(x.lang)&&/Natural|Online|Neural/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang)&&/Google|Samantha|Aria|Jenny/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
 if(canSpeak){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function speak(text,rate){if(!canSpeak||!text)return Promise.resolve();speechSynthesis.cancel();return new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";if(voice)u.voice=voice;u.rate=rate||P.rate;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)})}
+let AUD={},curAudio=null;
+fetch("audio/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(m=>{AUD=m||{};Object.values(AUD).slice(0,0)}).catch(()=>{});
+function ttsSpeak(text,rate){if(!canSpeak)return Promise.resolve();speechSynthesis.cancel();return new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";if(voice)u.voice=voice;u.rate=rate||P.rate;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)})}
+function speak(text,rate){
+  if(!text)return Promise.resolve();
+  if(curAudio){curAudio.pause();curAudio=null}if(canSpeak)speechSynthesis.cancel();
+  const f=AUD[text];if(!f)return ttsSpeak(text,rate);
+  return new Promise(res=>{const a=new Audio("audio/"+f+".mp3");curAudio=a;
+    a.playbackRate=Math.max(.7,Math.min(1.2,(rate||P.rate)/.85));a.preservesPitch=true;
+    a.onended=()=>res();a.onerror=()=>{ttsSpeak(text,rate).then(res)};
+    a.play().catch(()=>{ttsSpeak(text,rate).then(res)})});
+}
+const preload=t=>{const f=AUD[t];if(f){const a=new Audio();a.preload="auto";a.src="audio/"+f+".mp3"}};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function listen(){return new Promise((res,rej)=>{const r=new SR();r.lang="en-US";r.interimResults=false;r.maxAlternatives=3;r.onresult=e=>res([...e.results[0]].map(a=>a.transcript));r.onerror=e=>rej(e.error||"err");r.onnomatch=()=>res([]);r.start()})}
 const normEn=s=>String(s).toLowerCase().replace(/’/g,"'").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();
@@ -521,6 +562,7 @@ function ready(v){if(S.phase==="answer")pbtn.disabled=!v}
 function showEx(){
   if(S.i>=S.queue.length){finish();return}
   const e=S.cur=S.queue[S.i];S.sel=null;S.phase="answer";setProg();
+  [e.say,e.w&&e.w.en,e.w&&e.w.ex].forEach(t=>t&&preload(t));const nx=S.queue[S.i+1];if(nx&&nx.say)preload(nx.say);
   const opts=(arr,en)=>`<div class="opts${arr.every(x=>x.length<18)&&arr.length===4?" grid2":""}">${arr.map((o,k)=>`<button type="button" class="opt${en?" en":""}" data-o="${esc(o)}" aria-pressed="false"><span class="k">${k+1}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
   const spk=(cls="")=>`<button type="button" class="spk ${cls}" data-say aria-label="استمع">${ic("spk")}</button>`;
   let h="";foot("","","تحقق",false);
@@ -832,6 +874,16 @@ function renderProfile(){
     if(!resetArm){resetArm=true;b.textContent="اضغط مرة ثانية للتأكيد";setTimeout(()=>{resetArm=false;b.textContent="إعادة التقدّم من الصفر"},3000);return}
     resetArm=false;P=Object.assign(P,{xp:0,daily:{},days:[],done:{},known:{},hearts:MAXH,heartAt:0,placed:null});save();toast("بدأت من جديد");render()});
 }
+function showWelcome(){
+  const started=Object.keys(P.done).length>0;
+  $("#wTitle").textContent=started?"أهلاً بعودتك!":"تعلّم الإنجليزي بطريقة ممتعة";
+  $("#wLearn").textContent=started?"كمّل التعلّم":"ابدأ التعلّم";
+  $("#wNote").textContent=P.placed?`مستواك الحالي: ${P.placed.level}. تقدر تعيد اختبار تحديد المستوى في أي وقت.`:"تعرف شوية إنجليزي؟ اختبار تحديد المستوى يأخذ دقيقتين ويبدأ معك من المكان المناسب.";
+  $("#welcome").hidden=false;
+}
+$("#wLearn").addEventListener("click",()=>{sTap();$("#welcome").hidden=true;view="learn";render()});
+$("#wPlace").addEventListener("click",()=>{sTap();$("#welcome").hidden=true;view="learn";render();startPlacement()});
+showWelcome();
 setInterval(()=>{if(player.hidden)$("#rail").innerHTML=railHTML(),$("#mbar").innerHTML=statsHTML()},60000);
 render();
 })();
