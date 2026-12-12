@@ -52,6 +52,10 @@ svg{display:block}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px;padding:2px 10px 20px;color:#fff}
 .logo i{width:36px;height:36px;border-radius:10px;background:var(--orange);display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700;direction:ltr}
 .nav{display:grid;gap:4px}
+.langbtn{margin-top:auto;border:1px solid #ffffff33;background:none;color:#fff;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14.5px;cursor:pointer}
+.langbtn:hover{background:#ffffff14}
+.w-langbtn{margin-top:12px;border:0;background:none;color:var(--navy-3);font-weight:600;font-size:15px;cursor:pointer;text-decoration:underline}
+[dir=ltr] .backbtn svg,[dir=ltr] .mback svg{transform:scaleX(-1)}
 .nav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;border-radius:10px;padding:11px 14px;cursor:pointer;font-weight:600;color:#B7C3D6;font-size:15.5px;text-align:start;position:relative}
 .nav button svg{width:22px;height:22px}
 .nav button:hover{background:#ffffff12;color:#fff}
@@ -424,6 +428,7 @@ svg{display:block}
       <button type="button" data-go="practice"><svg><use href="#i-dumbbell"/></svg><span>التدريب</span></button>
       <button type="button" data-go="profile"><svg><use href="#i-user"/></svg><span>ملفي</span></button>
     </nav>
+    <button type="button" class="langbtn" data-setlang="en">English</button>
   </aside>
   <div>
     <div class="mobilebar" id="mbar"></div>
@@ -458,6 +463,7 @@ svg{display:block}
       <button type="button" class="b3 wide" id="wLearn">ابدأ التعلّم</button>
       <button type="button" class="b3 blue wide" id="wPlace">تحديد المستوى</button>
     </div>
+    <button type="button" class="w-langbtn" data-setlang="en">English</button>
     <small class="w-note" id="wNote">تعرف شوية إنجليزي؟ اختبار تحديد المستوى يأخذ دقيقتين ويبدأ معك من المكان المناسب.</small>
   </div>
 </section>
@@ -1150,20 +1156,20 @@ function renderPath(){
   const cur=currentIdx(),hr=new Date().getHours(),morning=hr>=4&&hr<12,nDone=Object.keys(P.done).filter(k=>P.done[k]&&lessonIndex(k)>=0).length,allDone=nDone>=LESSONS.length;
   const CL=LESSONS[cur],lv=lvlSel||CL.u.lvl,uDone=LESSONS.filter(l=>l.u===CL.u&&P.done[l.key]).length;
   const hero=allDone?`<div class="hero"><div><small>مبروك</small><h2>أنهيت كل الدروس</h2><div class="sub">راجع كلماتك في التدريب، أو أعد أي درس تبيه.</div></div><button type="button" class="b3" data-practice>${ic("dumbbell")}تدرّب الحين</button></div>`
-    :`<div class="hero"><div><small>${nDone?"كمّل من حيث وقفت":"ابدأ من هنا"} · المستوى ${LVL_INFO[CL.u.lvl][1]} · الوحدة ${CL.u.id}</small><h2>${esc(CL.title)}</h2><div class="sub">${esc(CL.u.ar)} · <span class="en">${esc(CL.u.en)}</span></div><div class="hbar"><i style="width:${uDone/5*100}%"></i></div></div>
+    :`<div class="hero"><div><small>${nDone?"كمّل من حيث وقفت":"ابدأ من هنا"} · المستوى ${LVL_INFO[CL.u.lvl][1]} · الوحدة ${CL.u.id}</small><h2>${esc(CL.title)}</h2><div class="sub">${uiLang==="en"?"":esc(CL.u.ar)+" · "}<span class="en">${esc(CL.u.en)}</span></div><div class="hbar"><i style="width:${uDone/5*100}%"></i></div></div>
       <button type="button" class="b3" data-start="${cur}">${nDone?"كمّل الدرس":"ابدأ الدرس الأول"}</button></div>`;
   const pc=`<button type="button" class="pcard" data-placement><span class="pic" style="background:var(--orange)">${ic("target")}</span><div><b>${P.placed?`مستواك: ${esc(P.placed.level)}`:"تعرف شوية إنجليزي؟"}</b><span>${P.placed?"أعد اختبار تحديد المستوى في أي وقت":"سوّ اختبار تحديد المستوى (دقيقتين تقريباً) ونبدأ معك من المكان المناسب."}</span></div></button>`;
   const lvs=[1,2,3].filter(l=>LVL_INFO[l]),ls=LESSONS.filter(x=>x.u.lvl===lv),dn=ls.filter(x=>P.done[x.key]).length;
   const lock=lv>1&&!LESSONS.filter(x=>x.u.lvl===lv-1).every(x=>P.done[x.key])&&!dn;
   $("#view").innerHTML=`<div class="path">
-    <div class="pagehead"><h1>${morning?"صباح الخير":"مساء الخير"} ياسر</h1><p>أنجزت <span class="en">${nDone}</span> من <span class="en">${LESSONS.length}</span> درس</p></div>
+    <div class="pagehead"><h1 data-en="${morning?'Good morning':'Good evening'}">${morning?"صباح الخير":"مساء الخير"}</h1><p><span data-en="Completed">أنجزت</span> <span class="en">${nDone}</span> <span data-en="of">من</span> <span class="en">${LESSONS.length}</span> <span data-en="lessons">درس</span></p></div>
     ${hero}
     ${nDone<3||P.placed?pc:""}
     <div class="lvtabs" role="group" aria-label="المستويات">${lvs.map(l=>`<button type="button" data-lv="${l}" aria-pressed="${l===lv}"><b class="en">${LVL_INFO[l][1]}</b><span>${LVL_INFO[l][0]}</span></button>`).join("")}</div>
     <div class="lvinfo"><p>${esc(LVL_INFO[lv][2])}</p><span class="pc"><span class="en">${dn}/${ls.length}</span> درس</span></div>
     ${lock?`<div class="lvlock">دروس هذا المستوى تفتح بعد إكمال المستوى السابق، أو من اختبار تحديد المستوى.</div>`:""}
     ${UNITS.filter(u=>u.lvl===lv).map(u=>{const ul=LESSONS.filter(l=>l.u===u),ud=ul.filter(l=>P.done[l.key]).length,isNow=ul.includes(CL)&&!allDone;
-      return `<section class="unit${ud===5?" done":""}${isNow?" now":""}" id="u-${u.id}"><div class="uhead"><span class="unum en">${ud===5?ic("check"):u.id}</span><div class="ut"><b>${esc(u.ar)}</b><span class="en">${esc(u.en)}</span></div><span class="uprog"><span class="en">${ud}/5</span></span><button type="button" class="guide" data-guide="${u.id}">${ic("book")}الدليل</button></div>
+      return `<section class="unit${ud===5?" done":""}${isNow?" now":""}" id="u-${u.id}"><div class="uhead"><span class="unum en">${ud===5?ic("check"):u.id}</span><div class="ut">${uiLang==="en"?`<b>${esc(u.en)}</b>`:`<b>${esc(u.ar)}</b><span class="en">${esc(u.en)}</span>`}</div><span class="uprog"><span class="en">${ud}/5</span></span><button type="button" class="guide" data-guide="${u.id}">${ic("book")}الدليل</button></div>
       <div class="lrows">${ul.map((l,j)=>{const i=lessonIndex(l.key),done=!!P.done[l.key],isCur=i===cur&&!done,lk=!unlocked(i);
         return `<div class="lrow${done?" done":""}${isCur?" cur":""}${lk?" locked":""}"><span class="lic">${done?ic("check"):lk?ic("lock"):`<span class="en">${j+1}</span>`}</span><div class="lt"><b>${esc(l.title)}</b><small>${TYPE_AR[l.type]} · <span class="en">+${l.xp} XP</span></small></div>
           ${lk?`<span class="lk">${ic("lock")}مقفل</span>`:`<button type="button" class="b3 sm${done?" ghost":""}" data-start="${i}">${done?"إعادة":"ابدأ"}</button>`}</div>`}).join("")}</div></section>`}).join("")}
@@ -1275,7 +1281,7 @@ function cards(){
 }
 let resetArm=false;
 function renderProfile(){
-  const days=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-6+k);const key=dkey(d);return {xp:P.daily[key]||0,l:d.toLocaleDateString("ar",{weekday:"short"}),t:key===today()}});
+  const days=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-6+k);const key=dkey(d);return {xp:P.daily[key]||0,l:d.toLocaleDateString(uiLang==="en"?"en-US":"ar",{weekday:"short"}),t:key===today()}});
   const mx=Math.max(P.goal,...days.map(d=>d.xp));
   $("#view").innerHTML=`<div class="view"><h1>ملفي</h1>
     <div class="sgrid">
@@ -1287,6 +1293,7 @@ function renderProfile(){
     </div>
     <div class="box"><h3>نقاط XP آخر ٧ أيام</h3><div class="chart">${days.map(d=>`<div class="${d.t?"today":""}"><span class="en">${d.xp}</span><i style="height:${Math.max(3,d.xp/mx*100)}%"></i>${d.l}</div>`).join("")}</div></div>
     <div class="box" style="display:grid;gap:16px"><h3 style="margin:0">الإعدادات</h3>
+      <div class="setrow"><span>اللغة</span><div class="seg"><button type="button" data-setlang="ar" aria-pressed="${uiLang==="ar"}">العربية</button><button type="button" data-setlang="en" aria-pressed="${uiLang==="en"}">English</button></div></div>
       <div class="setrow"><span>هدف اليوم</span><div class="seg">${[[10,"خفيف"],[20,"عادي"],[30,"جاد"],[50,"مكثّف"]].map(([v,l])=>`<button type="button" data-goal="${v}" aria-pressed="${P.goal===v}">${l} · <span class="en">${v}</span> XP</button>`).join("")}</div></div>
       <div class="setrow"><span>سرعة النطق</span><div class="seg">${[[.6,"بطيء"],[.85,"عادي"],[1,"سريع"]].map(([v,l])=>`<button type="button" data-rate="${v}" aria-pressed="${Math.abs(P.rate-v)<.05}">${l}</button>`).join("")}</div></div>
       <div class="setrow"><span>المؤثرات الصوتية</span><div class="seg"><button type="button" data-snd="1" aria-pressed="${P.sound}">تشغيل</button><button type="button" data-snd="0" aria-pressed="${!P.sound}">إيقاف</button></div></div>
@@ -1319,6 +1326,152 @@ addEventListener("popstate",()=>{
   if(history.state&&history.state.app){$("#welcome").hidden=true;render()}else showWelcome();
 });
 try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+/* ---- Interface language: Arabic / English ----
+   Interface text is translated from EN below. Lesson content (vocabulary, Arabic sentences, grammar explanations) stays as written. */
+const EN={
+"الدروس":"Lessons","جمل يومية":"Daily phrases","القواعد":"Grammar","التدريب":"Practice","ملفي":"Profile",
+"رجوع للبداية":"Back to start","رجوع لشاشة البداية":"Back to start screen","تعلّم الإنجليزي":"Learn English",
+"البداية":"Start","الدرس":"Lesson","المستويات":"Levels","إغلاق الدرس":"Close lesson","English":"English",
+"ابدأ التعلّم":"Start learning","كمّل التعلّم":"Continue learning","تحديد المستوى":"Find my level",
+"أهلاً بعودتك!":"Welcome back!","تعلّم الإنجليزي خطوة بخطوة":"Learn English step by step",
+"تعلّم الإنجليزي بطريقة ممتعة":"Learn English the fun way",
+"دروس قصيرة، نطق حقيقي، وتمارين تخليك تتكلم من أول يوم.":"Short lessons, real pronunciation, and exercises that get you speaking from day one.",
+"تعرف شوية إنجليزي؟":"Know a little English?",
+"تعرف شوية إنجليزي؟ اختبار تحديد المستوى يأخذ دقيقتين ويبدأ معك من المكان المناسب.":"Know a little English? The placement test takes two minutes and starts you at the right level.",
+"سوّ اختبار تحديد المستوى (دقيقتين تقريباً) ونبدأ معك من المكان المناسب.":"Take the placement test (about two minutes) and we'll start you at the right level.",
+"أعد اختبار تحديد المستوى في أي وقت":"Retake the placement test anytime","أعد الاختبار":"Retake test",
+"مستواك حسب آخر اختبار تحديد مستوى":"Your level from the last placement test",
+"تقدّمك محفوظ على هذا الجهاز وهذا المتصفح.":"Your progress is saved on this device and in this browser.",
+"ابدأ من هنا":"Start here","كمّل من حيث وقفت":"Pick up where you left off","كمّل الدرس":"Continue lesson",
+"ابدأ الدرس الأول":"Start first lesson","مبروك":"Congratulations","أنهيت كل الدروس":"You finished every lesson",
+"راجع كلماتك في التدريب، أو أعد أي درس تبيه.":"Review your words in Practice, or repeat any lesson.","تدرّب الحين":"Practice now",
+"Completed":"Completed","lessons":"lessons","درس":"lessons","درس · يفتح بعد إكمال المستوى السابق أو باختبار تحديد المستوى":"lessons · Unlocks after finishing the previous level or the placement test",
+"دروس هذا المستوى تفتح بعد إكمال المستوى السابق، أو من اختبار تحديد المستوى.":"Lessons in this level unlock after finishing the previous level, or through the placement test.",
+"المستوى الأول":"Level 1","المستوى الثاني":"Level 2","المستوى الثالث":"Level 3",
+"مبتدئ: التحية، الأرقام، العائلة، الأكل، والروتين اليومي.":"Beginner: greetings, numbers, family, food and daily routines.",
+"ما بعد المبتدئ: الماضي، العمل، السفر، الصحة، التسوق، والخطط.":"Elementary: past tense, work, travel, health, shopping and plans.",
+"متوسط: التجارب، المقارنة، المستقبل، النصائح، القصص، الشرط، والوصف.":"Intermediate: experiences, comparisons, the future, advice, stories, conditions and description.",
+"كلمات ·":"Words ·","محادثة ·":"Dialogue ·","قواعد ·":"Grammar ·","اختبار ·":"Test ·",
+"كلمات":"Words","محادثة":"Dialogue","قواعد":"Grammar","اختبار":"Test","اختبار الوحدة":"Unit test",
+"اختبار تحديد المستوى":"Placement test","ابدأ":"Start","إعادة":"Repeat","مقفل":"Locked","تم":"Done","تم!":"Done!",
+"هدف اليوم":"Daily goal","القلوب":"Hearts","تدرّب لكسب قلب":"Practice to earn a heart","تدريب":"Practice",
+"قلوبك كاملة. كل خطأ في الدرس يكلّفك قلب.":"Your hearts are full. Each mistake in a lesson costs one heart.",
+"راجع الكلمات اللي تعلمتها. ما تخسر قلوب، وتكسب قلب و10 XP.":"Review the words you learned. You lose no hearts, and you earn a heart and 10 XP.",
+"ابدأ سلسلتك":"Start your streak","خلّص درس واحد اليوم عشان تزيد السلسلة.":"Finish one lesson today to grow your streak.",
+"أنجزت درس اليوم. ارجع بكرة!":"You finished today's lesson. Come back tomorrow!",
+"أيام متتالية":"Day streak","مجموع XP":"Total XP","كلمة تعلّمتها":"Words learned","درس مكتمل":"Lessons completed",
+"نقاط XP آخر ٧ أيام":"XP, last 7 days","الإعدادات":"Settings","اللغة":"Language","سرعة النطق":"Speech speed",
+"المؤثرات الصوتية":"Sound effects","تشغيل":"On","إيقاف":"Off","بطيء":"Slow","عادي":"Normal","عادي ·":"Normal ·",
+"سريع":"Fast","خفيف":"Light","خفيف ·":"Light ·","جاد":"Serious","جاد ·":"Serious ·","مكثّف":"Intensive","مكثّف ·":"Intensive ·",
+"إعادة التقدّم من الصفر":"Reset progress","اضغط مرة ثانية للتأكيد":"Press again to confirm","بدأت من جديد":"Started over",
+"الاثنين":"Mon","الثلاثاء":"Tue","الأربعاء":"Wed","الخميس":"Thu","الجمعة":"Fri","السبت":"Sat","الأحد":"Sun",
+"قريباً":"Coming soon","كل القواعد":"All rules","الدليل":"Guide","الشرح:":"Explanation:","نصيحة:":"Tip:",
+"الإجابة الصحيحة:":"Correct answer:","تحقق":"Check","متابعة":"Continue","إنهاء الدرس":"Finish lesson",
+"إنهاء المحادثة":"Ending a conversation","بدء المحادثة":"Starting a conversation","استمع":"Listen",
+"استمع ببطء":"Listen slowly","قلها":"Say it","حفظتها":"Saved","شغّل الكل":"Play all","تدريب سريع":"Quick practice",
+"تدرّب على القاعدة":"Practice this rule","تدرّب على هذا القسم (+10 XP)":"Practice this section (+10 XP)",
+"اختر الأزواج المتطابقة":"Match the pairs","ما وصلني صوت، جرّب مرة ثانية":"I didn't hear anything, try again",
+"اسمح للمتصفح باستخدام المايكروفون":"Allow the browser to use the microphone",
+"بيضيع تقدّمك في هذا الدرس.":"Your progress in this lesson will be lost.","متأكد تبي تطلع؟":"Are you sure you want to leave?",
+"كل الأقسام":"All sections","الكلمات":"Words","كلماتي":"My words","البطاقات":"Flashcards",
+"جملة":"phrases","جملة حفظتها · اضغط ✓ على الجملة لما تحفظها، أو «قلها» لتختبر نطقك":"Phrase learned · Tap ✓ when you know it, or “Say it” to test your pronunciation",
+"جمل جاهزة تستخدمها في حياتك من أول كلمة لآخر كلمة، بنطق حقيقي.":"Ready-to-use phrases for real life, with natural pronunciation.",
+"التحية والتعارف":"Greetings & introductions","التحية والتعارف ·":"Greetings & introductions ·",
+"جمل تفتح فيها أي كلام مع شخص":"Phrases to open any conversation",
+"ردود سريعة تخلي المحادثة تمشي":"Quick replies to keep the conversation going",
+"تطلب إعادة أو توضيح بدون إحراج":"Ask for a repeat or clarification without embarrassment",
+"جمل تحتاجها لما تطلب شيء أو تضيع":"Phrases you need when asking for something or getting lost",
+"من طلب الطاولة إلى دفع الحساب":"From asking for a table to paying the bill",
+"تسأل عن السعر والمقاس وتطلب خصم":"Ask about price and size, and ask for a discount",
+"جمل للاجتماعات والإيميلات والزملاء":"Phrases for meetings, emails and colleagues",
+"ترد على مكالمة وتترك رسالة":"Answer a call and leave a message",
+"تعبّر عن شعورك وتهنّي وتواسي":"Express how you feel, congratulate and comfort",
+"تودّع بلطف وتتفق على لقاء ثاني":"Say goodbye politely and arrange to meet again",
+"الرد والتفاعل":"Replying","لما ما تفهم":"When you don't understand","طلب المساعدة":"Asking for help",
+"في المطعم والمقهى":"At a restaurant or café","التسوق":"Shopping","في العمل":"At work",
+"الهاتف والرسائل":"Phone & messages","المشاعر والرأي":"Feelings & opinions",
+"الأماكن والتسوق":"Places & shopping","الأيام والطقس":"Days & weather","الألوان والأشياء":"Colors & things",
+"الأكل والمشروبات":"Food & drinks","الأرقام والوقت":"Numbers & time","العائلة والناس":"Family & people",
+"الروتين اليومي":"Daily routine","القسم 1":"Section 1",
+"الإنجليزية":"English","نقاط XP":"XP points","د. سندس عبدالحليم":"Dr. Sondos AbdelHalim","· يوتيوب":"· YouTube",
+"قاعدة":"rules","كلمات جديدة ١":"New words 1","كلمات جديدة ٢":"New words 2",
+"محادثة: أول لقاء":"Dialogue: First meeting","محادثة: عن الطقس":"Dialogue: About the weather",
+"محادثة: عن العائلة":"Dialogue: About family","محادثة: في المقهى":"Dialogue: At the café",
+"محادثة: كم الساعة؟":"Dialogue: What time is it?","محادثة: وش تسوي كل يوم؟":"Dialogue: What do you do every day?",
+"محادثة: وش هذا؟":"Dialogue: What is this?","محادثة: وين البنك؟":"Dialogue: Where is the bank?",
+"قاعدة: أدوات النكرة والإشارة":"Rule: Articles & demonstratives","قاعدة: السؤال عن المكان والسعر":"Rule: Asking about place & price",
+"قاعدة: الطلب بأدب":"Rule: Polite requests","قاعدة: المضارع البسيط":"Rule: Present simple",
+"قاعدة: الملكية و have / has":"Rule: Possession & have / has","قاعدة: حروف الجر مع الوقت":"Rule: Prepositions of time",
+"قاعدة: فعل الكينونة":"Rule: am / is / are","قاعدة: قول الوقت والجمع":"Rule: Telling time & plurals",
+"الضمائر":"Pronouns","اختر ما سمعت":"Choose what you heard",
+"ابدأ أول درس وتظهر كلماتك هنا.":"Start your first lesson and your words will show here.",
+"اقلب البطاقة وشوف المعنى، وعلّم الكلمات اللي حفظتها.":"Flip the card to see the meaning, and mark the words you've learned.",
+"يغطي المستويات A1 و A2 و B1، من السهل للأصعب، ويوقف بعد 3 أخطاء.":"Covers levels A1, A2 and B1, from easy to hard, and stops after 3 mistakes."
+};
+for(const g of GRAM){if(EN[g.ar]===undefined)EN[g.ar]=g.en}
+const ENRX=[
+[/^(ابدأ من هنا|كمّل من حيث وقفت) · المستوى (\S+) · الوحدة (\d+)$/,m=>(m[1]==="ابدأ من هنا"?"Start here":"Pick up where you left off")+" · Level "+m[2]+" · Unit "+m[3]],
+[/^اكسب (\d+) XP$/,m=>"Earn "+m[1]+" XP"],
+[/^عندك (\d+) من (\d+)\. القلب الجاي بعد (\d+) دقيقة، أو تدرّب واكسب قلب\.$/,m=>"You have "+m[1]+" of "+m[2]+" hearts. The next heart comes in "+m[3]+" min, or practice to earn one."],
+[/^سلسلة (\d+) (يوم|أيام)$/,m=>m[1]+"-day streak"],
+[/^مستواك: (.+)$/,m=>"Your level: "+m[1]],
+[/^مستواك الحالي: (.+)\. تقدر تعيد اختبار تحديد المستوى في أي وقت\.$/,m=>"Your current level: "+m[1]+". You can retake the placement test anytime."],
+[/^المستوى (\S+) · القاعدة (\d+)$/,m=>"Level "+m[1]+" · Rule "+m[2]],
+[/^الوحدة (\d+) · الدليل$/,m=>"Unit "+m[1]+" · Guide"],
+[/^القسم التالي: (.+)$/,m=>"Next section: "+(EN[m[1]]||m[1])],
+[/^التالية: (.+)$/,m=>"Next: "+(EN[m[1]]||m[1])],
+[/^القسم (\d+)$/,m=>"Section "+m[1],
+[/^اختر الترجمة الصحيحة لـ «(.+)»$/,m=>"Choose the correct translation for «"+m[1]+"»"]]
+];
+let uiLang=P.lang==="en"?"en":"ar";
+const trOrig=new Map(),attrOrig=new Map();
+function trText(k,el){
+  if(el&&el.dataset&&el.dataset.en!==undefined)return el.dataset.en;
+  if(EN[k]!==undefined)return EN[k];
+  for(const [re,f] of ENRX){const m=k.match(re);if(m)return f(m)}
+  return null;
+}
+function trTree(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  for(let n;(n=w.nextNode());){
+    const p=n.parentElement;if(!p||p.closest("script,style,svg"))continue;
+    const k=n.nodeValue.trim();if(!k)continue;
+    const v=trText(k,p);if(v===null)continue;
+    if(!trOrig.has(n))trOrig.set(n,n.nodeValue);
+    n.nodeValue=n.nodeValue.replace(k,()=>v);
+  }
+  root.querySelectorAll("[aria-label],[title],[placeholder]").forEach(e=>{
+    for(const a of ["aria-label","title","placeholder"]){
+      const val=e.getAttribute(a);if(!val)continue;
+      const v=EN[val.trim()];if(v===undefined)continue;
+      let o=attrOrig.get(e);if(!o){o={};attrOrig.set(e,o)}
+      if(o[a]===undefined)o[a]=val;
+      e.setAttribute(a,v);
+    }
+  });
+}
+function restoreTree(){
+  trOrig.forEach((v,n)=>{if(n.isConnected)n.nodeValue=v});trOrig.clear();
+  attrOrig.forEach((o,e)=>{for(const a in o)e.setAttribute(a,o[a])});attrOrig.clear();
+}
+const trOpts={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["aria-label","title","placeholder"]};
+let trQueued=false;
+const trObs=new MutationObserver(()=>{
+  if(trQueued)return;trQueued=true;
+  requestAnimationFrame(()=>{trQueued=false;trObs.disconnect();trTree(document.body);trObs.observe(document.body,trOpts)});
+});
+function setUiLang(l){
+  uiLang=l;P.lang=l;save();
+  document.documentElement.lang=l;document.documentElement.dir=l==="en"?"ltr":"rtl";
+  trObs.disconnect();
+  if(l==="en"){trTree(document.body);trObs.observe(document.body,trOpts)}else restoreTree();
+  document.querySelectorAll(".langbtn,.w-langbtn").forEach(b=>{b.dataset.setlang=l==="en"?"ar":"en";b.textContent=l==="en"?"العربية":"English"});
+  render();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-setlang]");if(b&&b.dataset.setlang!==uiLang)setUiLang(b.dataset.setlang)});
+document.querySelectorAll(".langbtn,.w-langbtn").forEach(b=>{b.dataset.setlang=uiLang==="en"?"ar":"en";b.textContent=uiLang==="en"?"العربية":"English"});
+if(uiLang==="en")setUiLang("en");
+
 showWelcome();
 setInterval(()=>{if(player.hidden&&$("#welcome").hidden)render()},60000);
 render();
