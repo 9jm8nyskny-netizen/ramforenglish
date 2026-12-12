@@ -341,7 +341,7 @@ svg{display:block}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 /* Welcome */
-.welcome{position:fixed;inset:0;z-index:55;background:var(--navy);color:#fff;display:grid;place-items:center;overflow:auto;
+.welcome{position:fixed;inset:0;z-index:55;background:linear-gradient(rgba(11,31,58,.66),rgba(11,31,58,.80)),url("app-bg.jpg") center top/cover no-repeat,var(--navy);color:#fff;display:grid;place-items:center;overflow:auto;
   padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .welcome::before{content:"";position:fixed;inset:auto auto -180px -180px;width:460px;height:460px;border-radius:50%;border:60px solid #ffffff08;pointer-events:none}
 .welcome::after{content:"";position:fixed;inset:-130px -130px auto auto;width:300px;height:300px;border-radius:50%;background:var(--orange);opacity:.07;pointer-events:none}
@@ -355,7 +355,7 @@ svg{display:block}
 .w-step:first-child::before{display:none}
 .w-step .wc{position:relative;z-index:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;background:var(--navy);color:var(--gold);border:1.5px solid #E0A3255c;direction:ltr}
 .w-step small{color:#9FB0C8;font-size:12.5px;font-weight:600}
-.welcome h1{margin:0;font-size:32px;font-weight:700;line-height:1.3;letter-spacing:-.01em}
+.welcome h1{margin:0;font-size:32px;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(11,31,58,.6)}
 .welcome h1::after{content:"";display:block;width:54px;height:4px;border-radius:3px;background:var(--orange);margin:16px auto 0}
 .welcome p{margin:0;color:#B7C3D6;font-size:16px;max-width:360px}
 .w-btns{display:grid;gap:12px;width:100%;margin-top:12px}
