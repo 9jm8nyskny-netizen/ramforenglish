@@ -341,11 +341,12 @@ svg{display:block}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 /* Welcome */
-.welcome{position:fixed;inset:0;z-index:55;background:linear-gradient(180deg,rgba(11,31,58,.70),rgba(11,31,58,.80) 42%,rgba(11,31,58,.93)),url("bg.jpg") center top/cover no-repeat,var(--navy);color:#fff;display:grid;place-items:center;overflow:auto;
+.welcome{position:fixed;inset:0;z-index:55;background:var(--navy);color:#fff;display:grid;place-items:center;overflow:auto;
   padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .welcome::before{content:"";position:fixed;inset:auto auto -180px -180px;width:460px;height:460px;border-radius:50%;border:60px solid #ffffff08;pointer-events:none}
 .welcome::after{content:"";position:fixed;inset:-130px -130px auto auto;width:300px;height:300px;border-radius:50%;background:var(--orange);opacity:.07;pointer-events:none}
 .w-in{position:relative;z-index:1;width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+.w-hero{width:100%;max-width:440px;height:min(240px,32vh);border-radius:20px;background:url("bg.jpg") center 34%/cover no-repeat,var(--navy-2);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px #ffffff14;margin-bottom:2px}
 .w-logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:22px;letter-spacing:-.01em}
 .w-logo i{width:40px;height:40px;border-radius:11px;background:var(--orange);color:var(--navy);display:grid;place-items:center;font-style:normal;font-size:16px;direction:ltr}
 .w-levels{display:flex;align-items:flex-start;justify-content:center;width:100%;max-width:300px;margin:2px 0}
@@ -460,6 +461,7 @@ svg{display:block}
 </section>
 <section class="welcome" id="welcome" aria-label="البداية">
   <div class="w-in">
+    <div class="w-hero" aria-hidden="true"></div>
     <div class="w-logo"><i>En</i><span data-en="Learn English">تعلّم الإنجليزي</span></div>
     <h1 id="wTitle">تعلّم الإنجليزي خطوة بخطوة</h1>
     <p>دروس قصيرة، نطق حقيقي، وتمارين تخليك تتكلم من أول يوم.</p>
