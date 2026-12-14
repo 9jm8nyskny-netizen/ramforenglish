@@ -1769,7 +1769,7 @@ let aMode="in";
 const AERR={EMAIL_EXISTS:"هذا البريد مسجّل من قبل. جرّب تسجيل الدخول.",INVALID_LOGIN_CREDENTIALS:"البريد أو كلمة المرور غير صحيحة.",INVALID_PASSWORD:"البريد أو كلمة المرور غير صحيحة.",EMAIL_NOT_FOUND:"البريد أو كلمة المرور غير صحيحة.",
   INVALID_EMAIL:"اكتب بريداً إلكترونياً صحيحاً.",MISSING_EMAIL:"اكتب بريدك الإلكتروني.",MISSING_PASSWORD:"اكتب كلمة المرور.",WEAK_PASSWORD:"كلمة المرور قصيرة. استخدم 6 أحرف أو أكثر.",
   USER_DISABLED:"هذا الحساب موقوف.",NAME:"اكتب اسمك.",NETWORK:"تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.",OPERATION_NOT_ALLOWED:"تسجيل الدخول غير مفعّل حالياً.",INVALID_CODE:"الرمز غير صحيح أو منتهي.",WAIT:"انتظر دقيقة قبل طلب رمز جديد."};
-const RESET_API="__RESET_API__";
+const RESET_API="https://ram-reset.ramadanazzan857.workers.dev";
 async function resetCall(ep,body){
   let r;try{r=await fetch(RESET_API+ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw new Error("NETWORK")}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"NETWORK");return j}
