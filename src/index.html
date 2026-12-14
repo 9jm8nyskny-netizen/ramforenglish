@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-14-l">
+<meta name="app-build" content="2026-12-14-m">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -1805,7 +1805,8 @@ $("#aForm").addEventListener("submit",async e=>{
   try{
     const j=await authCall(up?"signUp":"signInWithPassword",{email,password:pass,returnSecureToken:true});
     A={uid:j.localId,email:j.email||email,name:up?name:(j.displayName||""),id:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000,created:up?Date.now():0};keepA();
-    if(up)authCall("update",{idToken:j.idToken,displayName:name,returnSecureToken:false}).catch(()=>{});
+    if(up){await authCall("update",{idToken:j.idToken,displayName:name,returnSecureToken:false}).catch(()=>{});
+      await Promise.race([fetch(RESET_API+"/welcome",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:j.idToken}),keepalive:true}).catch(()=>{}),new Promise(r=>setTimeout(r,3000))])}
     try{await pull()}catch(x){}
     try{sessionStorage.setItem("ramnav",JSON.stringify({in:true,view:"learn",gramLv:1,y:0}))}catch(x){}
     location.reload();

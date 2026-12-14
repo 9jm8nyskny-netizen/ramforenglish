@@ -54,6 +54,29 @@ async function sendMail(env, email, code) {
   if (!r.ok) throw new Error("mail");
 }
 
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+async function sendWelcome(env, email, name) {
+  const n = esc(name).slice(0, 60), ff = "Tahoma,Arial,sans-serif", btn = (t, d) => `<a href="${ORIGIN}" style="display:inline-block;background:#0B1F3A;color:#FFFFFF;text-decoration:none;font:700 15px ${ff};padding:12px 28px;border-radius:8px;direction:${d}">${t}</a>`;
+  const html = `<!doctype html><html lang="ar"><body style="margin:0;padding:0;background:#EEF1F6"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF1F6;padding:32px 12px"><tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#FFFFFF;border:1px solid #DDE3EE;border-radius:12px"><tr><td style="padding:28px 32px 16px;font:700 15px Arial,Helvetica,sans-serif;letter-spacing:2px;color:#0B1F3A;direction:ltr;text-align:center">RAM FOR ENGLISH</td></tr><tr><td style="padding:0 32px"><div style="height:1px;background:#E3E8F1"></div></td></tr><tr><td dir="rtl" style="padding:24px 32px 0;text-align:right;font:700 20px ${ff};color:#0B1F3A">أهلاً بك${n ? " " + n : ""}</td></tr><tr><td dir="rtl" style="padding:10px 32px 0;text-align:right;font:15px/1.9 ${ff};color:#46536B">تم إنشاء حسابك بنجاح. يُحفظ تقدّمك في حسابك، وتقدر تكمل من أي جهاز بنفس البريد وكلمة المرور.</td></tr><tr><td dir="rtl" style="padding:20px 32px 0;text-align:right">${btn("فتح التطبيق", "rtl")}</td></tr><tr><td style="padding:28px 32px 0"><div style="height:1px;background:#E3E8F1"></div></td></tr><tr><td dir="ltr" style="padding:24px 32px 0;text-align:left;font:700 20px Arial,Helvetica,sans-serif;color:#0B1F3A">Welcome${n ? ", " + n : ""}</td></tr><tr><td dir="ltr" style="padding:10px 32px 0;text-align:left;font:15px/1.7 Arial,Helvetica,sans-serif;color:#46536B">Your account is ready. Your progress is saved to your account, so you can continue on any device with the same email and password.</td></tr><tr><td dir="ltr" style="padding:20px 32px 32px;text-align:left">${btn("Open the app", "ltr")}</td></tr></table></td></tr></table></body></html>`;
+  const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_KEY, "Content-Type": "application/json", accept: "application/json" }, body: JSON.stringify({ sender: { name: SENDER_NAME, email: env.SENDER }, to: [{ email }], subject: "مرحباً بك في RAM FOR ENGLISH | Welcome", htmlContent: html }) });
+  if (!r.ok) throw new Error("mail");
+}
+async function welcome(env, b) {
+  try {
+    const idt = String(b.idToken || "");
+    if (idt.length < 100 || idt.length > 4000) return reply({ error: "BAD_REQUEST" }, 400);
+    const tok = await adminToken(env);
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:lookup`, { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ idToken: idt }) });
+    const j = await r.json(), u = r.ok && j.users && j.users[0];
+    if (!u || !u.email) return reply({ error: "UNAUTHORIZED" }, 401);
+    const email = u.email.toLowerCase();
+    if (await env.CODES.get("g:" + email)) return reply({ ok: true });
+    await env.CODES.put("g:" + email, "1");
+    await sendWelcome(env, email, u.displayName || "");
+    return reply({ ok: true });
+  } catch (e) { return reply({ error: "FAILED" }, 502); }
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -61,6 +84,7 @@ export default {
     const path = new URL(req.url).pathname;
     let b;
     try { b = await req.json(); } catch { return reply({ error: "BAD_REQUEST" }, 400); }
+    if (path === "/welcome") return welcome(env, b);
     const email = String(b.email || "").trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) return reply({ error: "INVALID_EMAIL" }, 400);
     const ck = "c:" + email, wk = "w:" + email;
