@@ -44,11 +44,12 @@ async function findUid(tok, email) {
 }
 
 async function sendMail(env, email, code) {
-  const html = `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;text-align:right;color:#0B1F3A"><p>مرحباً،</p><p>رمز إعادة تعيين كلمة المرور في RAM FOR ENGLISH:</p><p style="font-size:30px;letter-spacing:6px;font-weight:700;direction:ltr;text-align:right">${code}</p><p>الرمز صالح لمدة 10 دقائق. إذا لم تطلبه فتجاهل هذه الرسالة.</p></div>`;
+  const digits = String(code).split("").map((d) => `<td style="width:44px;height:56px;background:#F1F4F9;border:1px solid #D5DCE8;border-radius:8px;text-align:center;font:700 28px Arial,Helvetica,sans-serif;color:#0B1F3A">${d}</td><td style="width:6px"></td>`).join("");
+  const html = `<!doctype html><html dir="rtl" lang="ar"><body style="margin:0;padding:0;background:#EEF1F6"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF1F6;padding:32px 12px"><tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#FFFFFF;border:1px solid #DDE3EE;border-radius:12px"><tr><td style="padding:28px 32px 8px;text-align:right;font:700 15px Arial,Helvetica,sans-serif;letter-spacing:2px;color:#0B1F3A;direction:ltr">RAM FOR ENGLISH</td></tr><tr><td style="padding:0 32px"><div style="height:1px;background:#E3E8F1"></div></td></tr><tr><td style="padding:24px 32px 0;text-align:right;direction:rtl;font:700 20px Tahoma,Arial,sans-serif;color:#0B1F3A">إعادة تعيين كلمة المرور</td></tr><tr><td style="padding:10px 32px 0;text-align:right;direction:rtl;font:15px/1.8 Tahoma,Arial,sans-serif;color:#46536B">أدخل الرمز التالي في التطبيق لتعيين كلمة مرور جديدة.</td></tr><tr><td align="center" style="padding:24px 32px 8px"><table role="presentation" cellpadding="0" cellspacing="0" dir="ltr"><tr>${digits}</tr></table></td></tr><tr><td style="padding:16px 32px 28px;text-align:right;direction:rtl;font:13px/1.8 Tahoma,Arial,sans-serif;color:#7A869B">الرمز صالح لمدة 10 دقائق. إذا لم تطلب هذا الرمز فتجاهل الرسالة، ولن يتغير شيء في حسابك.</td></tr></table></td></tr></table></body></html>`;
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": env.BREVO_KEY, "Content-Type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { name: SENDER_NAME, email: env.SENDER }, to: [{ email }], subject: "رمز إعادة تعيين كلمة المرور", htmlContent: html }),
+    body: JSON.stringify({ sender: { name: SENDER_NAME, email: env.SENDER }, to: [{ email }], subject: "رمز إعادة تعيين كلمة المرور", htmlContent: html, textContent: `رمز إعادة تعيين كلمة المرور في RAM FOR ENGLISH: ${code}\nالرمز صالح لمدة 10 دقائق.` }),
   });
   if (!r.ok) throw new Error("mail");
 }
