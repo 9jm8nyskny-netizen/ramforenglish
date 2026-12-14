@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تعلّم الإنجليزي</title>
-<meta name="app-build" content="2026-12-14-d">
+<meta name="app-build" content="2026-12-14-e">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -401,6 +401,18 @@ html{overscroll-behavior-y:contain}
 #ptr.spin svg{animation:ptrspin .8s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#ptr.spin svg{animation:none}}
+.vw{display:grid;gap:6px;border-radius:12px;padding:14px;background:var(--card);box-shadow:var(--sh);transition:background .2s}
+.vw.known{background:var(--green-soft)}
+.vw .vtop{display:flex;align-items:center;gap:10px}
+.vw .vword{flex:1;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vw .vword b{font-size:19px;font-weight:700}
+.vlv{font-size:11px;font-weight:700;color:var(--orange-ink);background:var(--orange-soft);border-radius:6px;padding:2px 7px}
+.vw .vmean{font-size:16.5px;font-weight:600}
+.vw .vdef{color:var(--muted);font-size:14.5px;line-height:1.5}
+.vw .vex{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+.vw .vex span{flex:1;min-width:0;font-size:14.5px;font-style:italic}
+.vw.known .pmark{background:var(--green);border-color:var(--green);color:#fff}
+@media (max-width:760px){.bottomnav button{min-width:0;flex:1;padding:4px 2px}}
 </style>
 </head>
 <body>
@@ -436,6 +448,7 @@ html{overscroll-behavior-y:contain}
     <nav class="nav">
       <button type="button" data-go="learn"><svg><use href="#i-home"/></svg><span>الدروس</span></button>
       <button type="button" data-go="phrases"><svg><use href="#i-chat"/></svg><span>جمل يومية</span></button>
+      <button type="button" data-go="words"><svg><use href="#i-cards"/></svg><span>كلمات</span></button>
       <button type="button" data-go="grammar"><svg><use href="#i-book"/></svg><span>القواعد</span></button>
       <button type="button" data-go="practice"><svg><use href="#i-dumbbell"/></svg><span>التدريب</span></button>
       <button type="button" data-go="profile"><svg><use href="#i-user"/></svg><span>ملفي</span></button>
@@ -451,7 +464,8 @@ html{overscroll-behavior-y:contain}
 <nav class="bottomnav">
   <button type="button" data-go="learn"><svg><use href="#i-home"/></svg><span>الدروس</span></button>
   <button type="button" data-go="phrases"><svg><use href="#i-chat"/></svg><span>جمل يومية</span></button>
-  <button type="button" data-go="grammar"><svg><use href="#i-book"/></svg><span>القواعد</span></button>
+  <button type="button" data-go="words"><svg><use href="#i-cards"/></svg><span>كلمات</span></button>
+      <button type="button" data-go="grammar"><svg><use href="#i-book"/></svg><span>القواعد</span></button>
   <button type="button" data-go="practice"><svg><use href="#i-dumbbell"/></svg><span>التدريب</span></button>
   <button type="button" data-go="profile"><svg><use href="#i-user"/></svg><span>ملفي</span></button>
 </nav>
@@ -718,6 +732,18 @@ const PHRASES=[
  {"id":"thanks","ar":"الشكر والاعتذار","en":"Thanks & apologies","desc":"تشكر وتعتذر وتتقبل الاعتذار","icon":"check","c":"#ef5a4c","cd":"#c43f33","items":[["Thank you so much.","شكراً جزيلاً."],["I really appreciate your help.","أقدّر مساعدتك مرة."],["That's very kind of you.","هذا من ذوقك."],["You're welcome.","العفو."],["Don't mention it.","لا شكر على واجب."],["I'm so sorry about that.","آسف مرة على هذا."],["I apologize for the delay.","أعتذر عن التأخير."],["It was my fault.","كان غلطتي."],["Please forgive me.","سامحني لو سمحت."],["That's okay. It happens.","عادي، يصير."],["No harm done.","ما صار شي."],["I'll make it up to you.","بعوّضك."]]}
 ];
 
+const WCATS=[
+ {"id":"work","ar":"العمل والمكتب","en":"Work & Office","desc":"وظائف واجتماعات وأدوات المكتب","icon":"trophy","c":"#5b6cff","cd":"#4253d9","items":[["Boss","مدير / رئيس","The person who is in charge of workers.","My boss is very fair.","A1"],["Salary","راتب","The money you get every month for your job.","He gets his salary on the 25th.","A2"],["Meeting","اجتماع","A time when people come together to talk about work.","We have a meeting at ten.","A1"],["Deadline","موعد التسليم","The last day or time to finish something.","The deadline is next Sunday.","A2"],["Schedule","جدول","A plan that shows when things will happen.","Let me check my schedule.","A2"],["Colleague","زميل عمل","A person you work with.","My colleague helped me today.","B1"],["Resign","يستقيل","To officially leave your job.","She decided to resign last week.","B2"],["Promotion","ترقية","A move to a higher position at work.","He got a promotion this year.","B1"],["Negotiate","يتفاوض","To discuss something to reach an agreement.","We negotiated a better price.","B2"],["Efficient","كفؤ / فعّال","Working well without wasting time or effort.","She is a very efficient manager.","B2"]]},
+ {"id":"tech","ar":"التقنية والإنترنت","en":"Technology","desc":"كلمات الجوال والكمبيوتر والإنترنت","icon":"gem","c":"#2f7fe0","cd":"#2163b5","items":[["Password","كلمة المرور","A secret word you use to open your account.","Never share your password.","A1"],["Download","يحمّل","To copy a file from the internet to your device.","I downloaded the app yesterday.","A2"],["Screen","شاشة","The flat part of a phone or computer that shows pictures.","My phone screen is broken.","A1"],["Battery","بطارية","The part that gives power to a phone.","My battery is almost dead.","A2"],["Update","تحديث / يحدّث","A newer version of a program or app.","Please update the app.","A2"],["Website","موقع إلكتروني","A place on the internet with pages about something.","Visit our website for more.","A2"],["Search","يبحث","To look for information.","I searched for the answer online.","A2"],["Network","شبكة","A system that connects computers or phones.","The network is very slow today.","B1"],["Delete","يحذف","To remove something from a device.","I deleted the old photos.","A2"],["Device","جهاز","A machine such as a phone or a tablet.","This device is very fast.","B1"]]},
+ {"id":"health","ar":"الصحة والجسم","en":"Health & Body","desc":"للطبيب والصيدلية والعافية","icon":"heart","c":"#e05297","cd":"#b83a78","items":[["Headache","صداع","A pain in your head.","I have a bad headache.","A1"],["Medicine","دواء","Something you take to feel better when you are ill.","Take this medicine twice a day.","A2"],["Fever","حرارة / حمّى","When your body is hotter than normal.","The child has a high fever.","A2"],["Cough","كحّة / يسعل","To push air out of your throat with a noise.","I have had a cough for days.","A2"],["Appointment","موعد","A time you arrange to see someone.","I have a doctor's appointment.","A2"],["Injury","إصابة","Damage to a part of the body.","He missed the game because of an injury.","B1"],["Recover","يتعافى","To become well again after being ill.","She is recovering quickly.","B1"],["Healthy","صحي","Strong and not ill.","Eat fruit to stay healthy.","A2"],["Allergy","حساسية","A bad reaction of the body to something.","I have an allergy to nuts.","B1"],["Exercise","تمرين / يتمرّن","Physical activity that keeps you fit.","I exercise three times a week.","A2"]]},
+ {"id":"travel","ar":"السفر والمكان","en":"Travel","desc":"كلمات الرحلات والفنادق والمطارات","icon":"star","c":"#8b5cf6","cd":"#6d3fd6","items":[["Luggage","أمتعة / شنط","The bags you take when you travel.","My luggage is very heavy.","A2"],["Passport","جواز سفر","An official document you need to travel abroad.","Don't forget your passport.","A1"],["Ticket","تذكرة","A paper or card that lets you travel or enter.","I booked two tickets.","A1"],["Journey","رحلة","The act of travelling from one place to another.","It was a long journey.","B1"],["Destination","وجهة","The place you are going to.","Our destination is Istanbul.","B1"],["Reservation","حجز","An arrangement to keep a room or table for you.","I made a reservation for tonight.","A2"],["Delayed","متأخر","Later than the planned time.","The flight was delayed.","A2"],["Sightseeing","زيارة المعالم","Visiting interesting places as a tourist.","We went sightseeing in Rome.","B1"],["Souvenir","هدية تذكارية","A thing you buy to remember a place.","I bought a small souvenir.","B1"],["Customs","الجمارك","The place at the airport where bags are checked.","We passed through customs quickly.","B2"]]},
+ {"id":"feelings","ar":"المشاعر والشخصية","en":"Feelings & Personality","desc":"تصف نفسك والناس من حولك","icon":"chat","c":"#e8743b","cd":"#c25a26","items":[["Excited","متحمس","Very happy about something that will happen.","I'm excited about the trip.","A2"],["Nervous","متوتر","A little afraid or worried.","She was nervous before the exam.","A2"],["Proud","فخور","Happy about something good you or others did.","I'm proud of you.","A2"],["Jealous","غيور","Unhappy because someone has what you want.","He felt jealous of his friend.","B1"],["Generous","كريم","Happy to give money or help to others.","He is a very generous man.","B1"],["Stubborn","عنيد","Not willing to change your mind.","My brother is so stubborn.","B1"],["Reliable","يُعتمد عليه","Someone you can trust to do what they say.","She is a reliable friend.","B2"],["Embarrassed","محرج","Feeling shy or uncomfortable in front of others.","I was embarrassed by my mistake.","B1"],["Grateful","ممتن","Feeling thankful.","I'm grateful for your help.","B1"],["Curious","فضولي","Wanting to know or learn about something.","Children are naturally curious.","B1"]]},
+ {"id":"nature","ar":"الطبيعة والطقس","en":"Nature & Weather","desc":"الجو والحيوانات والبيئة","icon":"flame","c":"#11a37f","cd":"#0b7f62","items":[["Weather","الطقس","The condition of the air outside, like sun or rain.","The weather is lovely today.","A1"],["Storm","عاصفة","Very bad weather with strong wind and rain.","A big storm hit the city.","A2"],["Desert","صحراء","A very dry area with little rain.","We camped in the desert.","A2"],["Forest","غابة","A large area covered with trees.","They walked through the forest.","A2"],["Island","جزيرة","Land with water all around it.","The island is very quiet.","A2"],["Temperature","درجة الحرارة","How hot or cold something is.","The temperature is 40 degrees.","A2"],["Pollution","تلوّث","Dirty or harmful things in the air or water.","Cars cause air pollution.","B1"],["Flood","فيضان / سيل","A lot of water covering land that is usually dry.","The flood damaged many houses.","B1"],["Environment","البيئة","The air, water and land around us.","We must protect the environment.","B1"],["Wildlife","الحياة البرية","Animals and plants that live in nature.","The park is full of wildlife.","B2"]]},
+ {"id":"food","ar":"الأكل والمطبخ","en":"Food & Cooking","desc":"مكوّنات وطرق الطبخ والمطعم","icon":"bolt","c":"#ff9600","cd":"#d67c00","items":[["Recipe","وصفة","Instructions for how to cook a dish.","Can you share the recipe?","A2"],["Ingredient","مكوّن","One of the foods used to make a dish.","Rice is the main ingredient.","B1"],["Delicious","لذيذ","Having a very good taste.","The cake was delicious.","A2"],["Spicy","حار (بالبهارات)","Having a strong, hot taste.","I don't like spicy food.","A2"],["Boil","يغلي / يسلق","To heat a liquid until it bubbles.","Boil the eggs for ten minutes.","A2"],["Fry","يقلي","To cook food in hot oil.","Fry the onions slowly.","A2"],["Bake","يخبز","To cook food in an oven.","She bakes bread every Friday.","A2"],["Leftovers","بقايا الأكل","Food that was not eaten at a meal.","We had leftovers for lunch.","B2"],["Vegetarian","نباتي","A person who does not eat meat.","My sister is vegetarian.","B1"],["Portion","حصة / وجبة","An amount of food for one person.","The portions are very big here.","B1"]]},
+ {"id":"money","ar":"المال والتسوق","en":"Money & Shopping","desc":"للأسعار والعروض والدفع","icon":"gem","c":"#d4a015","cd":"#a87d0b","items":[["Price","سعر","The amount of money you pay for something.","What is the price of this bag?","A1"],["Discount","خصم","A lower price than usual.","They gave me a 20% discount.","A2"],["Receipt","إيصال","A paper that shows what you paid for.","Keep the receipt just in case.","A2"],["Cash","نقد / كاش","Money in coins and notes.","Do you accept cash?","A2"],["Refund","استرجاع المبلغ","Money that a shop gives back to you.","I asked for a refund.","B1"],["Bargain","صفقة رابحة / يساوم","Something you buy for less than its normal price.","This jacket was a bargain.","B1"],["Budget","ميزانية","The money you plan to spend.","We have a small budget.","B1"],["Afford","يقدر على دفع","To have enough money to buy something.","I can't afford a new car.","B1"],["Expensive","غالي","Costing a lot of money.","That watch is too expensive.","A1"],["Invest","يستثمر","To put money into something to make more money.","He invested in a small business.","B2"]]},
+ {"id":"study","ar":"الدراسة والتعليم","en":"Education","desc":"للمدرسة والجامعة والاختبارات","icon":"book","c":"#0e94b0","cd":"#0b7389","items":[["Homework","واجب منزلي","School work you do at home.","I finished my homework.","A1"],["Exam","اختبار","A test of what you know.","The exam starts at nine.","A1"],["Subject","مادة دراسية","An area of study such as math or science.","Math is my favorite subject.","A2"],["Graduate","يتخرّج","To finish your studies at a school or university.","She graduated last year.","B1"],["Degree","شهادة جامعية","A qualification from a university.","He has a degree in engineering.","B1"],["Scholarship","منحة دراسية","Money given to a student to help pay for study.","She won a scholarship.","B2"],["Lecture","محاضرة","A talk given to students by a teacher.","The lecture was very interesting.","B1"],["Research","بحث","A careful study to find new information.","He is doing research on energy.","B2"],["Revise","يراجع","To study again before an exam.","I need to revise tonight.","B1"],["Pass","ينجح","To succeed in a test.","I hope to pass the exam.","A2"]]},
+ {"id":"verbs","ar":"أفعال مهمة","en":"Useful Verbs","desc":"أفعال تسمعها كل يوم","icon":"check","c":"#ef5a4c","cd":"#c43f33","items":[["Borrow","يستعير / يستلف","To take something and give it back later.","Can I borrow your pen?","A2"],["Lend","يعير / يسلّف","To give something to someone for a short time.","I lent him my car.","A2"],["Prefer","يفضّل","To like one thing more than another.","I prefer tea to coffee.","A2"],["Decide","يقرر","To make a choice.","We decided to stay home.","A2"],["Explain","يشرح","To make something clear to someone.","Please explain it again.","A2"],["Manage","يتدبّر / يدير","To succeed in doing something difficult.","I managed to finish on time.","B1"],["Realize","يدرك","To suddenly understand something.","I realized I forgot my keys.","B1"],["Avoid","يتجنّب","To stay away from something.","Try to avoid sugar.","B1"],["Improve","يتحسّن / يحسّن","To make or become better.","I want to improve my English.","A2"],["Postpone","يؤجّل","To move something to a later time.","They postponed the match.","B2"]]}
+];
 const GRAM=[
  {id:"g1",lvl:1,ar:"الضمائر",en:"Subject pronouns",vids:[["spdQr6L84k0","د. سندس عبدالحليم","17:26"]],
   intro:"الضمير يجي بدل الاسم في أول الجملة. للإنسان نستخدم he و she، ولغير الإنسان it، وللجمع they.",
@@ -845,7 +871,7 @@ const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Str
 const today=()=>dkey(new Date());
 let P={xp:0,daily:{},goal:20,days:[],done:{},known:{},phr:{},hearts:MAXH,heartAt:0,sound:true,rate:.85};
 try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r)P=Object.assign(P,r);else{const o=JSON.parse(localStorage.getItem("eng-learn-progress-v1")||"null");if(o){P.known=o.known||{};P.xp=o.xp||0;P.days=o.days||[]}}}catch(e){}
-P.phr=P.phr||{};P.gramDone=P.gramDone||{};
+P.phr=P.phr||{};P.wl=P.wl||{};P.gramDone=P.gramDone||{};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 function hearts(){if(P.hearts<MAXH&&P.heartAt){const n=Math.floor((Date.now()-P.heartAt)/REGEN);if(n>0){P.hearts=Math.min(MAXH,P.hearts+n);P.heartAt=P.hearts>=MAXH?0:P.heartAt+n*REGEN;save()}}return P.hearts}
 function loseHeart(){hearts();if(P.hearts===MAXH)P.heartAt=Date.now();P.hearts=Math.max(0,P.hearts-1);save()}
@@ -1210,7 +1236,7 @@ function guide(u){
 /* ---------- Views ---------- */
 let view="learn",openPop=null;
 const NAV0=(()=>{try{return JSON.parse(sessionStorage.getItem("ramnav")||"null")}catch(e){return null}})();
-function navSave(){try{sessionStorage.setItem("ramnav",JSON.stringify({in:$("#welcome").hidden,view,gramSel,gramLv,lvlSel,phrCat,y:Math.round(scrollY)}))}catch(e){}}
+function navSave(){try{sessionStorage.setItem("ramnav",JSON.stringify({in:$("#welcome").hidden,view,gramSel,gramLv,lvlSel,phrCat,wordCat,y:Math.round(scrollY)}))}catch(e){}}
 let navT=0;addEventListener("scroll",()=>{clearTimeout(navT);navT=setTimeout(navSave,150)},{passive:true});
 const statsHTML=()=>{const h=hearts();return `<span class="flag en" title="الإنجليزية">EN</span>
   <span class="st ${streak()?"flame":"off"}" title="أيام متتالية">${ic("flame")}<span class="en">${streak()}</span></span>
@@ -1228,7 +1254,7 @@ function railHTML(){
 function render(){
   $("#mbar").innerHTML=`<button type="button" class="mback" data-home aria-label="رجوع لشاشة البداية"><svg><use href="#i-back"/></svg></button>`+statsHTML();$("#rail").innerHTML=railHTML();
   document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go===view)));
-  if(view==="learn")renderPath();else if(view==="phrases")renderPhrases();else if(view==="grammar")renderGrammar();else if(view==="practice")renderPractice();else renderProfile();
+  if(view==="learn")renderPath();else if(view==="phrases")renderPhrases();else if(view==="words")renderWords();else if(view==="grammar")renderGrammar();else if(view==="practice")renderPractice();else renderProfile();
   navSave();
 }
 function lvlHead(l){const [t,c,d]=LVL_INFO[l],ls=LESSONS.filter(x=>x.u.lvl===l),dn=ls.filter(x=>P.done[x.key]).length,lock=l>1&&!LESSONS.filter(x=>x.u.lvl===l-1).every(x=>P.done[x.key])&&!dn;
@@ -1260,9 +1286,10 @@ function renderPath(){
   if(!renderPath.scrolled){renderPath.scrolled=1}
 }
 document.addEventListener("click",e=>{
-  const g=e.target.closest("[data-go]");if(g){phrStop=true;if(g.dataset.go==="phrases"&&view==="phrases")phrCat=null;if(g.dataset.go==="grammar"&&view==="grammar")gramSel=null;view=g.dataset.go;render();scrollTo(0,0);return}
+  const g=e.target.closest("[data-go]");if(g){phrStop=true;if(g.dataset.go==="phrases"&&view==="phrases")phrCat=null;if(g.dataset.go==="grammar"&&view==="grammar")gramSel=null;if(g.dataset.go==="words"&&view==="words")wordCat=null;view=g.dataset.go;render();scrollTo(0,0);return}
   const gr=e.target.closest("[data-gram]");if(gr){gramSel=gr.dataset.gram;view="grammar";render();scrollTo(0,0);return}
   const gl=e.target.closest("[data-glv]");if(gl){gramLv=+gl.dataset.glv;render();return}
+  const wc=e.target.closest("[data-wcat]");if(wc){phrStop=true;wordCat=wc.dataset.wcat;view="words";render();scrollTo(0,0);return}
   const pc=e.target.closest("[data-cat]");if(pc){phrStop=true;phrCat=pc.dataset.cat;view="phrases";render();scrollTo(0,0);return}
   const lvb=e.target.closest("[data-lv]");if(lvb){sTap();lvlSel=+lvb.dataset.lv;renderPath();return}
   const st=e.target.closest("[data-start]");if(st){startLesson(LESSONS[+st.dataset.start]);return}
@@ -1335,6 +1362,40 @@ function renderPhraseCat(c){
     try{const alts=await listen();const best=Math.max(0,...alts.map(a=>similarity(c.items[k][0],a)));const cls=best>=80?"ok":best>=55?"mid":"no";
       out.innerHTML=`<em class="sc ${cls}">${best>=80?"ممتاز":best>=55?"قريب":"حاول مرة ثانية"} ${best}%</em>`;if(best>=80&&!P.phr[c.items[k][0]]){P.phr[c.items[k][0]]=1;addXP(2);save();b.closest(".prow2").classList.add("known");updPhrCount(c)}}
     catch(err){out.innerHTML=`<em class="sc no">${err==="not-allowed"?"اسمح للمتصفح باستخدام المايكروفون":"ما وصلني صوت، جرّب مرة ثانية"}</em>`}}));
+}
+let wordCat=null;
+function renderWords(){
+  if(wordCat){renderWordCat(WCATS.find(c=>c.id===wordCat));return}
+  const total=WCATS.reduce((a,c)=>a+c.items.length,0),kn=WCATS.reduce((a,c)=>a+c.items.filter(i=>P.wl[i[0]]).length,0);
+  $("#view").innerHTML=`<div class="view"><div class="phead"><div><h1>كلمات</h1><p>كلمات جديدة بمعناها وتعريفها بالإنجليزي ومثال، لكل المستويات.</p></div>
+    <div class="pring" style="--v:${Math.round(kn/total*100)}"><span class="en">${kn}/${total}</span></div></div>
+    <div class="pcats">${WCATS.map((c,i)=>{const n=c.items.filter(x=>P.wl[x[0]]).length;return `<button type="button" class="pcat" data-wcat="${c.id}" style="--c:${c.c};--cd:${c.cd}">
+      <span class="pnum en">${i+1}</span><span class="pic">${ic(c.icon)}</span>
+      <div class="pt"><b>${esc(c.ar)}</b><span>${esc(c.desc)}</span><div class="pbar2"><i style="width:${Math.round(n/c.items.length*100)}%"></i></div><small><span class="en">${n}/${c.items.length}</span> كلمة${n===c.items.length?" · مكتمل":""}</small></div></button>`}).join("")}</div></div>`;
+}
+function updWCount(c){const el=$("#wlCount");if(el)el.textContent=`${c.items.filter(x=>P.wl[x[0]]).length}/${c.items.length}`}
+function renderWordCat(c){
+  const idx=WCATS.indexOf(c),n=c.items.filter(x=>P.wl[x[0]]).length;
+  $("#view").innerHTML=`<div class="view"><button type="button" class="backbtn" id="wlBack" style="align-self:flex-start"><svg><use href="#i-back"/></svg><span style="display:inline">كل الأقسام</span></button>
+    <div class="ubanner" style="--c:${c.c};--cd:${c.cd}"><div><small>القسم ${idx+1}</small><h2>${esc(c.ar)}</h2><div class="en">${esc(c.en)}</div></div>
+      <button type="button" class="guide" id="wlPlay">${ic("spk")}شغّل الكل</button></div>
+    <p class="hello"><span id="wlCount" class="en">${n}/${c.items.length}</span> كلمة حفظتها · اضغط ✓ على الكلمة لما تحفظها</p>
+    <div class="plist2">${c.items.map((it,k)=>`<div class="vw${P.wl[it[0]]?" known":""}" data-k="${k}">
+      <div class="vtop"><button type="button" class="spk sm" data-vs="${k}" aria-label="استمع">${ic("spk")}</button>
+        <div class="vword"><b class="en">${esc(it[0])}</b><span class="vlv en">${it[4]}</span></div>
+        <button type="button" class="spk sm slow" data-vslow="${k}" aria-label="استمع ببطء">${ic("turtle")}</button>
+        <button type="button" class="pmark" data-vk="${k}" aria-label="حفظتها">${ic("check")}</button></div>
+      <div class="vmean">${esc(it[1])}</div>
+      <div class="vdef en">${esc(it[2])}</div>
+      <div class="vex"><button type="button" class="spk sm slow" data-ves="${k}" aria-label="استمع للمثال">${ic("spk")}</button><span class="en">${esc(it[3])}</span></div></div>`).join("")}</div>
+    ${idx<WCATS.length-1?`<button type="button" class="b3 ghost wide" data-wcat="${WCATS[idx+1].id}">القسم التالي: ${esc(WCATS[idx+1].ar)}</button>`:""}</div>`;
+  const v=$("#view");
+  $("#wlBack").addEventListener("click",()=>{phrStop=true;wordCat=null;render();scrollTo(0,0)});
+  $("#wlPlay").addEventListener("click",async()=>{phrStop=false;for(let k=0;k<c.items.length&&!phrStop;k++){const row=v.querySelector(`[data-k="${k}"]`);row.classList.add("playing");row.scrollIntoView({block:"nearest",behavior:"smooth"});await speak(c.items[k][0]);await speak(c.items[k][3]);row.classList.remove("playing");await new Promise(r=>setTimeout(r,500))}});
+  v.querySelectorAll("[data-vs]").forEach(b=>b.addEventListener("click",()=>{phrStop=true;speak(c.items[+b.dataset.vs][0])}));
+  v.querySelectorAll("[data-vslow]").forEach(b=>b.addEventListener("click",()=>{phrStop=true;speak(c.items[+b.dataset.vslow][0],.55)}));
+  v.querySelectorAll("[data-ves]").forEach(b=>b.addEventListener("click",()=>{phrStop=true;speak(c.items[+b.dataset.ves][3])}));
+  v.querySelectorAll("[data-vk]").forEach(b=>b.addEventListener("click",()=>{const en=c.items[+b.dataset.vk][0];if(P.wl[en])delete P.wl[en];else{P.wl[en]=1;addXP(1);sGood()}save();b.closest(".vw").classList.toggle("known",!!P.wl[en]);updWCount(c)}));
 }
 function renderPractice(){
   const kn=Object.keys(P.known).filter(k=>P.known[k]).length;
@@ -1493,6 +1554,8 @@ const EN={
 };
 for(const g of GRAM){if(EN[g.ar]===undefined)EN[g.ar]=g.en}
 for(const c of PHRASES){if(EN[c.ar]===undefined)EN[c.ar]=c.en}
+if(EN["كلمة"]===undefined)EN["كلمة"]="words";
+for(const [k,v] of Object.entries({"كلمات": "Words", "كلمات جديدة بمعناها وتعريفها بالإنجليزي ومثال، لكل المستويات.": "New words with their meaning, an English definition and an example, for all levels.", "كلمة حفظتها · اضغط ✓ على الكلمة لما تحفظها": "Words learned · Tap ✓ when you know the word", "استمع للمثال": "Listen to the example", "العمل والمكتب": "Work & Office", "وظائف واجتماعات وأدوات المكتب": "Jobs, meetings and office tools", "التقنية والإنترنت": "Technology", "كلمات الجوال والكمبيوتر والإنترنت": "Phone, computer and internet words", "الصحة والجسم": "Health & Body", "للطبيب والصيدلية والعافية": "For the doctor, the pharmacy and wellbeing", "السفر والمكان": "Travel", "كلمات الرحلات والفنادق والمطارات": "Words for trips, hotels and airports", "المشاعر والشخصية": "Feelings & Personality", "تصف نفسك والناس من حولك": "Describe yourself and the people around you", "الطبيعة والطقس": "Nature & Weather", "الجو والحيوانات والبيئة": "Weather, animals and the environment", "الأكل والمطبخ": "Food & Cooking", "مكوّنات وطرق الطبخ والمطعم": "Ingredients, cooking methods and restaurants", "المال والتسوق": "Money & Shopping", "للأسعار والعروض والدفع": "Prices, offers and payment", "الدراسة والتعليم": "Education", "للمدرسة والجامعة والاختبارات": "For school, university and exams", "أفعال مهمة": "Useful Verbs", "أفعال تسمعها كل يوم": "Verbs you hear every day"})){if(EN[k]===undefined)EN[k]=v}
 Object.assign(EN,{"جمل لتسجيل الوصول والجوازات والبوابة": "Check-in, passport control and the gate", "من الحجز إلى تسجيل المغادرة": "From booking to check-out", "تسأل عن الطريق وتركب وسيلة النقل": "Ask for directions and use public transport", "تشرح وش تحس فيه وتطلب علاج": "Describe how you feel and ask for treatment", "تدعو وتقبل وتعتذر بلباقة": "Invite, accept and decline politely", "تشكر وتعتذر وتتقبل الاعتذار": "Thank people, apologize and accept apologies"});
 const ENRX=[
 [/^(ابدأ من هنا|كمّل من حيث وقفت) · المستوى (\S+) · الوحدة (\d+)$/,m=>(m[1]==="ابدأ من هنا"?"Start here":"Pick up where you left off")+" · Level "+m[2]+" · Unit "+m[3]],
@@ -1557,9 +1620,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-setlang]")
 document.querySelectorAll(".langbtn,.w-langbtn").forEach(b=>{b.dataset.setlang=uiLang==="en"?"ar":"en";b.textContent=uiLang==="en"?"العربية":"English"});
 if(uiLang==="en")setUiLang("en");
 
-if(NAV0&&NAV0.in&&["learn","phrases","grammar","practice","profile"].includes(NAV0.view)){
+if(NAV0&&NAV0.in&&["learn","phrases","words","grammar","practice","profile"].includes(NAV0.view)){
   view=NAV0.view;gramSel=GRAM.some(g=>g.id===NAV0.gramSel)?NAV0.gramSel:null;gramLv=[1,2,3,4].includes(NAV0.gramLv)?NAV0.gramLv:1;
-  lvlSel=[1,2,3,4].includes(NAV0.lvlSel)?NAV0.lvlSel:null;phrCat=PHRASES.some(c=>c.id===NAV0.phrCat)?NAV0.phrCat:null;
+  lvlSel=[1,2,3,4].includes(NAV0.lvlSel)?NAV0.lvlSel:null;phrCat=PHRASES.some(c=>c.id===NAV0.phrCat)?NAV0.phrCat:null;wordCat=WCATS.some(c=>c.id===NAV0.wordCat)?NAV0.wordCat:null;
   $("#welcome").hidden=true;try{history.pushState({app:1},"","#learn")}catch(e){}
   render();requestAnimationFrame(()=>scrollTo(0,+NAV0.y||0));
 }else showWelcome();
