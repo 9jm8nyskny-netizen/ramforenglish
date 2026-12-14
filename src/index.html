@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-14-k">
+<meta name="app-build" content="2026-12-14-l">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -522,6 +522,7 @@ html{overscroll-behavior-y:contain}
     <form class="a-form" id="aForm" novalidate>
       <input id="aName" type="text" autocomplete="name" placeholder="الاسم" aria-label="الاسم" dir="auto" hidden>
       <input id="aEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="البريد الإلكتروني" aria-label="البريد الإلكتروني" dir="auto">
+      <input id="aCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="رمز التحقق" aria-label="رمز التحقق" dir="ltr" hidden>
       <input id="aPass" type="password" autocomplete="current-password" placeholder="كلمة المرور" aria-label="كلمة المرور" dir="auto">
       <p class="a-err" id="aErr" role="alert" hidden></p>
       <p class="a-ok" id="aOk" role="status" hidden></p>
@@ -529,6 +530,7 @@ html{overscroll-behavior-y:contain}
     </form>
     <button type="button" class="a-link" id="aSwap">ما عندك حساب؟ أنشئ حساب</button>
     <button type="button" class="a-link" id="aForgot">نسيت كلمة المرور؟</button>
+    <button type="button" class="a-link" id="aBack" hidden>رجوع</button>
     <button type="button" class="w-langbtn" data-setlang="en" style="margin-top:12px">English</button>
   </div>
 </section>
@@ -1632,7 +1634,7 @@ const EN={
 };
 for(const g of GRAM){if(EN[g.ar]===undefined)EN[g.ar]=g.en}
 for(const c of PHRASES){if(EN[c.ar]===undefined)EN[c.ar]=c.en}
-for(const [k,v] of Object.entries({"الاسم": "Name", "البريد الإلكتروني": "Email", "كلمة المرور": "Password", "دخول": "Sign in", "إنشاء حساب": "Create account", "ما عندك حساب؟ أنشئ حساب": "No account? Create one", "عندك حساب؟ سجّل دخول": "Have an account? Sign in", "نسيت كلمة المرور؟": "Forgot your password?", "تسجيل الخروج": "Sign out", "المستخدمون": "Users", "رجوع": "Back", "حساب": "accounts", "نشطون اليوم": "Active today", "نشطون هذا الأسبوع": "Active this week", "ابحث بالاسم أو البريد": "Search by name or email", "بحث": "Search", "هذا البريد مسجّل من قبل. جرّب تسجيل الدخول.": "This email is already registered. Try signing in.", "البريد أو كلمة المرور غير صحيحة.": "Incorrect email or password.", "اكتب بريداً إلكترونياً صحيحاً.": "Enter a valid email address.", "اكتب بريدك الإلكتروني.": "Enter your email.", "اكتب كلمة المرور.": "Enter your password.", "كلمة المرور قصيرة. استخدم 6 أحرف أو أكثر.": "Password is too short. Use 6 characters or more.", "هذا الحساب موقوف.": "This account is disabled.", "اكتب اسمك.": "Enter your name.", "تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.": "Couldn't connect. Check your internet and try again.", "محاولات كثيرة. انتظر قليلاً وحاول مرة ثانية.": "Too many attempts. Wait a moment and try again.", "صار خطأ. حاول مرة ثانية.": "Something went wrong. Try again.", "أرسلنا رابط إعادة تعيين كلمة المرور لبريدك.": "We sent a password reset link to your email.", "تسجيل الدخول غير مفعّل حالياً.": "Sign-in is not enabled right now."})){if(EN[k]===undefined)EN[k]=v}
+for(const [k,v] of Object.entries({"الاسم": "Name", "البريد الإلكتروني": "Email", "كلمة المرور": "Password", "دخول": "Sign in", "إنشاء حساب": "Create account", "ما عندك حساب؟ أنشئ حساب": "No account? Create one", "عندك حساب؟ سجّل دخول": "Have an account? Sign in", "نسيت كلمة المرور؟": "Forgot your password?", "تسجيل الخروج": "Sign out", "المستخدمون": "Users", "رجوع": "Back", "حساب": "accounts", "نشطون اليوم": "Active today", "نشطون هذا الأسبوع": "Active this week", "ابحث بالاسم أو البريد": "Search by name or email", "بحث": "Search", "هذا البريد مسجّل من قبل. جرّب تسجيل الدخول.": "This email is already registered. Try signing in.", "البريد أو كلمة المرور غير صحيحة.": "Incorrect email or password.", "اكتب بريداً إلكترونياً صحيحاً.": "Enter a valid email address.", "اكتب بريدك الإلكتروني.": "Enter your email.", "اكتب كلمة المرور.": "Enter your password.", "كلمة المرور قصيرة. استخدم 6 أحرف أو أكثر.": "Password is too short. Use 6 characters or more.", "هذا الحساب موقوف.": "This account is disabled.", "اكتب اسمك.": "Enter your name.", "تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.": "Couldn't connect. Check your internet and try again.", "محاولات كثيرة. انتظر قليلاً وحاول مرة ثانية.": "Too many attempts. Wait a moment and try again.", "صار خطأ. حاول مرة ثانية.": "Something went wrong. Try again.", "أرسلنا رابط إعادة تعيين كلمة المرور لبريدك.": "We sent a password reset link to your email.", "تسجيل الدخول غير مفعّل حالياً.": "Sign-in is not enabled right now.", "رمز التحقق": "Verification code", "كلمة المرور الجديدة": "New password", "تغيير كلمة المرور": "Change password", "أرسلنا رمزاً من 6 أرقام لبريدك.": "We sent a 6-digit code to your email.", "رجوع": "Back", "تم تغيير كلمة المرور. سجّل دخول بها.": "Password changed. Sign in with it.", "الرمز غير صحيح أو منتهي.": "The code is incorrect or expired.", "انتظر دقيقة قبل طلب رمز جديد.": "Wait a minute before requesting a new code."})){if(EN[k]===undefined)EN[k]=v}
 if(EN["كلمة"]===undefined)EN["كلمة"]="words";
 for(const [k,v] of Object.entries({"كلمات": "Words", "كلمات جديدة بمعناها وتعريفها بالإنجليزي ومثال، لكل المستويات.": "New words with their meaning, an English definition and an example, for all levels.", "كلمة حفظتها · اضغط ✓ على الكلمة لما تحفظها": "Words learned · Tap ✓ when you know the word", "استمع للمثال": "Listen to the example", "العمل والمكتب": "Work & Office", "وظائف واجتماعات وأدوات المكتب": "Jobs, meetings and office tools", "التقنية والإنترنت": "Technology", "كلمات الجوال والكمبيوتر والإنترنت": "Phone, computer and internet words", "الصحة والجسم": "Health & Body", "للطبيب والصيدلية والعافية": "For the doctor, the pharmacy and wellbeing", "السفر والمكان": "Travel", "كلمات الرحلات والفنادق والمطارات": "Words for trips, hotels and airports", "المشاعر والشخصية": "Feelings & Personality", "تصف نفسك والناس من حولك": "Describe yourself and the people around you", "الطبيعة والطقس": "Nature & Weather", "الجو والحيوانات والبيئة": "Weather, animals and the environment", "الأكل والمطبخ": "Food & Cooking", "مكوّنات وطرق الطبخ والمطعم": "Ingredients, cooking methods and restaurants", "المال والتسوق": "Money & Shopping", "للأسعار والعروض والدفع": "Prices, offers and payment", "الدراسة والتعليم": "Education", "للمدرسة والجامعة والاختبارات": "For school, university and exams", "أفعال مهمة": "Useful Verbs", "أفعال تسمعها كل يوم": "Verbs you hear every day"})){if(EN[k]===undefined)EN[k]=v}
 Object.assign(EN,{"جمل لتسجيل الوصول والجوازات والبوابة": "Check-in, passport control and the gate", "من الحجز إلى تسجيل المغادرة": "From booking to check-out", "تسأل عن الطريق وتركب وسيلة النقل": "Ask for directions and use public transport", "تشرح وش تحس فيه وتطلب علاج": "Describe how you feel and ask for treatment", "تدعو وتقبل وتعتذر بلباقة": "Invite, accept and decline politely", "تشكر وتعتذر وتتقبل الاعتذار": "Thank people, apologize and accept apologies"});
@@ -1766,21 +1768,38 @@ function accountInit(){
 let aMode="in";
 const AERR={EMAIL_EXISTS:"هذا البريد مسجّل من قبل. جرّب تسجيل الدخول.",INVALID_LOGIN_CREDENTIALS:"البريد أو كلمة المرور غير صحيحة.",INVALID_PASSWORD:"البريد أو كلمة المرور غير صحيحة.",EMAIL_NOT_FOUND:"البريد أو كلمة المرور غير صحيحة.",
   INVALID_EMAIL:"اكتب بريداً إلكترونياً صحيحاً.",MISSING_EMAIL:"اكتب بريدك الإلكتروني.",MISSING_PASSWORD:"اكتب كلمة المرور.",WEAK_PASSWORD:"كلمة المرور قصيرة. استخدم 6 أحرف أو أكثر.",
-  USER_DISABLED:"هذا الحساب موقوف.",NAME:"اكتب اسمك.",NETWORK:"تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.",OPERATION_NOT_ALLOWED:"تسجيل الدخول غير مفعّل حالياً."};
+  USER_DISABLED:"هذا الحساب موقوف.",NAME:"اكتب اسمك.",NETWORK:"تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.",OPERATION_NOT_ALLOWED:"تسجيل الدخول غير مفعّل حالياً.",INVALID_CODE:"الرمز غير صحيح أو منتهي.",WAIT:"انتظر دقيقة قبل طلب رمز جديد."};
+const RESET_API="__RESET_API__";
+async function resetCall(ep,body){
+  let r;try{r=await fetch(RESET_API+ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw new Error("NETWORK")}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"NETWORK");return j}
 function aMsg(code){code=String(code||"");if(code.startsWith("WEAK_PASSWORD"))code="WEAK_PASSWORD";if(code.startsWith("TOO_MANY_ATTEMPTS"))return "محاولات كثيرة. انتظر قليلاً وحاول مرة ثانية.";return AERR[code]||"صار خطأ. حاول مرة ثانية."}
 function aShow(kind,t){const e=$("#aErr"),o=$("#aOk");e.hidden=kind!=="err";o.hidden=kind!=="ok";if(kind==="err")e.textContent=t;if(kind==="ok")o.textContent=t}
 function aUpdate(){
   const up=aMode==="up";$("#aName").hidden=!up;$("#aPass").autocomplete=up?"new-password":"current-password";
   $("#aGo").textContent=up?"إنشاء حساب":"دخول";
   $("#aSwap").textContent=up?"عندك حساب؟ سجّل دخول":"ما عندك حساب؟ أنشئ حساب";
-  $("#aForgot").hidden=up;aShow("")}
+  const rs=aMode==="reset";
+  $("#aEmail").readOnly=rs;$("#aCode").hidden=!rs;$("#aSwap").hidden=rs;$("#aBack").hidden=!rs;
+  $("#aPass").placeholder=rs?"كلمة المرور الجديدة":"كلمة المرور";$("#aPass").setAttribute("aria-label",rs?"كلمة المرور الجديدة":"كلمة المرور");
+  if(rs){$("#aPass").autocomplete="new-password";$("#aGo").textContent="تغيير كلمة المرور"}
+  $("#aForgot").hidden=up||rs;aShow("")}
 function showAuth(){$("#welcome").hidden=true;$("#auth").hidden=false;aUpdate()}
 $("#aSwap").addEventListener("click",()=>{aMode=aMode==="up"?"in":"up";aUpdate();$("#aEmail").focus()});
 $("#aForgot").addEventListener("click",async()=>{
   const email=$("#aEmail").value.trim();if(!email)return aShow("err",aMsg("MISSING_EMAIL"));
-  try{await authCall("sendOobCode",{requestType:"PASSWORD_RESET",email});aShow("ok","أرسلنا رابط إعادة تعيين كلمة المرور لبريدك.")}catch(e){aShow("err",aMsg(e.message))}});
+  const b=$("#aForgot");b.disabled=true;
+  try{await resetCall("/request",{email});aMode="reset";aUpdate();$("#aCode").value="";$("#aPass").value="";aShow("ok","أرسلنا رمزاً من 6 أرقام لبريدك.");$("#aCode").focus()}catch(e){aShow("err",aMsg(e.message))}
+  b.disabled=false});
+$("#aBack").addEventListener("click",()=>{aMode="in";aUpdate();$("#aPass").value=""});
 $("#aForm").addEventListener("submit",async e=>{
   e.preventDefault();const email=$("#aEmail").value.trim(),pass=$("#aPass").value,name=$("#aName").value.trim(),up=aMode==="up",go=$("#aGo");
+  if(aMode==="reset"){
+    const code=$("#aCode").value.trim();if(!/^\d{6}$/.test(code))return aShow("err",aMsg("INVALID_CODE"));if(!pass)return aShow("err",aMsg("MISSING_PASSWORD"));
+    go.disabled=true;aShow("");
+    try{await resetCall("/reset",{email,code,password:pass});aMode="in";aUpdate();$("#aPass").value="";aShow("ok","تم تغيير كلمة المرور. سجّل دخول بها.")}
+    catch(x){aShow("err",aMsg(x.message=="FAILED"?"":x.message))}
+    go.disabled=false;return}
   if(up&&!name)return aShow("err",aMsg("NAME"));if(!email)return aShow("err",aMsg("MISSING_EMAIL"));if(!pass)return aShow("err",aMsg("MISSING_PASSWORD"));
   go.disabled=true;aShow("");
   try{
