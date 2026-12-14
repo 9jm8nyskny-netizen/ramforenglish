@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-14-j">
+<meta name="app-build" content="2026-12-14-k">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -407,6 +407,36 @@ html{overscroll-behavior-y:contain}
 .vw .vex span{flex:1;min-width:0;font-size:14.5px;font-style:italic}
 .vw.known .pmark{background:var(--green);border-color:var(--green);color:#fff}
 @media (max-width:760px){.bottomnav button{min-width:0;flex:1;padding:4px 2px}}
+/* Account */
+.a-in{max-width:340px}
+.a-in .w-sym{width:64px;height:64px}
+.a-in h1{margin-top:16px}
+.a-in h1 b{font-size:38px}
+.a-in h1 span{font-size:12px;margin-top:8px}
+.a-form{display:grid;gap:12px;width:100%;margin-top:30px}
+.a-form input{height:52px;border:1.5px solid #C5D0DF;border-radius:12px;padding:0 16px;font:inherit;font-size:16px;background:#ffffffe6;color:var(--navy);text-align:start;width:100%}
+.a-form input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px #0B1F3A1f}
+.a-err{margin:0;color:#B42318;font-size:14px;text-align:start;line-height:1.5}
+.a-ok{margin:0;color:#067647;font-size:14px;text-align:start}
+.a-form .b3{background:var(--navy);color:#fff;padding:16px;font-size:17px;border-radius:12px}
+.a-form .b3:hover{background:var(--navy-2)}
+.a-form .b3:disabled{opacity:.6;cursor:default}
+.a-link{border:0;background:none;color:#4A5B75;font-weight:600;font-size:14.5px;cursor:pointer;padding:8px 14px;margin-top:4px}
+.acct{display:grid;gap:2px}.acct b{font-size:17px}.acct span{color:var(--muted);font-size:14px;direction:ltr;text-align:start}
+.adm-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.adm-stats div{background:var(--card);border-radius:12px;padding:12px;box-shadow:var(--sh);display:grid;gap:2px;text-align:center}
+.adm-stats b{font-size:22px}.adm-stats span{color:var(--muted);font-size:12.5px}
+.adm-list{display:grid;gap:10px}
+.urow{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:var(--sh);display:grid;gap:8px}
+.urow .u1{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.urow .u1>div{min-width:0}
+.urow .u1 b{font-size:16px;display:block;overflow-wrap:anywhere}
+.urow .u1 small{color:var(--muted);font-size:13px;direction:ltr;display:block;text-align:start;overflow-wrap:anywhere}
+.urow .u2{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:13.5px}
+.urow .u2 b{color:var(--fg)}
+.urow .bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.urow .bar i{display:block;height:100%;background:var(--green)}
+.adm-search{height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:var(--card);color:var(--fg);width:100%}
 </style>
 </head>
 <body>
@@ -483,6 +513,23 @@ html{overscroll-behavior-y:contain}
       <button type="button" class="b3 blue wide" id="wPlace">تحديد المستوى</button>
     </div>
     <button type="button" class="w-langbtn" data-setlang="en">English</button>
+  </div>
+</section>
+<section class="welcome" id="auth" hidden aria-label="تسجيل الدخول">
+  <div class="w-in a-in">
+    <svg class="w-sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-logo"/></svg>
+    <h1><b>RAM</b><span>FOR ENGLISH</span></h1>
+    <form class="a-form" id="aForm" novalidate>
+      <input id="aName" type="text" autocomplete="name" placeholder="الاسم" aria-label="الاسم" dir="auto" hidden>
+      <input id="aEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="البريد الإلكتروني" aria-label="البريد الإلكتروني" dir="auto">
+      <input id="aPass" type="password" autocomplete="current-password" placeholder="كلمة المرور" aria-label="كلمة المرور" dir="auto">
+      <p class="a-err" id="aErr" role="alert" hidden></p>
+      <p class="a-ok" id="aOk" role="status" hidden></p>
+      <button type="submit" class="b3 wide" id="aGo">دخول</button>
+    </form>
+    <button type="button" class="a-link" id="aSwap">ما عندك حساب؟ أنشئ حساب</button>
+    <button type="button" class="a-link" id="aForgot">نسيت كلمة المرور؟</button>
+    <button type="button" class="w-langbtn" data-setlang="en" style="margin-top:12px">English</button>
   </div>
 </section>
 <div class="modal" id="modal" hidden><div class="m-in" id="modalIn"></div></div>
@@ -896,10 +943,14 @@ const GRAM=[
 const KEY="eng-duo-v1",MAXH=5,REGEN=20*60*1000;
 const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=()=>dkey(new Date());
-let P={xp:0,daily:{},goal:20,days:[],done:{},known:{},phr:{},hearts:MAXH,heartAt:0,sound:true,rate:.85};
+const defP=()=>({xp:0,daily:{},goal:20,days:[],done:{},known:{},phr:{},hearts:MAXH,heartAt:0,sound:true,rate:.85});
+let P=defP();
 try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r)P=Object.assign(P,r);else{const o=JSON.parse(localStorage.getItem("eng-learn-progress-v1")||"null");if(o){P.known=o.known||{};P.xp=o.xp||0;P.days=o.days||[]}}}catch(e){}
 P.phr=P.phr||{};P.wl=P.wl||{};P.gramDone=P.gramDone||{};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+const AKEY="ram-auth-v1";let A=null;try{A=JSON.parse(localStorage.getItem(AKEY)||"null")}catch(e){}
+if(A&&!A.uid)A=null;
+let isAdmin=false,pushT=0,pushing=false,lastPull=0;
+function save(){try{P.upd=Date.now();localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}schedPush()}
 function hearts(){if(P.hearts<MAXH&&P.heartAt){const n=Math.floor((Date.now()-P.heartAt)/REGEN);if(n>0){P.hearts=Math.min(MAXH,P.hearts+n);P.heartAt=P.hearts>=MAXH?0:P.heartAt+n*REGEN;save()}}return P.hearts}
 function loseHeart(){hearts();if(P.hearts===MAXH)P.heartAt=Date.now();P.hearts=Math.max(0,P.hearts-1);save()}
 function nextHeartIn(){if(hearts()>=MAXH)return 0;return Math.max(0,REGEN-(Date.now()-P.heartAt))}
@@ -1263,7 +1314,7 @@ function guide(u){
 /* ---------- Views ---------- */
 let view="learn",openPop=null;
 const NAV0=(()=>{try{return JSON.parse(sessionStorage.getItem("ramnav")||"null")}catch(e){return null}})();
-function navSave(){try{sessionStorage.setItem("ramnav",JSON.stringify({in:$("#welcome").hidden,view,gramSel,gramLv,lvlSel,phrCat,wordCat,y:Math.round(scrollY)}))}catch(e){}}
+function navSave(){try{sessionStorage.setItem("ramnav",JSON.stringify({in:$("#welcome").hidden&&$("#auth").hidden,view,gramSel,gramLv,lvlSel,phrCat,wordCat,y:Math.round(scrollY)}))}catch(e){}}
 let navT=0;addEventListener("scroll",()=>{clearTimeout(navT);navT=setTimeout(navSave,150)},{passive:true});
 const statsHTML=()=>{const h=hearts();return `<span class="flag en" title="الإنجليزية">EN</span>
   <span class="st ${streak()?"flame":"off"}" title="أيام متتالية">${ic("flame")}<span class="en">${streak()}</span></span>
@@ -1281,7 +1332,7 @@ function railHTML(){
 function render(){
   $("#mbar").innerHTML=`<button type="button" class="mback" data-home aria-label="رجوع لشاشة البداية"><svg><use href="#i-back"/></svg></button>`+statsHTML();$("#rail").innerHTML=railHTML();
   document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go===view)));
-  if(view==="learn")renderPath();else if(view==="phrases")renderPhrases();else if(view==="words")renderWords();else if(view==="grammar")renderGrammar();else if(view==="practice")renderPractice();else renderProfile();
+  if(view==="learn")renderPath();else if(view==="phrases")renderPhrases();else if(view==="words")renderWords();else if(view==="grammar")renderGrammar();else if(view==="practice")renderPractice();else if(view==="admin"){if(isAdmin)renderAdmin();else{view="profile";renderProfile()}}else renderProfile();
   navSave();
 }
 function lvlHead(l){const [t,c,d]=LVL_INFO[l],ls=LESSONS.filter(x=>x.u.lvl===l),dn=ls.filter(x=>P.done[x.key]).length,lock=l>1&&!LESSONS.filter(x=>x.u.lvl===l-1).every(x=>P.done[x.key])&&!dn;
@@ -1455,6 +1506,7 @@ function renderProfile(){
   const days=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-6+k);const key=dkey(d);return {xp:P.daily[key]||0,l:d.toLocaleDateString(uiLang==="en"?"en-US":"ar",{weekday:"short"}),t:key===today()}});
   const mx=Math.max(P.goal,...days.map(d=>d.xp));
   $("#view").innerHTML=`<div class="view"><h1>ملفي</h1>
+    ${A?`<div class="box" style="display:grid;gap:12px"><div class="acct"><b>${esc(A.name||A.email)}</b><span>${esc(A.email)}</span></div>${isAdmin?`<button type="button" class="b3 ghost" data-go="admin">المستخدمون</button>`:""}<button type="button" class="b3 ghost" id="signout">تسجيل الخروج</button></div>`:""}
     <div class="sgrid">
       <div class="sbox"><svg style="color:var(--flame)"><use href="#i-flame"/></svg><div><b class="en">${streak()}</b><span>أيام متتالية</span></div></div>
       <div class="sbox"><svg style="color:var(--gold)"><use href="#i-bolt"/></svg><div><b class="en">${P.xp}</b><span>مجموع XP</span></div></div>
@@ -1468,12 +1520,13 @@ function renderProfile(){
       <div class="setrow"><span>هدف اليوم</span><div class="seg">${[[10,"خفيف"],[20,"عادي"],[30,"جاد"],[50,"مكثّف"]].map(([v,l])=>`<button type="button" data-goal="${v}" aria-pressed="${P.goal===v}">${l} · <span class="en">${v}</span> XP</button>`).join("")}</div></div>
       <div class="setrow"><span>سرعة النطق</span><div class="seg">${[[.6,"بطيء"],[.85,"عادي"],[1,"سريع"]].map(([v,l])=>`<button type="button" data-rate="${v}" aria-pressed="${Math.abs(P.rate-v)<.05}">${l}</button>`).join("")}</div></div>
       <div class="setrow"><span>المؤثرات الصوتية</span><div class="seg"><button type="button" data-snd="1" aria-pressed="${P.sound}">تشغيل</button><button type="button" data-snd="0" aria-pressed="${!P.sound}">إيقاف</button></div></div>
-      <p style="margin:0;color:var(--muted);font-size:14px">تقدّمك محفوظ على هذا الجهاز وهذا المتصفح.</p>
+      <p style="margin:0;color:var(--muted);font-size:14px">تقدّمك محفوظ بحسابك ويظهر على أي جهاز.</p>
       <button type="button" class="b3 ghost" id="reset" style="color:var(--red)">إعادة التقدّم من الصفر</button></div></div>`;
   const v=$("#view");
   v.querySelectorAll("[data-goal]").forEach(b=>b.addEventListener("click",()=>{P.goal=+b.dataset.goal;save();render()}));
   v.querySelectorAll("[data-rate]").forEach(b=>b.addEventListener("click",()=>{P.rate=+b.dataset.rate;save();render();speak("Hello, how are you?")}));
   v.querySelectorAll("[data-snd]").forEach(b=>b.addEventListener("click",()=>{P.sound=b.dataset.snd==="1";save();render();sGood()}));
+  if($("#signout"))$("#signout").addEventListener("click",signOutNow);
   $("#reset").addEventListener("click",e=>{const b=e.currentTarget;
     if(!resetArm){resetArm=true;b.textContent="اضغط مرة ثانية للتأكيد";setTimeout(()=>{resetArm=false;b.textContent="إعادة التقدّم من الصفر"},3000);return}
     resetArm=false;P=Object.assign(P,{xp:0,daily:{},days:[],done:{},known:{},hearts:MAXH,heartAt:0,placed:null,phr:{},gramDone:{}});save();toast("بدأت من جديد");render()});
@@ -1510,7 +1563,7 @@ const EN={
 "سوّ اختبار تحديد المستوى (دقيقتين تقريباً) ونبدأ معك من المكان المناسب.":"Take the placement test (about two minutes) and we'll start you at the right level.",
 "أعد اختبار تحديد المستوى في أي وقت":"Retake the placement test anytime","أعد الاختبار":"Retake test",
 "مستواك حسب آخر اختبار تحديد مستوى":"Your level from the last placement test",
-"تقدّمك محفوظ على هذا الجهاز وهذا المتصفح.":"Your progress is saved on this device and in this browser.",
+"تقدّمك محفوظ بحسابك ويظهر على أي جهاز.":"Your progress is saved to your account and follows you to any device.",
 "ابدأ من هنا":"Start here","كمّل من حيث وقفت":"Pick up where you left off","كمّل الدرس":"Continue lesson",
 "ابدأ الدرس الأول":"Start first lesson","مبروك":"Congratulations","أنهيت كل الدروس":"You finished every lesson",
 "راجع كلماتك في التدريب، أو أعد أي درس تبيه.":"Review your words in Practice, or repeat any lesson.","تدرّب الحين":"Practice now",
@@ -1579,6 +1632,7 @@ const EN={
 };
 for(const g of GRAM){if(EN[g.ar]===undefined)EN[g.ar]=g.en}
 for(const c of PHRASES){if(EN[c.ar]===undefined)EN[c.ar]=c.en}
+for(const [k,v] of Object.entries({"الاسم": "Name", "البريد الإلكتروني": "Email", "كلمة المرور": "Password", "دخول": "Sign in", "إنشاء حساب": "Create account", "ما عندك حساب؟ أنشئ حساب": "No account? Create one", "عندك حساب؟ سجّل دخول": "Have an account? Sign in", "نسيت كلمة المرور؟": "Forgot your password?", "تسجيل الخروج": "Sign out", "المستخدمون": "Users", "رجوع": "Back", "حساب": "accounts", "نشطون اليوم": "Active today", "نشطون هذا الأسبوع": "Active this week", "ابحث بالاسم أو البريد": "Search by name or email", "بحث": "Search", "هذا البريد مسجّل من قبل. جرّب تسجيل الدخول.": "This email is already registered. Try signing in.", "البريد أو كلمة المرور غير صحيحة.": "Incorrect email or password.", "اكتب بريداً إلكترونياً صحيحاً.": "Enter a valid email address.", "اكتب بريدك الإلكتروني.": "Enter your email.", "اكتب كلمة المرور.": "Enter your password.", "كلمة المرور قصيرة. استخدم 6 أحرف أو أكثر.": "Password is too short. Use 6 characters or more.", "هذا الحساب موقوف.": "This account is disabled.", "اكتب اسمك.": "Enter your name.", "تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.": "Couldn't connect. Check your internet and try again.", "محاولات كثيرة. انتظر قليلاً وحاول مرة ثانية.": "Too many attempts. Wait a moment and try again.", "صار خطأ. حاول مرة ثانية.": "Something went wrong. Try again.", "أرسلنا رابط إعادة تعيين كلمة المرور لبريدك.": "We sent a password reset link to your email.", "تسجيل الدخول غير مفعّل حالياً.": "Sign-in is not enabled right now."})){if(EN[k]===undefined)EN[k]=v}
 if(EN["كلمة"]===undefined)EN["كلمة"]="words";
 for(const [k,v] of Object.entries({"كلمات": "Words", "كلمات جديدة بمعناها وتعريفها بالإنجليزي ومثال، لكل المستويات.": "New words with their meaning, an English definition and an example, for all levels.", "كلمة حفظتها · اضغط ✓ على الكلمة لما تحفظها": "Words learned · Tap ✓ when you know the word", "استمع للمثال": "Listen to the example", "العمل والمكتب": "Work & Office", "وظائف واجتماعات وأدوات المكتب": "Jobs, meetings and office tools", "التقنية والإنترنت": "Technology", "كلمات الجوال والكمبيوتر والإنترنت": "Phone, computer and internet words", "الصحة والجسم": "Health & Body", "للطبيب والصيدلية والعافية": "For the doctor, the pharmacy and wellbeing", "السفر والمكان": "Travel", "كلمات الرحلات والفنادق والمطارات": "Words for trips, hotels and airports", "المشاعر والشخصية": "Feelings & Personality", "تصف نفسك والناس من حولك": "Describe yourself and the people around you", "الطبيعة والطقس": "Nature & Weather", "الجو والحيوانات والبيئة": "Weather, animals and the environment", "الأكل والمطبخ": "Food & Cooking", "مكوّنات وطرق الطبخ والمطعم": "Ingredients, cooking methods and restaurants", "المال والتسوق": "Money & Shopping", "للأسعار والعروض والدفع": "Prices, offers and payment", "الدراسة والتعليم": "Education", "للمدرسة والجامعة والاختبارات": "For school, university and exams", "أفعال مهمة": "Useful Verbs", "أفعال تسمعها كل يوم": "Verbs you hear every day"})){if(EN[k]===undefined)EN[k]=v}
 Object.assign(EN,{"جمل لتسجيل الوصول والجوازات والبوابة": "Check-in, passport control and the gate", "من الحجز إلى تسجيل المغادرة": "From booking to check-out", "تسأل عن الطريق وتركب وسيلة النقل": "Ask for directions and use public transport", "تشرح وش تحس فيه وتطلب علاج": "Describe how you feel and ask for treatment", "تدعو وتقبل وتعتذر بلباقة": "Invite, accept and decline politely", "تشكر وتعتذر وتتقبل الاعتذار": "Thank people, apologize and accept apologies"});
@@ -1645,14 +1699,129 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-setlang]")
 document.querySelectorAll(".langbtn,.w-langbtn").forEach(b=>{b.dataset.setlang=uiLang==="en"?"ar":"en";b.textContent=uiLang==="en"?"العربية":"English"});
 if(uiLang==="en")setUiLang("en");
 
+/* ---------- Account (Firebase REST) ---------- */
+const FB={key:"__FBKEY__",pid:"cv-creator-d1fd7"};
+const FS="https://firestore.googleapis.com/v1/projects/"+FB.pid+"/databases/(default)/documents";
+const keepA=()=>{try{localStorage.setItem(AKEY,JSON.stringify(A))}catch(e){}};
+const FATAL=["TOKEN_EXPIRED","USER_NOT_FOUND","USER_DISABLED","INVALID_REFRESH_TOKEN","INVALID_GRANT_TYPE","MISSING_REFRESH_TOKEN"];
+async function authCall(ep,body){
+  const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+ep+"?key="+FB.key,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||"NETWORK");return j}
+async function token(){
+  if(!A)throw new Error("NOAUTH");
+  if(A.exp-Date.now()>60000)return A.id;
+  const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+FB.key,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(A.refresh)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const m=(j.error&&j.error.message)||"NETWORK";if(FATAL.includes(m))dropSession();throw new Error(m)}
+  A.id=j.id_token;A.refresh=j.refresh_token;A.exp=Date.now()+(+j.expires_in)*1000;keepA();return A.id}
+function dropSession(){try{localStorage.removeItem(AKEY);localStorage.removeItem(KEY);sessionStorage.clear()}catch(e){}location.reload()}
+async function fs(method,path,body,q){
+  const t=await token(),txt=body?JSON.stringify(body):undefined;
+  const r=await fetch(FS+path+(q||""),{method,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:txt,keepalive:!!txt&&txt.length<60000});
+  if(r.status===404)return null;
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||"FS"+r.status);return j}
+const fv=v=>typeof v==="number"?{integerValue:String(Math.round(v))}:{stringValue:String(v)};
+const dv=f=>!f?undefined:("integerValue" in f?+f.integerValue:("stringValue" in f?f.stringValue:undefined));
+const cnt=o=>Object.values(o||{}).filter(Boolean).length;
+function summary(){
+  const ci=LESSONS[currentIdx()];
+  return {name:A.name||"",email:A.email||"",xp:P.xp|0,lessons:cnt(P.done),streak:streak(),words:cnt(P.known),phrases:cnt(P.phr),grammar:cnt(P.gramDone),
+    level:LVL_INFO[ci.u.lvl][1],placed:P.placed?String(P.placed.level):"",last:Date.now(),upd:P.upd||Date.now(),created:A.created||Date.now()}}
+function schedPush(){if(!A)return;clearTimeout(pushT);pushT=setTimeout(push,20000)}
+async function push(){
+  if(!A||pushing)return;clearTimeout(pushT);pushing=true;
+  try{const s=summary(),f={uid:fv(A.uid),data:fv(JSON.stringify(P))};for(const k in s)f[k]=fv(s[k]);
+    await fs("PATCH","/users/"+A.uid,{fields:f});A.created=s.created;keepA()}catch(e){}
+  pushing=false}
+function adopt(rem){
+  P=Object.assign(defP(),rem);P.phr=P.phr||{};P.wl=P.wl||{};P.gramDone=P.gramDone||{};P._uid=A.uid;
+  try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+async function pull(){
+  if(!A)return false;lastPull=Date.now();
+  const d=await fs("GET","/users/"+A.uid);
+  if(!d){if(P._uid&&P._uid!==A.uid)P=defP();P._uid=A.uid;save();push();return false}
+  const f=d.fields||{};let rem=null;try{rem=JSON.parse(dv(f.data)||"null")}catch(e){}
+  A.created=dv(f.created)||A.created;A.name=dv(f.name)||A.name;keepA();
+  if(!rem){P._uid=A.uid;save();push();return false}
+  if(P._uid===A.uid&&(P.upd||0)>=(rem.upd||0)){if((P.upd||0)>(rem.upd||0))schedPush();return false}
+  adopt(rem);return true}
+async function checkAdmin(){try{isAdmin=!!(await fs("GET","/admins/"+A.uid))}catch(e){isAdmin=false}}
+async function loadUsers(){
+  const out=[],mk=["name","email","xp","lessons","streak","words","phrases","grammar","level","placed","last","created"].map(x=>"mask.fieldPaths="+x).join("&");let tok="";
+  do{const j=await fs("GET","/users",null,"?pageSize=300&"+mk+(tok?"&pageToken="+encodeURIComponent(tok):""));if(!j)break;
+    for(const d of j.documents||[]){const f=d.fields||{},o={id:d.name.split("/").pop()};for(const k in f)o[k]=dv(f[k]);out.push(o)}
+    tok=j.nextPageToken||""}while(tok&&out.length<3000);
+  return out}
+async function signOutNow(){
+  clearTimeout(pushT);try{await Promise.race([push(),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+  dropSession()}
+function accountInit(){
+  pull().then(ch=>{if(ch&&player.hidden&&$("#modal").hidden)render()}).catch(()=>{});
+  checkAdmin().then(()=>{if(view==="profile")render()});
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="hidden"){if(A)push();return}
+    if(A&&Date.now()-lastPull>60000)pull().then(ch=>{if(ch&&player.hidden&&$("#modal").hidden)render()}).catch(()=>{})});
+}
+/* auth screen */
+let aMode="in";
+const AERR={EMAIL_EXISTS:"هذا البريد مسجّل من قبل. جرّب تسجيل الدخول.",INVALID_LOGIN_CREDENTIALS:"البريد أو كلمة المرور غير صحيحة.",INVALID_PASSWORD:"البريد أو كلمة المرور غير صحيحة.",EMAIL_NOT_FOUND:"البريد أو كلمة المرور غير صحيحة.",
+  INVALID_EMAIL:"اكتب بريداً إلكترونياً صحيحاً.",MISSING_EMAIL:"اكتب بريدك الإلكتروني.",MISSING_PASSWORD:"اكتب كلمة المرور.",WEAK_PASSWORD:"كلمة المرور قصيرة. استخدم 6 أحرف أو أكثر.",
+  USER_DISABLED:"هذا الحساب موقوف.",NAME:"اكتب اسمك.",NETWORK:"تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.",OPERATION_NOT_ALLOWED:"تسجيل الدخول غير مفعّل حالياً."};
+function aMsg(code){code=String(code||"");if(code.startsWith("WEAK_PASSWORD"))code="WEAK_PASSWORD";if(code.startsWith("TOO_MANY_ATTEMPTS"))return "محاولات كثيرة. انتظر قليلاً وحاول مرة ثانية.";return AERR[code]||"صار خطأ. حاول مرة ثانية."}
+function aShow(kind,t){const e=$("#aErr"),o=$("#aOk");e.hidden=kind!=="err";o.hidden=kind!=="ok";if(kind==="err")e.textContent=t;if(kind==="ok")o.textContent=t}
+function aUpdate(){
+  const up=aMode==="up";$("#aName").hidden=!up;$("#aPass").autocomplete=up?"new-password":"current-password";
+  $("#aGo").textContent=up?"إنشاء حساب":"دخول";
+  $("#aSwap").textContent=up?"عندك حساب؟ سجّل دخول":"ما عندك حساب؟ أنشئ حساب";
+  $("#aForgot").hidden=up;aShow("")}
+function showAuth(){$("#welcome").hidden=true;$("#auth").hidden=false;aUpdate()}
+$("#aSwap").addEventListener("click",()=>{aMode=aMode==="up"?"in":"up";aUpdate();$("#aEmail").focus()});
+$("#aForgot").addEventListener("click",async()=>{
+  const email=$("#aEmail").value.trim();if(!email)return aShow("err",aMsg("MISSING_EMAIL"));
+  try{await authCall("sendOobCode",{requestType:"PASSWORD_RESET",email});aShow("ok","أرسلنا رابط إعادة تعيين كلمة المرور لبريدك.")}catch(e){aShow("err",aMsg(e.message))}});
+$("#aForm").addEventListener("submit",async e=>{
+  e.preventDefault();const email=$("#aEmail").value.trim(),pass=$("#aPass").value,name=$("#aName").value.trim(),up=aMode==="up",go=$("#aGo");
+  if(up&&!name)return aShow("err",aMsg("NAME"));if(!email)return aShow("err",aMsg("MISSING_EMAIL"));if(!pass)return aShow("err",aMsg("MISSING_PASSWORD"));
+  go.disabled=true;aShow("");
+  try{
+    const j=await authCall(up?"signUp":"signInWithPassword",{email,password:pass,returnSecureToken:true});
+    A={uid:j.localId,email:j.email||email,name:up?name:(j.displayName||""),id:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000,created:up?Date.now():0};keepA();
+    if(up)authCall("update",{idToken:j.idToken,displayName:name,returnSecureToken:false}).catch(()=>{});
+    try{await pull()}catch(x){}
+    try{sessionStorage.setItem("ramnav",JSON.stringify({in:true,view:"learn",gramLv:1,y:0}))}catch(x){}
+    location.reload();
+  }catch(x){aShow("err",aMsg(x.message));go.disabled=false}
+});
+/* admin screen */
+let admUsers=null,admQ="",admBusy=false;
+const rel=t=>{if(!t)return "—";const m=(Date.now()-t)/6e4;if(m<2)return "الآن";if(m<60)return "قبل "+Math.round(m)+" دقيقة";const h=m/60;if(h<24)return "قبل "+Math.round(h)+" ساعة";const d=Math.round(h/24);return d===1?"أمس":"قبل "+d+" يوم"};
+function admRows(){
+  const q=admQ.trim().toLowerCase(),L=admUsers.filter(u=>!q||(u.name||"").toLowerCase().includes(q)||(u.email||"").toLowerCase().includes(q));
+  $("#admList").innerHTML=L.length?L.map(u=>`<div class="urow"><div class="u1"><div><b>${esc(u.name||"بدون اسم")}</b><small>${esc(u.email||"")}</small></div><span class="vlv en">${esc(u.level||"")}</span></div>
+    <div class="bar"><i style="width:${Math.min(100,Math.round((u.lessons||0)/LESSONS.length*100))}%"></i></div>
+    <div class="u2"><span><b class="en">${u.lessons||0}/${LESSONS.length}</b> درس</span><span><b class="en">${u.xp||0}</b> XP</span><span><b class="en">${u.streak||0}</b> أيام متتالية</span><span><b class="en">${u.words||0}</b> كلمة</span><span><b class="en">${u.phrases||0}</b> جملة</span><span><b class="en">${u.grammar||0}</b> قاعدة</span>${u.placed?`<span>اختبار المستوى: <b class="en">${esc(u.placed)}</b></span>`:""}<span>آخر نشاط: <b>${rel(u.last)}</b></span></div></div>`).join(""):`<p style="color:var(--muted);text-align:center;margin:20px 0">ما في نتائج.</p>`}
+async function renderAdmin(){
+  $("#view").innerHTML=`<div class="view"><button type="button" class="backbtn" data-go="profile" style="align-self:flex-start"><svg><use href="#i-back"/></svg><span style="display:inline">رجوع</span></button>
+    <h1>المستخدمون</h1><div class="adm-stats" id="admStats"></div><input class="adm-search" id="admQ" type="search" placeholder="ابحث بالاسم أو البريد" aria-label="بحث" value="${esc(admQ)}"><div class="adm-list" id="admList"><p style="color:var(--muted);text-align:center;margin:20px 0">جارٍ التحميل…</p></div></div>`;
+  $("#admQ").addEventListener("input",e=>{admQ=e.target.value;if(admUsers)admRows()});
+  if(admBusy)return;admBusy=true;
+  try{admUsers=await loadUsers();admUsers.sort((a,b)=>(b.last||0)-(a.last||0))}catch(e){admBusy=false;if(view==="admin")$("#admList").innerHTML=`<p class="a-err">تعذّر تحميل المستخدمين.</p>`;return}
+  admBusy=false;if(view!=="admin")return;
+  const now=Date.now(),day=864e5;
+  $("#admStats").innerHTML=`<div><b class="en">${admUsers.length}</b><span>حساب</span></div><div><b class="en">${admUsers.filter(u=>now-(u.last||0)<day).length}</b><span>نشطون اليوم</span></div><div><b class="en">${admUsers.filter(u=>now-(u.last||0)<7*day).length}</b><span>نشطون هذا الأسبوع</span></div>`;
+  admRows()}
+function startApp(){
 if(NAV0&&NAV0.in&&["learn","phrases","words","grammar","practice","profile"].includes(NAV0.view)){
   view=NAV0.view;gramSel=GRAM.some(g=>g.id===NAV0.gramSel)?NAV0.gramSel:null;gramLv=[1,2,3,4].includes(NAV0.gramLv)?NAV0.gramLv:1;
   lvlSel=[1,2,3,4].includes(NAV0.lvlSel)?NAV0.lvlSel:null;phrCat=PHRASES.some(c=>c.id===NAV0.phrCat)?NAV0.phrCat:null;wordCat=WCATS.some(c=>c.id===NAV0.wordCat)?NAV0.wordCat:null;
   $("#welcome").hidden=true;try{history.pushState({app:1},"","#learn")}catch(e){}
   render();requestAnimationFrame(()=>scrollTo(0,+NAV0.y||0));
 }else showWelcome();
-setInterval(()=>{if(player.hidden&&$("#welcome").hidden)render()},60000);
+}
+if(!A)showAuth();else startApp();
+setInterval(()=>{if(player.hidden&&$("#welcome").hidden&&$("#auth").hidden)render()},60000);
 render();
+if(A)accountInit();
 })();
 </script>
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
