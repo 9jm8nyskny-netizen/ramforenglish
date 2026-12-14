@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تعلّم الإنجليزي</title>
+<meta name="app-build" content="2026-12-14-b">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1563,6 +1564,24 @@ render();
   addEventListener("touchend",()=>{if(!on||busy)return;on=false;
     if(dy*.5>=TRIG*.6){busy=true;ind.style.transition="transform .2s";ind.style.opacity="1";ind.style.transform="translateY(14px)";arrow.style.transform="";ind.classList.add("spin");setTimeout(()=>location.reload(),350)}else reset()},{passive:true});
   addEventListener("touchcancel",()=>{on=false;reset()},{passive:true});
+})();
+</script>
+<script>
+(function(){
+  const cur=(document.querySelector('meta[name="app-build"]')||{}).content;if(!cur||!/^https?:$/.test(location.protocol))return;
+  let last=0;
+  async function check(){
+    const now=Date.now();if(now-last<15000)return;last=now;
+    const pl=document.getElementById("player"),md=document.getElementById("modal");
+    try{
+      const r=await fetch(location.pathname+"?_="+now,{cache:"no-store"});if(!r.ok)return;
+      const m=(await r.text()).match(/<meta name="app-build" content="([^"]+)"/);
+      if(m&&m[1]!==cur&&!(pl&&!pl.hidden)&&!(md&&!md.hidden))location.reload();
+    }catch(e){}
+  }
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
+  addEventListener("pageshow",check);addEventListener("focus",check);
+  setTimeout(check,3000);
 })();
 </script>
 </body>
