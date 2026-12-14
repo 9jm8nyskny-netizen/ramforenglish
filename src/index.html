@@ -1354,7 +1354,7 @@ function renderGramRule(g){
     <div class="ubanner"><div><small>المستوى ${LVL_INFO[g.lvl][1]} · القاعدة ${i+1}</small><h2>${esc(g.ar)}</h2><div class="en">${esc(g.en)}</div></div></div>
     ${g.vids.length>1?`<div class="seg vtabs">${g.vids.map((v,k)=>`<button type="button" data-vid="${k}" aria-pressed="${k===0}">${esc(v[1])} <small class="en vdur">${v[2]}</small></button>`).join("")}</div>`:""}
     <div class="vbox"><iframe id="gvid" src="https://www.youtube-nocookie.com/embed/${g.vids[0][0]}?rel=0&hl=ar" title="${esc(g.ar)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-    <small class="vsrc">الشرح: <span id="gsrc">${esc(g.vids.length>1?"د. سندس عبدالحليم":g.vids[0][1])}</span> · يوتيوب</small>
+    <small class="vsrc">الشرح: <span id="gsrc">${esc(g.lvl===1&&g.vids.length>1?"د. سندس عبدالحليم":g.vids[0][1])}</span> · يوتيوب</small>
     <div class="rulecard"><p>${bidi(g.intro)}</p>
       ${g.rows.map(r=>`<div class="rrow"><button type="button" class="spk sm" data-gs="${esc(r[0])}" aria-label="استمع">${ic("spk")}</button><b class="en">${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join("")}
       <div class="tip">${bidi(g.tip)}</div></div>
@@ -1364,7 +1364,7 @@ function renderGramRule(g){
   $("#gBack").addEventListener("click",()=>{gramSel=null;render();scrollTo(0,0)});
   $("#gPractice").addEventListener("click",()=>startLesson({type:"practice",gram:g.id,u:UNITS[0],key:"gram-"+g.id,xp:10}));
   v.querySelectorAll("[data-gs]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.gs)));
-  v.querySelectorAll("[data-vid]").forEach(b=>b.addEventListener("click",()=>{const k=+b.dataset.vid;$("#gvid").src=`https://www.youtube-nocookie.com/embed/${g.vids[k][0]}?rel=0&hl=ar`;v.querySelectorAll("[data-vid]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}));
+  v.querySelectorAll("[data-vid]").forEach(b=>b.addEventListener("click",()=>{const k=+b.dataset.vid;$("#gvid").src=`https://www.youtube-nocookie.com/embed/${g.vids[k][0]}?rel=0&hl=ar`;if(!(g.lvl===1&&g.vids.length>1))$("#gsrc").textContent=g.vids[k][1];v.querySelectorAll("[data-vid]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}));
 }
 let phrCat=null,phrStop=false;
 function renderPhrases(){
