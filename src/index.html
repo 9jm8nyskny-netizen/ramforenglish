@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تعلّم الإنجليزي</title>
-<meta name="app-build" content="2026-12-14-c">
+<meta name="app-build" content="2026-12-14-d">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1209,6 +1209,9 @@ function guide(u){
 
 /* ---------- Views ---------- */
 let view="learn",openPop=null;
+const NAV0=(()=>{try{return JSON.parse(sessionStorage.getItem("ramnav")||"null")}catch(e){return null}})();
+function navSave(){try{sessionStorage.setItem("ramnav",JSON.stringify({in:$("#welcome").hidden,view,gramSel,gramLv,lvlSel,phrCat,y:Math.round(scrollY)}))}catch(e){}}
+let navT=0;addEventListener("scroll",()=>{clearTimeout(navT);navT=setTimeout(navSave,150)},{passive:true});
 const statsHTML=()=>{const h=hearts();return `<span class="flag en" title="الإنجليزية">EN</span>
   <span class="st ${streak()?"flame":"off"}" title="أيام متتالية">${ic("flame")}<span class="en">${streak()}</span></span>
   <span class="st gem" title="نقاط XP">${ic("gem")}<span class="en">${P.xp}</span></span>
@@ -1226,6 +1229,7 @@ function render(){
   $("#mbar").innerHTML=`<button type="button" class="mback" data-home aria-label="رجوع لشاشة البداية"><svg><use href="#i-back"/></svg></button>`+statsHTML();$("#rail").innerHTML=railHTML();
   document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go===view)));
   if(view==="learn")renderPath();else if(view==="phrases")renderPhrases();else if(view==="grammar")renderGrammar();else if(view==="practice")renderPractice();else renderProfile();
+  navSave();
 }
 function lvlHead(l){const [t,c,d]=LVL_INFO[l],ls=LESSONS.filter(x=>x.u.lvl===l),dn=ls.filter(x=>P.done[x.key]).length,lock=l>1&&!LESSONS.filter(x=>x.u.lvl===l-1).every(x=>P.done[x.key])&&!dn;
   return `<div class="lvlhead${lock?" locked":""}"><div class="lvlbadge en">${c}</div><div class="lvlt"><b>${t}</b><span>${d}</span><div class="lvlbar"><i style="width:${Math.round(dn/ls.length*100)}%"></i></div><small><span class="en">${dn}/${ls.length}</span> درس${lock?" · يفتح بعد إكمال المستوى السابق أو باختبار تحديد المستوى":""}</small></div></div>`}
@@ -1391,7 +1395,7 @@ function showWelcome(){
   $("#wTitle").textContent=started?"أهلاً بعودتك!":"تعلّم الإنجليزي بطريقة ممتعة";
   $("#wLearn").textContent=started?"كمّل التعلّم":"ابدأ التعلّم";
   $("#wNote").textContent=P.placed?`مستواك الحالي: ${P.placed.level}. تقدر تعيد اختبار تحديد المستوى في أي وقت.`:"تعرف شوية إنجليزي؟ اختبار تحديد المستوى يأخذ دقيقتين ويبدأ معك من المكان المناسب.";
-  $("#welcome").hidden=false;
+  $("#welcome").hidden=false;navSave();
 }
 function leaveWelcome(){$("#welcome").hidden=true;view="learn";render();try{if(!history.state||!history.state.app)history.pushState({app:1},"","#learn")}catch(e){}}
 function goHome(){if(!player.hidden)return;document.querySelectorAll(".pop").forEach(p=>p.remove());openPop=null;showWelcome();
@@ -1553,7 +1557,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-setlang]")
 document.querySelectorAll(".langbtn,.w-langbtn").forEach(b=>{b.dataset.setlang=uiLang==="en"?"ar":"en";b.textContent=uiLang==="en"?"العربية":"English"});
 if(uiLang==="en")setUiLang("en");
 
-showWelcome();
+if(NAV0&&NAV0.in&&["learn","phrases","grammar","practice","profile"].includes(NAV0.view)){
+  view=NAV0.view;gramSel=GRAM.some(g=>g.id===NAV0.gramSel)?NAV0.gramSel:null;gramLv=[1,2,3,4].includes(NAV0.gramLv)?NAV0.gramLv:1;
+  lvlSel=[1,2,3,4].includes(NAV0.lvlSel)?NAV0.lvlSel:null;phrCat=PHRASES.some(c=>c.id===NAV0.phrCat)?NAV0.phrCat:null;
+  $("#welcome").hidden=true;try{history.pushState({app:1},"","#learn")}catch(e){}
+  render();requestAnimationFrame(()=>scrollTo(0,+NAV0.y||0));
+}else showWelcome();
 setInterval(()=>{if(player.hidden&&$("#welcome").hidden)render()},60000);
 render();
 })();
