@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-15-l">
+<meta name="app-build" content="2026-12-15-m">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -487,6 +487,7 @@ html{overscroll-behavior-y:contain}
 @keyframes lqsway{from{transform:translateX(-10px) rotate(-4deg)}to{transform:translateX(10px) rotate(4deg)}}
 @keyframes lqsmoke{0%{opacity:.8;stroke-dashoffset:40}100%{opacity:0;stroke-dashoffset:0;transform:translateY(-14px)}}
 #lq .lqvid{position:fixed;inset:0;z-index:5;background:#000;display:grid;place-items:center}
+#lq .lqvid .lqload{position:absolute;color:#fff;font-size:17px;margin:0}
 #lq .lqvid video{width:100%;height:100%;object-fit:contain;background:#000}
 #lq .lqvid .lqx{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px))}
 @keyframes lqshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
@@ -1483,10 +1484,14 @@ function lqSong(){lqSongT.forEach(o=>{try{o.stop()}catch(e){}});lqSongT=[];
       o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+len);lqSongT.push(o)});t+=len})}catch(e){}}
 function lqBlow(){const el=$("#lq");if(!el||el.querySelector(".lqcake.out"))return;el.querySelector(".lqcake").classList.add("out");
   const w=el.querySelector(".lqwish");if(w)w.textContent="Make a wish.";try{sWin()}catch(e){}lqParty.burst&&lqParty.burst(160)}
+let lqVidU=null,lqVidP=null;const LQ_VID="media/v-71d5ab8e5100680b.mp4";
+function lqVidLoad(){if(!lqVidP)lqVidP=fetch(LQ_VID).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>(lqVidU=URL.createObjectURL(new Blob([b],{type:"video/mp4"})))).catch(()=>{lqVidP=null;return null});return lqVidP}
 function lqVideo(){const el=$("#lq");if(!el)return;lqSongT.forEach(o=>{try{o.stop()}catch(e){}});
   let v=el.querySelector(".lqvid");if(v)v.remove();v=document.createElement("div");v.className="lqvid";
-  v.innerHTML=`<video src="media/v-71d5ab8e5100680b.mp4" playsinline controls autoplay preload="auto"></video><button type="button" class="lqx" data-lqvclose aria-label="Close video">&times;</button>`;
-  el.appendChild(v);const vid=v.querySelector("video");vid.play().catch(()=>{})}
+  v.innerHTML=`<video playsinline webkit-playsinline controls preload="auto"></video><p class="lqload">Loading…</p><button type="button" class="lqx" data-lqvclose aria-label="Close video">&times;</button>`;
+  el.appendChild(v);const vid=v.querySelector("video"),ld=v.querySelector(".lqload");
+  const go=u=>{if(!u){ld.textContent="Could not load the video. Try again.";return}ld.remove();vid.src=u;vid.play().catch(()=>{})};
+  if(lqVidU)go(lqVidU);else lqVidLoad().then(go)}
 function lqClose(){cancelAnimationFrame(lqCF);lqSongT.forEach(o=>{try{o.stop()}catch(e){}});const el=$("#lq");if(el)el.hidden=true;document.body.style.overflow="";LQ=null}
 function lqShow(){
   const el=$("#lq"),n=LQ_Q.length,top=`<div class="lqtop"><button type="button" class="lqx" data-lqx aria-label="Close">&times;</button><div class="lqbar"><i style="width:${Math.round(LQ.i/n*100)}%"></i></div></div>`;
@@ -1503,7 +1508,7 @@ function lqShow(){
       <button type="button" class="lqnext lqmore" data-lqvid style="width:100%;background:#fff;color:#0B1F3A">Get another surprise</button>
       <button type="button" class="lqnext" data-lqsong style="width:100%;background:#E0466A;color:#fff">Play the song again</button>
       <button type="button" class="lqnext" data-lqx style="width:100%">Close</button></div>`;
-    $("#lq .lqbar i").style.width="100%";lqParty();lqSong();return}
+    $("#lq .lqbar i").style.width="100%";lqParty();lqSong();lqVidLoad();return}
   const Q=LQ_Q[LQ.i];LQ.ok=false;
   el.innerHTML=top+`<div class="lqin"><div class="lqart">${LQ_ART[LQ.i]()}</div><div class="lqn">Question ${LQ.i+1} of ${n}</div><h2>${esc(Q.q)}</h2>
     <div class="lqo">${Q.o.map((o,k)=>`<button type="button" data-k="${k}">${esc(o)}</button>`).join("")}</div>
