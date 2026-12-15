@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-15-h">
+<meta name="app-build" content="2026-12-15-i">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -1433,7 +1433,8 @@ function guide(u){
 
 /* ---------- Love quiz (visible to the admin and one account only) ---------- */
 const LQ_UIDS=["Uy0Plff5NjfAwMKlZuzAdwuOfnI3"];
-const lqOn=()=>!!A&&(isAdmin||LQ_UIDS.includes(A.uid));
+const LQ_PAUSED=true;
+const lqOn=()=>!!A&&(isAdmin||(!LQ_PAUSED&&LQ_UIDS.includes(A.uid)));
 const LQH=(x,y,s,f,cls="")=>`<path class="${cls}" transform="translate(${x} ${y}) scale(${s})" d="M0 7C-13-3-11-17 0-10 11-17 13-3 0 7Z" fill="${f}"/>`;
 const LQR="#E0466A",LQG="#E0A325",LQW="#ffffff";
 const LQ_ART=[
@@ -1568,7 +1569,7 @@ function renderPath(){
     <div class="pagehead"><h1 data-en="${morning?'Good morning':'Good evening'}">${morning?"صباح الخير":"مساء الخير"}</h1><p><span data-en="Completed">أنجزت</span> <span class="en">${nDone}</span> <span data-en="of">من</span> <span class="en">${LESSONS.length}</span> <span data-en="lessons">درس</span></p></div>
     ${hero}
     ${nDone<3||P.placed?pc:""}
-    ${lqOn()?`<button type="button" class="pcard" data-lovequiz><span class="pic" style="background:#E0466A;color:#fff"><svg viewBox="-14 -14 28 24" style="width:28px;height:28px"><path d="M0 7C-13-3-11-17 0-10 11-17 13-3 0 7Z" fill="currentColor"/></svg></span><div><b class="en">A quiz for Wisda</b><span class="en">3 questions. Answer honestly.</span></div></button>`:""}
+    ${lqOn()?`<button type="button" class="pcard" data-lovequiz><span class="pic" style="background:#E0466A;color:#fff"><svg viewBox="-14 -14 28 24" style="width:28px;height:28px"><path d="M0 7C-13-3-11-17 0-10 11-17 13-3 0 7Z" fill="currentColor"/></svg></span><div><b class="en">A quiz for Wisda${LQ_PAUSED?" (paused)":""}</b><span class="en">3 questions. Answer honestly.</span></div></button>`:""}
     <div class="lvtabs" role="group" aria-label="المستويات">${lvs.map(l=>`<button type="button" data-lv="${l}" aria-pressed="${l===lv}"><b class="en">${LVL_INFO[l][1]}</b><span>${LVL_INFO[l][0]}</span></button>`).join("")}</div>
     <div class="lvinfo"><p>${esc(LVL_INFO[lv][2])}</p><span class="pc"><span class="en">${dn}/${ls.length}</span> درس</span></div>
     ${lock?`<div class="lvlock">دروس هذا المستوى تفتح بعد إكمال المستوى السابق، أو من اختبار تحديد المستوى.</div>`:""}
