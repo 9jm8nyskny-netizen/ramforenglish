@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-14-n">
+<meta name="app-build" content="2026-12-15-a">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -1010,6 +1010,40 @@ const exSpeak=(en,ar)=>({t:"speak",en,ar,say:en});
 const exNext=(a,b,pool)=>({t:"next",a,ans:b[1],opts:shuffle([b[1],...shuffle(pool.filter(x=>x!==b[1])).slice(0,2)]),say:a[1]});
 const exTrans=(line,lines)=>({t:"trans",line,opts:shuffle([line[2],...shuffle(lines.filter(l=>l!==line)).slice(0,2).map(l=>l[2])]),ans:line[2],say:line[1]});
 const exRule=g=>({t:"rule",g});
+/* ---------- Placement bank: 8 stages x 5 items. Listening items play recorded files audio/placement/<id>.mp3 (never speech synthesis) ---------- */
+const PL_BANK=[
+ [["f","She ___ a teacher.",["is","are","am","be"],0],["f","I ___ coffee in the morning.",["drink","drinks","drinking","drank"],0],["m","What do you call your mother's sister?",["aunt","niece","cousin","uncle"],0],
+  ["l","p1a","My name is Sara and I live in Jeddah.","Where does Sara live?",["Riyadh","Jeddah","Dammam","Makkah"],1],["l","p1b","The shop opens at nine o'clock.","What time does the shop open?",["Five o'clock","Nine o'clock","Eleven o'clock","Seven o'clock"],1]],
+ [["f","There ___ two books on the table.",["is","are","am","be"],1],["f","He ___ to school every day.",["go","goes","going","gone"],1],["m","What is the opposite of \"cheap\"?",["expensive","small","fast","near"],0],
+  ["l","p2a","I usually get up at six and have breakfast at seven.","When does the speaker have breakfast?",["At six","At seven","At eight","At nine"],1],["l","p2b","Can you open the window, please? It is very hot in here.","Why does the speaker want the window open?",["It is hot","It is noisy","It is dark","It is cold"],0]],
+ [["f","I ___ to the market yesterday.",["go","went","gone","going"],1],["f","We ___ watching TV when the phone rang.",["was","were","are","be"],1],["m","\"I'm exhausted\" means:",["I am very tired","I am very hungry","I am very happy","I am very late"],0],
+  ["l","p3a","I missed the bus this morning, so I took a taxi to work.","How did the speaker get to work?",["By bus","By taxi","On foot","By car"],1],["l","p3b","The doctor told me to drink more water and rest for two days.","What should the speaker do?",["Rest and drink water","Take a trip","Exercise every day","Eat less"],0]],
+ [["f","This phone is ___ than that one.",["more cheap","cheaper","cheapest","the cheaper"],1],["f","If it rains tomorrow, we ___ at home.",["stay","will stay","stayed","would stay"],1],["m","Which sentence is correct?",["She doesn't like coffee.","She don't like coffee.","She not like coffee.","She doesn't likes coffee."],0],
+  ["l","p4a","The jacket was forty riyals, but now it is on sale for thirty.","How much is the jacket now?",["Twenty riyals","Thirty riyals","Forty riyals","Fifty riyals"],1],["l","p4b","We are meeting at the station at a quarter past five.","What time is the meeting?",["5:15","5:45","4:15","5:30"],0]],
+ [["f","I have lived in Jeddah ___ 2018.",["for","since","from","during"],1],["f","The report ___ by the manager yesterday.",["was approved","approved","has approve","is approving"],0],["m","\"Postpone\" means:",["Move to a later time","Cancel for ever","Finish early","Repeat"],0],
+  ["l","p5a","I would have called you, but my phone ran out of battery.","Why didn't the speaker call?",["The phone battery died","They forgot the number","They were busy","There was no signal"],0],["l","p5b","Although the hotel was expensive, the service was disappointing.","What is the speaker's opinion?",["The service was bad","The hotel was cheap","The service was excellent","The hotel was small"],0]],
+ [["f","He told me that he ___ the project the week before.",["finished","had finished","has finished","finishing"],1],["f","I wish I ___ more time to study.",["have","had","has","will have"],1],["m","\"Reliable\" means:",["Can be trusted","Very expensive","Easy to break","Hard to find"],0],
+  ["l","p6a","The meeting has been moved from Sunday to Tuesday because the director is travelling.","Why was the meeting moved?",["The director is travelling","The room is not free","It is a holiday","Too many people"],0],["l","p6b","Unless we leave now, we will miss the flight.","What will happen if they do not leave now?",["They will miss the flight","They will arrive early","They will change hotel","They will wait for a taxi"],0]],
+ [["f","By the time we arrived, the film ___.",["already started","had already started","has already started","was already starting"],1],["f","I'd rather you ___ here.",["don't smoke","didn't smoke","won't smoke","not smoke"],1],["m","Closest meaning: \"He barely passed the exam.\"",["He just managed to pass","He passed easily","He failed","He did not take it"],0],
+  ["l","p7a","Had I known about the traffic, I would have left an hour earlier.","What does the speaker mean?",["They left too late","They left early","They enjoyed the drive","They avoided the traffic"],0],["l","p7b","The proposal sounds promising, though I would want to see the figures before committing.","What does the speaker want?",["To see the figures first","To sign immediately","To reject the proposal","To ask for a discount"],0]],
+ [["f","Not only ___ the exam, but she also got the top mark.",["she passed","did she pass","she did pass","passed she"],1],["f","The more you practise, ___ you become.",["the better","better","the best","more good"],0],["m","\"Reluctant\" means:",["Unwilling and hesitant","Eager","Careless","Generous"],0],
+  ["l","p8a","Despite the setbacks, the team managed to deliver the project on schedule.","What happened?",["The project was delivered on time","The project was cancelled","The project was months late","There were no problems"],0],["l","p8b","She would never have accepted the offer had she realised how demanding the job was.","Why did she accept the job?",["She did not realise how demanding it was","The salary was high","Her friends advised her","She wanted to move"],0]]
+];
+function plQueue(){
+  const q=[];
+  PL_BANK.forEach((st,k)=>st.forEach(x=>{
+    let e;
+    if(x[0]==="f")e={t:"fill",sent:x[1],opts:shuffle(x[2]),ans:x[2][x[3]],say:""};
+    else if(x[0]==="m")e={t:"mcq",q:x[1],opts:shuffle(x[2]),ans:x[2][x[3]]};
+    else e={t:"lis",file:x[1],q:x[3],opts:shuffle(x[4]),ans:x[4][x[5]]};
+    e.pu=k+1;q.push(e)}));
+  return q;
+}
+function plPlay(file,rate){
+  if(curAudio){curAudio.pause();curAudio=null}
+  const a=new Audio("audio/placement/"+file+".mp3");curAudio=a;a.playbackRate=rate||1;a.preservesPitch=true;
+  a.onerror=()=>toast("Audio file missing");a.play().catch(()=>{});
+}
 const singleWords=u=>u.words.map(w=>w[0]).filter(x=>!/\s/.test(x));
 const extraFor=u=>[...singleWords(u),"the","is","my","you","a","to","and","not"];
 
@@ -1073,14 +1107,7 @@ function build(L){
     if(SR)out.push(exSpeak(pick(items).en,""));
     return out.map(e=>Object.assign(e,{phrase:e.say||e.ans}));
   }
-  if(L.type==="placement"){
-    const q=[];
-    UNITS.forEach((x,k)=>{const xl=x.words.map(W),w=pick(xl);
-      const a=[exPick,exRev,exListen][k%3](w,xl);a.pu=x.id;q.push(a);
-      let b;if(k%2===0){b=exFill(pick(x.grammar.q))}else{const l=pick(x.dialog.lines.filter(y=>toks(y[1]).length<=9));b=exTiles(l[1],l[2],extraFor(x))}
-      b.pu=x.id;q.push(b)});
-    return q;
-  }
+  if(L.type==="placement")return plQueue();
   if(L.type==="practice"){
     let ws=Object.keys(P.known).filter(k=>P.known[k]).map(en=>{for(const x of UNITS)for(const w of x.words)if(w[0]===en)return Object.assign(W(w),{u:x});return null}).filter(Boolean);
     if(ws.length<6)ws=UNITS[0].words.map(w=>Object.assign(W(w),{u:UNITS[0]}));
@@ -1102,7 +1129,7 @@ function startLesson(L){
   S={L,queue:q,total:q.length,doneCount:0,i:0,mist:0,right:0,start:Date.now(),requeued:new Set(),cur:null,sel:null,phase:"answer",ur:{}};
   player.hidden=false;document.body.style.overflow="hidden";updHearts();showEx();
 }
-function updHearts(){const t=S&&S.L.type;$("#phearts").innerHTML=t==="practice"?`<span class="st gem">${ic("gem")}تدريب</span>`:t==="placement"?`<span class="st gem">${ic("target")}<span class="en">${Math.max(0,3-S.mist)}</span></span>`:`${ic("heart")}${hearts()}`}
+function updHearts(){const t=S&&S.L.type;$("#phearts").innerHTML=t==="practice"?`<span class="st gem">${ic("gem")}تدريب</span>`:t==="placement"?`<span class="st gem">${ic("target")}<span class="en">${Math.max(0,3-((S.sm||{})[S.cur&&S.cur.pu]||0))}</span></span>`:`${ic("heart")}${hearts()}`}
 function setProg(){$("#pfill").style.width=Math.round(S.doneCount/S.total*100)+"%"}
 function foot(state,html,label,enabled){pfoot.className="pfoot"+(state?" "+state:"");pmsg.innerHTML=html||"";pbtn.textContent=label;pbtn.disabled=!enabled}
 function ready(v){if(S.phase==="answer")pbtn.disabled=!v}
@@ -1129,8 +1156,12 @@ function showEx(){
         ${e.ar?`<div class="bubble">${spk("sm")}<div class="t">${esc(e.ar)}</div></div>`:`<div class="hearrow">${spk("big")}<button type="button" class="spk slow" data-slow aria-label="استمع ببطء">${ic("turtle")}</button></div>`}
         <div class="answer" id="ans"></div><div class="bank" id="bank">${e.bank.map((t,k)=>`<button type="button" class="tile" data-k="${k}">${esc(t)}</button>`).join("")}</div>`;
       S.sel=[];if(!e.ar)setTimeout(()=>speak(e.say),300);break;
+    case "mcq":
+      h=`<h2 class="qh en">${esc(e.q)}</h2>${opts(e.opts,true)}`;break;
+    case "lis":
+      h=`<h2 class="qh en">Listen, then answer.</h2><div class="hearrow"><button type="button" class="spk big" data-pl aria-label="Play">${ic("spk")}</button><button type="button" class="spk slow" data-plslow aria-label="Slow">${ic("turtle")}</button></div><p class="en" style="text-align:center;font-weight:600;margin:6px 0 14px">${esc(e.q)}</p>${opts(e.opts,true)}`;setTimeout(()=>plPlay(e.file),300);break;
     case "fill":
-      h=`<h2 class="qh">أكمل الجملة</h2><div class="fillsent">${esc(e.sent).replace("___",'<span class="blank" id="blank">&nbsp;</span>')}</div>${opts(e.opts,true)}`;break;
+      h=`<h2 class="qh">${S.L.type==="placement"?"Complete the sentence.":"أكمل الجملة"}</h2><div class="fillsent">${esc(e.sent).replace("___",'<span class="blank" id="blank">&nbsp;</span>')}</div>${opts(e.opts,true)}`;break;
     case "next":
       h=`<h2 class="qh">اختر الرد المناسب</h2><div class="bubble">${spk("sm")}<div class="t en">${esc(e.a[1])}</div></div>${opts(e.opts,true)}`;setTimeout(()=>speak(e.say),250);break;
     case "trans":
@@ -1154,6 +1185,8 @@ function showEx(){
 function bindEx(e){
   pbody.querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>speak(e.say||e.w?.en)));
   pbody.querySelectorAll("[data-slow]").forEach(b=>b.addEventListener("click",()=>speak(e.say,.5)));
+  pbody.querySelectorAll("[data-pl]").forEach(b=>b.addEventListener("click",()=>plPlay(e.file)));
+  pbody.querySelectorAll("[data-plslow]").forEach(b=>b.addEventListener("click",()=>plPlay(e.file,.75)));
   pbody.querySelectorAll("[data-sayx]").forEach(b=>b.addEventListener("click",()=>speak(e.w.ex)));
   pbody.querySelectorAll("[data-sayt]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.sayt)));
   pbody.querySelectorAll(".opt").forEach(o=>o.addEventListener("click",()=>{if(S.phase!=="answer")return;sTap();
@@ -1196,7 +1229,7 @@ function check(){
   pbody.querySelectorAll(".tile").forEach(t=>t.disabled=true);
   if(S.L.type==="placement"){
     if(ok){S.right++;S.ur[e.pu]=(S.ur[e.pu]||0)+1;sGood();foot("ok",okMsg(),"متابعة",true)}
-    else{S.mist++;sBad();updHearts();foot("no",`<span class="ic">${ic("x")}</span><div><b>الإجابة الصحيحة:</b><span class="${["pick","trans"].includes(e.t)?"":"en"}">${esc(e.ans)}</span></div>`,"متابعة",true)}
+    else{S.mist++;S.sm=S.sm||{};S.sm[e.pu]=(S.sm[e.pu]||0)+1;sBad();updHearts();foot("no",`<span class="ic">${ic("x")}</span><div><b>الإجابة الصحيحة:</b><span class="${["pick","trans"].includes(e.t)?"":"en"}">${esc(e.ans)}</span></div>`,"متابعة",true)}
     S.doneCount++;setProg();return}
   if(ok){S.right++;S.doneCount++;sGood();if(e.word&&!S.L.phr)P.known[e.word]=1;if(S.L.phr){const en=e.t==="trans"?e.line[1]:(e.w&&e.w.en)||e.en;if(en)P.phr[en]=1}if(e.t==="tiles"||e.t==="pick")speak(e.say);
     foot("ok",okMsg(),"متابعة",true)}
@@ -1207,7 +1240,7 @@ function check(){
   setProg();
 }
 function next(){
-  if(S.L.type==="placement"){if(S.mist>=3){finishPlacement();return}S.i++;if(S.i>=S.queue.length){finishPlacement();return}showEx();return}
+  if(S.L.type==="placement"){if(((S.sm||{})[S.cur.pu]||0)>=3){finishPlacement();return}S.i++;if(S.i>=S.queue.length){finishPlacement();return}showEx();return}
   if(S.L.type!=="practice"&&hearts()<=0){outOfHearts(true);return}
   S.i++;showEx();
 }
@@ -1261,7 +1294,7 @@ const LEVELS=[[0,"مبتدئ تماماً","A0","ما عليك، كلنا بدأ
   [8,"جاهز للمستوى الثاني","A2 بداية","خلصت أساسيات المستوى الأول. نبدأ معك المستوى الثاني."],[11,"ما بعد المبتدئ","A2","مستواك جيد. نقلناك لمنتصف المستوى الثاني."],[14,"ما بعد المبتدئ المتقدّم","A2 متقدّم","قريب جداً من إنهاء المستوى الثاني."],[16,"جاهز للمستوى الثالث","B1 بداية","خلصت المستوى الثاني. نبدأ معك المستوى المتوسط."],[19,"متوسط","B1","مستواك متوسط وجيد. نقلناك لمنتصف المستوى الثالث."],[22,"متوسط متقدّم","B1 متقدّم","ممتاز! قريب جداً من إنهاء المستوى الثالث."],[24,"جاهز للمستوى الرابع","B2 بداية","خلصت المستوى الثالث. نبدأ معك المستوى فوق المتوسط."],[27,"فوق المتوسط","B2","مستواك جيد. نقلناك لمنتصف المستوى الرابع."],[30,"فوق المتوسط المتقدّم","B2 متقدّم","قريب جداً من إنهاء المستوى الرابع."],[32,"أنهيت المستوى الرابع","B2 مكتمل","مستواك فوق محتوى الدورة الحالي. راجع بالتدريب وبالاختبارات."]];
 function finishPlacement(){
   const secs=Math.round((Date.now()-S.start)/1000);let passed=0;
-  for(const u of UNITS){if((S.ur[u.id]||0)>=2)passed++;else break}
+  for(let k=1;k<=PL_BANK.length;k++){if((S.ur[k]||0)>=3)passed+=3;else break}
   const lv=[...LEVELS].reverse().find(l=>passed>=l[0]);
   const first=markDay();addXP(10);P.placed={units:passed,date:today(),level:lv[2]};save();
   S.phase="end";$("#pfill").style.width="100%";sWin();if(passed)confetti();
