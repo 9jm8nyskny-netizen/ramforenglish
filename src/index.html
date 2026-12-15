@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-15-e">
+<meta name="app-build" content="2026-12-15-f">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -469,6 +469,23 @@ html{overscroll-behavior-y:contain}
 #lq .lqangry b{font-size:28px;color:#fff;background:#E03131;padding:8px 18px;border-radius:12px}
 #lq .lqangry.happy b{background:#2F9E5B}
 @keyframes lqangry{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.1)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+#lq .lqparty{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#lq .lqparty canvas{position:absolute;inset:0;width:100%;height:100%}
+#lq .lqbunt{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));left:0;width:100%;height:60px}
+#lq .lqflag{animation:lqswing 2.4s ease-in-out infinite alternate}
+#lq .lqball{position:absolute;bottom:-140px;width:44px;animation:lqfloat 8s linear infinite}
+#lq .lqball svg{width:44px;height:100px;animation:lqsway 2.6s ease-in-out infinite alternate}
+#lq .lqtop{position:relative;z-index:2}
+#lq .lqend{position:relative;z-index:1;padding-top:52px}
+#lq .lqcake{border:0;background:none;padding:0;cursor:pointer}
+#lq .lqsmoke{opacity:0;stroke-dasharray:40;stroke-dashoffset:40}
+#lq .lqcake.out .lqfl{opacity:0;transition:opacity .25s}
+#lq .lqcake.out .lqsmoke{animation:lqsmoke 1.6s forwards}
+#lq .lqwish{color:#F4D9A0;font-weight:700}
+@keyframes lqswing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes lqfloat{0%{transform:translateY(0)}100%{transform:translateY(calc(-100vh - 200px))}}
+@keyframes lqsway{from{transform:translateX(-10px) rotate(-4deg)}to{transform:translateX(10px) rotate(4deg)}}
+@keyframes lqsmoke{0%{opacity:.8;stroke-dashoffset:40}100%{opacity:0;stroke-dashoffset:0;transform:translateY(-14px)}}
 @keyframes lqshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @keyframes lqbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
 @keyframes lqring{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.7);opacity:0}}
@@ -1442,18 +1459,42 @@ function lqAngry(){const el=$("#lq");try{tone([[160,.16,"sawtooth"],[120,.16,"sa
   a.innerHTML=`<span>\u{1F620}</span><b>Do not be stupid</b>`;el.appendChild(a);setTimeout(()=>a.remove(),1600)}
 function lqHappy(){const el=$("#lq");let a=el.querySelector(".lqangry");if(a)a.remove();a=document.createElement("div");a.className="lqangry happy";a.setAttribute("aria-hidden","true");
   a.innerHTML=`<span>\u{1F604}</span><b>You are smart</b>`;el.appendChild(a);setTimeout(()=>a.remove(),1600)}
-function lqClose(){const el=$("#lq");if(el)el.hidden=true;document.body.style.overflow="";LQ=null}
+let lqCF=0;
+function lqParty(){cancelAnimationFrame(lqCF);const c=$("#lqcf");if(!c||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const x=c.getContext("2d");
+  const cols=["#E0466A","#E0A325","#4FA3E0","#2F9E5B","#B266D6","#ffffff"];let ps=[];
+  const burst=n=>{for(let i=0;i<n;i++)ps.push({x:Math.random()*c.width,y:-10-Math.random()*c.height*.4,vx:(Math.random()-.5)*2.4,vy:1.5+Math.random()*2.5,r:Math.random()*6.3,vr:(Math.random()-.5)*.25,w:5+Math.random()*6,h:7+Math.random()*8,c:cols[i%cols.length]})};
+  const size=()=>{c.width=innerWidth;c.height=innerHeight};size();burst(140);let last=performance.now();lqParty.burst=burst;
+  (function f(t){if(!$("#lqcf"))return;if(c.width!==innerWidth)size();if(t-last>1800&&ps.length<260){burst(40);last=t}
+    x.clearRect(0,0,c.width,c.height);ps=ps.filter(p=>p.y<c.height+20);ps.forEach(p=>{p.x+=p.vx+Math.sin(p.y/40)*.4;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+    lqCF=requestAnimationFrame(f)})(last)}
+let lqSongT=[];
+function lqSong(){lqSongT.forEach(o=>{try{o.stop()}catch(e){}});lqSongT=[];
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();
+    const N={G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784},b=.42;
+    const M=[["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],["G4",.75],["G4",.25],["A4",1],["G4",1],["D5",1],["C5",2],
+      ["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",2],["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",2.5]];
+    let t=AC.currentTime+.15;
+    M.forEach(([n,d])=>{const len=d*b;[1,2].forEach(h=>{const o=AC.createOscillator(),g=AC.createGain();o.type=h===1?"triangle":"sine";o.frequency.value=N[n]*h;
+      const v=h===1?.18:.04;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len*.95);
+      o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+len);lqSongT.push(o)});t+=len})}catch(e){}}
+function lqBlow(){const el=$("#lq");if(!el||el.querySelector(".lqcake.out"))return;el.querySelector(".lqcake").classList.add("out");
+  const w=el.querySelector(".lqwish");if(w)w.textContent="Make a wish.";try{sWin()}catch(e){}lqParty.burst&&lqParty.burst(160)}
+function lqClose(){cancelAnimationFrame(lqCF);lqSongT.forEach(o=>{try{o.stop()}catch(e){}});const el=$("#lq");if(el)el.hidden=true;document.body.style.overflow="";LQ=null}
 function lqShow(){
   const el=$("#lq"),n=LQ_Q.length,top=`<div class="lqtop"><button type="button" class="lqx" data-lqx aria-label="Close">&times;</button><div class="lqbar"><i style="width:${Math.round(LQ.i/n*100)}%"></i></div></div>`;
   if(LQ.i>=n){
-    el.innerHTML=top+`<div class="lqin lqend"><div class="lqart"><svg viewBox="0 0 190 190" style="width:220px;height:220px">
-      ${[20,55,90,125,160,38,108,145].map((x,k)=>`<g class="a-fall" style="animation-delay:${k*.4}s">${LQH(x,0,1.4,k%2?LQG:LQR)}</g>`).join("")}
+    const BC=["#E0466A","#E0A325","#4FA3E0","#2F9E5B","#B266D6","#F07B3F"];
+    el.innerHTML=top+`<div class="lqparty" aria-hidden="true"><canvas id="lqcf"></canvas>
+      <svg class="lqbunt" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 6Q200 46 400 6" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2"/>${[...Array(11)].map((_,k)=>{const x=18+k*36,y=6+40*(1-Math.pow((x-200)/200,2))*0.95;return `<path class="lqflag" style="animation-delay:${k*.15}s;transform-origin:${x}px ${y}px" d="M${x-11} ${y}L${x+11} ${y}L${x} ${y+24}Z" fill="${BC[k%6]}"/>`}).join("")}</svg>
+      ${[...Array(9)].map((_,k)=>`<div class="lqball" style="left:${4+k*11}%;animation-delay:${(k*1.3)%6}s;animation-duration:${7+k%3*1.5}s"><svg viewBox="0 0 40 90"><ellipse cx="20" cy="22" rx="17" ry="21" fill="${BC[k%6]}"/><ellipse cx="13" cy="14" rx="4" ry="7" fill="rgba(255,255,255,.35)"/><path d="M17 43h6l-3 4z" fill="${BC[k%6]}"/><path d="M20 47q-6 10 0 20t0 22" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.2"/></svg></div>`).join("")}</div>
+      <div class="lqin lqend"><button type="button" class="lqcake" data-lqblow aria-label="Blow out the candles"><svg viewBox="0 0 190 190" style="width:220px;height:220px">
       <rect x="40" y="110" width="110" height="50" rx="8" fill="${LQR}"/><rect x="55" y="80" width="80" height="34" rx="7" fill="${LQW}"/><path d="M40 128q14 10 27 0t28 0 28 0 27 0" fill="none" stroke="${LQW}" stroke-width="5"/>
-      ${[75,95,115].map(x=>`<rect x="${x-3}" y="56" width="6" height="26" rx="2" fill="${LQG}"/><path class="a-flame" d="M${x} 42c-7 8-5 14 0 14s7-6 0-14z" fill="#FFB547"/>`).join("")}
-      <rect x="30" y="158" width="130" height="8" rx="4" fill="rgba(255,255,255,.3)"/></svg></div>
-      <h1>Happy Birthday,<br>Wisda</h1><p>You got every question right. I love you more than all the answers in this quiz.</p>
+      ${[75,95,115].map(x=>`<rect x="${x-3}" y="56" width="6" height="26" rx="2" fill="${LQG}"/><path class="a-flame lqfl" d="M${x} 42c-7 8-5 14 0 14s7-6 0-14z" fill="#FFB547"/><path class="lqsmoke" d="M${x} 50q-6-8 0-16t0-16" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2" stroke-linecap="round"/>`).join("")}
+      <rect x="30" y="158" width="130" height="8" rx="4" fill="rgba(255,255,255,.3)"/></svg></button>
+      <h1>Happy Birthday,<br>Wisda</h1><p class="lqwish">Tap the cake to blow out the candles.</p><p>You got every question right. I love you more than all the answers in this quiz.</p>
+      <button type="button" class="lqnext" data-lqsong style="width:100%;background:#E0466A;color:#fff">Play the song again</button>
       <button type="button" class="lqnext" data-lqx style="width:100%">Close</button></div>`;
-    $("#lq .lqbar i").style.width="100%";try{confetti()}catch(e){}return}
+    $("#lq .lqbar i").style.width="100%";lqParty();lqSong();return}
   const Q=LQ_Q[LQ.i];LQ.ok=false;
   el.innerHTML=top+`<div class="lqin"><div class="lqart">${LQ_ART[LQ.i]()}</div><div class="lqn">Question ${LQ.i+1} of ${n}</div><h2>${esc(Q.q)}</h2>
     <div class="lqo">${Q.o.map((o,k)=>`<button type="button" data-k="${k}">${esc(o)}</button>`).join("")}</div>
@@ -1463,6 +1504,8 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-lovequiz]")){lqOpen();return}
   if(!LQ)return;const el=$("#lq");if(!el||!el.contains(e.target))return;
   if(e.target.closest("[data-lqx]")){lqClose();return}
+  if(e.target.closest("[data-lqblow]")){lqBlow();return}
+  if(e.target.closest("[data-lqsong]")){lqSong();return}
   if(e.target.closest(".lqnext")){if(!LQ.ok&&LQ.i<LQ_Q.length)return;LQ.i++;lqShow();return}
   const b=e.target.closest(".lqo button");if(!b||LQ.ok)return;
   const Q=LQ_Q[LQ.i],k=+b.dataset.k,msg=el.querySelector(".lqmsg");if(Q.run&&!Q.a.includes(k))return;
