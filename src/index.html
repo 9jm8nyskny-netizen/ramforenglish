@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-15-b">
+<meta name="app-build" content="2026-12-15-c">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -463,6 +463,11 @@ html{overscroll-behavior-y:contain}
 #lq .lqend{text-align:center;align-items:center}
 #lq .lqend h1{margin:0;font-size:40px;line-height:1.15;color:#E0A325}
 #lq .lqend p{margin:0;font-size:18px;line-height:1.6;color:#fff}
+#lq.shake{animation:lqshake .45s}
+#lq .lqangry{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;pointer-events:none;z-index:2;animation:lqangry 1.6s forwards}
+#lq .lqangry span{font-size:110px;line-height:1}
+#lq .lqangry b{font-size:28px;color:#fff;background:#E03131;padding:8px 18px;border-radius:12px}
+@keyframes lqangry{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.1)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 @keyframes lqshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @keyframes lqbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
 @keyframes lqring{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.7);opacity:0}}
@@ -1423,7 +1428,7 @@ const LQ_ART=[
  ()=>`<svg viewBox="0 0 190 190"><rect x="45" y="90" width="100" height="72" rx="6" fill="${LQR}"/><rect x="89" y="90" width="12" height="72" fill="${LQG}"/><g class="a-lid"><rect x="38" y="72" width="114" height="22" rx="5" fill="${LQR}"/><rect x="89" y="72" width="12" height="22" fill="${LQG}"/><path d="M95 72c-20-26-36-8-18 0M95 72c20-26 36-8 18 0" fill="none" stroke="${LQG}" stroke-width="6"/></g></svg>`
 ];
 const LQ_Q=[
- {q:"Do you think I don't love you?",o:["Yes, obviously","No","Only on Mondays","I need proof"],a:[1],ok:"Correct. I love you every day, Mondays included.",no:"Wrong answer. Please think again, carefully."},
+ {q:"Do you think I don't love you?",o:["Yes, obviously","You love me","Only on Mondays","I need proof"],a:[1],angry:1,ok:"Correct. I love you every day, Mondays included.",no:"Do not be stupid."},
  {q:"How much do I love you?",o:["A little","A lot","More than food","The scale broke"],a:[3],ok:"Exactly. The scale is broken and nobody can fix it.",no:"Too small. Look at the scale."},
  {q:"Who is the most beautiful woman in the world?",o:["Wisda","Wisda","Wisda","Wisda"],a:[0,1,2,3],ok:"Correct. There was never another answer."},
  {q:"If you are angry with me, what do I do?",o:["Run away","Bring you sweets","Say sorry 100 times","All of the above"],a:[3],ok:"All of the above. Usually in that order.",no:"Not enough. I do more than that."},
@@ -1437,6 +1442,10 @@ const LQ_Q=[
 let LQ=null;
 function lqOpen(){let el=$("#lq");if(!el){el=document.createElement("div");el.id="lq";el.setAttribute("role","dialog");el.setAttribute("aria-label","Love quiz");document.body.appendChild(el)}
   LQ={i:0,ok:false};el.hidden=false;document.body.style.overflow="hidden";lqShow()}
+function lqAngry(){const el=$("#lq");try{tone([[160,.16,"sawtooth"],[120,.16,"sawtooth"],[90,.4,"sawtooth"]])}catch(e){}try{navigator.vibrate&&navigator.vibrate([120,60,160])}catch(e){}
+  el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");
+  let a=el.querySelector(".lqangry");if(a)a.remove();a=document.createElement("div");a.className="lqangry";a.setAttribute("aria-hidden","true");
+  a.innerHTML=`<span>\u{1F620}</span><b>Do not be stupid</b>`;el.appendChild(a);setTimeout(()=>a.remove(),1600)}
 function lqClose(){const el=$("#lq");if(el)el.hidden=true;document.body.style.overflow="";LQ=null}
 function lqShow(){
   const el=$("#lq"),n=LQ_Q.length,top=`<div class="lqtop"><button type="button" class="lqx" data-lqx aria-label="Close">&times;</button><div class="lqbar"><i style="width:${Math.round(LQ.i/n*100)}%"></i></div></div>`;
@@ -1462,7 +1471,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest(".lqo button");if(!b||LQ.ok)return;
   const Q=LQ_Q[LQ.i],k=+b.dataset.k,msg=el.querySelector(".lqmsg");if(Q.run&&!Q.a.includes(k))return;
   if(Q.a.includes(k)){LQ.ok=true;b.classList.add("ok");msg.textContent=Q.ok;el.querySelector(".lqnext").disabled=false;try{sGood()}catch(x){}}
-  else{b.classList.remove("no");void b.offsetWidth;b.classList.add("no");msg.textContent=Q.no||"Try again.";try{sBad()}catch(x){}}
+  else{b.classList.remove("no");void b.offsetWidth;b.classList.add("no");msg.textContent=Q.no||"Try again.";if(Q.angry)lqAngry();else try{sBad()}catch(x){}}
 });
 function lqRun(e){if(!LQ)return;const Q=LQ_Q[LQ.i];if(!Q||!Q.run)return;const b=e.target.closest&&e.target.closest(".lqo button");if(!b||Q.a.includes(+b.dataset.k))return;
   e.preventDefault();b.classList.add("run");const x=(Math.random()*2-1)*70,y=20+Math.random()*110;b.style.transform=`translate(${x}px,${y}px)`;
