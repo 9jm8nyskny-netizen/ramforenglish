@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-15-g">
+<meta name="app-build" content="2026-12-15-h">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -1481,7 +1481,7 @@ function lqSong(){lqSongT.forEach(o=>{try{o.stop()}catch(e){}});lqSongT=[];
       const v=h===1?.18:.04;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len*.95);
       o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+len);lqSongT.push(o)});t+=len})}catch(e){}}
 function lqBlow(){const el=$("#lq");if(!el||el.querySelector(".lqcake.out"))return;el.querySelector(".lqcake").classList.add("out");
-  const w=el.querySelector(".lqwish");if(w)w.textContent="Make a wish.";setTimeout(()=>{const m=el.querySelector(".lqmore");if(m)m.hidden=false},1400);try{sWin()}catch(e){}lqParty.burst&&lqParty.burst(160)}
+  const w=el.querySelector(".lqwish");if(w)w.textContent="Make a wish.";try{sWin()}catch(e){}lqParty.burst&&lqParty.burst(160)}
 function lqVideo(){const el=$("#lq");if(!el)return;lqSongT.forEach(o=>{try{o.stop()}catch(e){}});
   let v=el.querySelector(".lqvid");if(v)v.remove();v=document.createElement("div");v.className="lqvid";
   v.innerHTML=`<video src="media/v-71d5ab8e5100680b.mp4" playsinline controls autoplay preload="auto"></video><button type="button" class="lqx" data-lqvclose aria-label="Close video">&times;</button>`;
@@ -1499,7 +1499,7 @@ function lqShow(){
       ${[75,95,115].map(x=>`<rect x="${x-3}" y="56" width="6" height="26" rx="2" fill="${LQG}"/><path class="a-flame lqfl" d="M${x} 42c-7 8-5 14 0 14s7-6 0-14z" fill="#FFB547"/><path class="lqsmoke" d="M${x} 50q-6-8 0-16t0-16" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2" stroke-linecap="round"/>`).join("")}
       <rect x="30" y="158" width="130" height="8" rx="4" fill="rgba(255,255,255,.3)"/></svg></button>
       <h1>Happy Birthday,<br>Wisda</h1><p class="lqwish">Tap the cake to blow out the candles.</p><p>You got every question right. I love you more than all the answers in this quiz.</p>
-      <button type="button" class="lqnext lqmore" data-lqvid hidden style="width:100%;background:#fff;color:#0B1F3A">One more surprise</button>
+      <button type="button" class="lqnext lqmore" data-lqvid style="width:100%;background:#fff;color:#0B1F3A">Get another surprise</button>
       <button type="button" class="lqnext" data-lqsong style="width:100%;background:#E0466A;color:#fff">Play the song again</button>
       <button type="button" class="lqnext" data-lqx style="width:100%">Close</button></div>`;
     $("#lq .lqbar i").style.width="100%";lqParty();lqSong();return}
