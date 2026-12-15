@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-15-m">
+<meta name="app-build" content="2026-12-15-n">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -1434,7 +1434,7 @@ function guide(u){
 
 /* ---------- Love quiz (visible to the admin and one account only) ---------- */
 const LQ_UIDS=["Uy0Plff5NjfAwMKlZuzAdwuOfnI3"];
-const LQ_PAUSED=false;
+const LQ_PAUSED=true;
 const lqOn=()=>!!A&&(isAdmin||(!LQ_PAUSED&&LQ_UIDS.includes(A.uid)));
 const LQH=(x,y,s,f,cls="")=>`<path class="${cls}" transform="translate(${x} ${y}) scale(${s})" d="M0 7C-13-3-11-17 0-10 11-17 13-3 0 7Z" fill="${f}"/>`;
 const LQR="#E0466A",LQG="#E0A325",LQW="#ffffff";
