@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-15-d">
+<meta name="app-build" content="2026-12-15-e">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -1431,14 +1431,7 @@ const LQ_ART=[
 const LQ_Q=[
  {q:"Do you think I don't love you?",o:["Yes, obviously","You love me","Only on Mondays","I need proof"],a:[1],angry:1,ok:"Correct. I love you every day, Mondays included.",no:"Do not be stupid."},
  {q:"How much do I love you?",o:["A little","A lot","More than food","The scale broke"],a:[1],angry:1,ok:"A lot. So much that the scale broke.",no:"Do not be stupid."},
- {q:"Who is the most beautiful woman in the world?",o:["Wisda","Wisda","Wisda","Wisda"],a:[0,1,2,3],ok:"Correct. There was never another answer."},
- {q:"If you are angry with me, what do I do?",o:["Run away","Bring you sweets","Say sorry 100 times","All of the above"],a:[3],ok:"All of the above. Usually in that order.",no:"Not enough. I do more than that."},
- {q:"Who wins every argument?",o:["You","Me","You, always","Nobody, we just eat"],a:[0,2,3],ok:"Correct. You win. I just pretend I didn't hear the question.",no:"This option is not available in your country."},
- {q:"What do I think about at work?",o:["Work","Lunch","You","Salaries"],a:[2],ok:"You. Work is just what happens in between.",no:"Wrong. My manager thinks so too, but no."},
- {q:"How long will I love you?",o:["One year","Ten years","Until my phone battery dies","Forever and after"],a:[3],ok:"Forever and after. No battery needed.",no:"Way too short. Try again."},
- {q:"Life without you is like coffee without ___",o:["sugar","milk","a cup","coffee"],a:[3],ok:"Coffee without coffee. It makes no sense at all.",no:"Worse than that. Much worse."},
- {q:"Last chance. Do you still think I don't love you?",o:["No, I know you love me","Yes"],a:[0],run:1,ok:"Finally. Took you long enough."},
- {q:"Are you ready for your surprise?",o:["Yes","Of course","I was born ready"],a:[0,1,2],ok:"Then open it."}
+ {q:"Who is the most beautiful woman in the world?",o:["Wisda","Wisda","Wisda","Wisda"],a:[0,1,2,3],ok:"Correct. There was never another answer."}
 ];
 let LQ=null;
 function lqOpen(){let el=$("#lq");if(!el){el=document.createElement("div");el.id="lq";el.setAttribute("role","dialog");el.setAttribute("aria-label","Love quiz");document.body.appendChild(el)}
@@ -1522,7 +1515,7 @@ function renderPath(){
     <div class="pagehead"><h1 data-en="${morning?'Good morning':'Good evening'}">${morning?"صباح الخير":"مساء الخير"}</h1><p><span data-en="Completed">أنجزت</span> <span class="en">${nDone}</span> <span data-en="of">من</span> <span class="en">${LESSONS.length}</span> <span data-en="lessons">درس</span></p></div>
     ${hero}
     ${nDone<3||P.placed?pc:""}
-    ${lqOn()?`<button type="button" class="pcard" data-lovequiz><span class="pic" style="background:#E0466A;color:#fff"><svg viewBox="-14 -14 28 24" style="width:28px;height:28px"><path d="M0 7C-13-3-11-17 0-10 11-17 13-3 0 7Z" fill="currentColor"/></svg></span><div><b class="en">A quiz for Wisda</b><span class="en">10 questions. Answer honestly.</span></div></button>`:""}
+    ${lqOn()?`<button type="button" class="pcard" data-lovequiz><span class="pic" style="background:#E0466A;color:#fff"><svg viewBox="-14 -14 28 24" style="width:28px;height:28px"><path d="M0 7C-13-3-11-17 0-10 11-17 13-3 0 7Z" fill="currentColor"/></svg></span><div><b class="en">A quiz for Wisda</b><span class="en">3 questions. Answer honestly.</span></div></button>`:""}
     <div class="lvtabs" role="group" aria-label="المستويات">${lvs.map(l=>`<button type="button" data-lv="${l}" aria-pressed="${l===lv}"><b class="en">${LVL_INFO[l][1]}</b><span>${LVL_INFO[l][0]}</span></button>`).join("")}</div>
     <div class="lvinfo"><p>${esc(LVL_INFO[lv][2])}</p><span class="pc"><span class="en">${dn}/${ls.length}</span> درس</span></div>
     ${lock?`<div class="lvlock">دروس هذا المستوى تفتح بعد إكمال المستوى السابق، أو من اختبار تحديد المستوى.</div>`:""}
