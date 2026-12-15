@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-15-c">
+<meta name="app-build" content="2026-12-15-d">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -467,6 +467,7 @@ html{overscroll-behavior-y:contain}
 #lq .lqangry{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;pointer-events:none;z-index:2;animation:lqangry 1.6s forwards}
 #lq .lqangry span{font-size:110px;line-height:1}
 #lq .lqangry b{font-size:28px;color:#fff;background:#E03131;padding:8px 18px;border-radius:12px}
+#lq .lqangry.happy b{background:#2F9E5B}
 @keyframes lqangry{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.1)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 @keyframes lqshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @keyframes lqbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
@@ -1446,6 +1447,8 @@ function lqAngry(){const el=$("#lq");try{tone([[160,.16,"sawtooth"],[120,.16,"sa
   el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");
   let a=el.querySelector(".lqangry");if(a)a.remove();a=document.createElement("div");a.className="lqangry";a.setAttribute("aria-hidden","true");
   a.innerHTML=`<span>\u{1F620}</span><b>Do not be stupid</b>`;el.appendChild(a);setTimeout(()=>a.remove(),1600)}
+function lqHappy(){const el=$("#lq");let a=el.querySelector(".lqangry");if(a)a.remove();a=document.createElement("div");a.className="lqangry happy";a.setAttribute("aria-hidden","true");
+  a.innerHTML=`<span>\u{1F604}</span><b>You are smart</b>`;el.appendChild(a);setTimeout(()=>a.remove(),1600)}
 function lqClose(){const el=$("#lq");if(el)el.hidden=true;document.body.style.overflow="";LQ=null}
 function lqShow(){
   const el=$("#lq"),n=LQ_Q.length,top=`<div class="lqtop"><button type="button" class="lqx" data-lqx aria-label="Close">&times;</button><div class="lqbar"><i style="width:${Math.round(LQ.i/n*100)}%"></i></div></div>`;
@@ -1470,7 +1473,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest(".lqnext")){if(!LQ.ok&&LQ.i<LQ_Q.length)return;LQ.i++;lqShow();return}
   const b=e.target.closest(".lqo button");if(!b||LQ.ok)return;
   const Q=LQ_Q[LQ.i],k=+b.dataset.k,msg=el.querySelector(".lqmsg");if(Q.run&&!Q.a.includes(k))return;
-  if(Q.a.includes(k)){LQ.ok=true;b.classList.add("ok");msg.textContent=Q.ok;el.querySelector(".lqnext").disabled=false;try{sGood()}catch(x){}}
+  if(Q.a.includes(k)){LQ.ok=true;b.classList.add("ok");msg.textContent=Q.ok;el.querySelector(".lqnext").disabled=false;try{sGood()}catch(x){}if(Q.angry)lqHappy()}
   else{b.classList.remove("no");void b.offsetWidth;b.classList.add("no");msg.textContent=Q.no||"Try again.";if(Q.angry)lqAngry();else try{sBad()}catch(x){}}
 });
 function lqRun(e){if(!LQ)return;const Q=LQ_Q[LQ.i];if(!Q||!Q.run)return;const b=e.target.closest&&e.target.closest(".lqo button");if(!b||Q.a.includes(+b.dataset.k))return;
