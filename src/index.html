@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-17-b">
+<meta name="app-build" content="2026-12-17-c">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -375,6 +375,16 @@ svg{display:block}
 /* Other views */
 .view{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .view h1{margin:0;font-size:26px;font-weight:700}
+.pltop .pedit{border:0;background:none;color:var(--blue);font-weight:600;font-size:13.5px;cursor:pointer;padding:0;margin-inline-start:10px;font-family:inherit}
+.plan.late .pline i{background:linear-gradient(90deg,#2FB574,#1E9E5E)}
+.pcatch{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}.pcatch p{margin:0;font-size:14px;color:var(--fg);font-weight:600}
+.pcbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media (max-width:420px){.pcbtns{grid-template-columns:1fr}}
+.pcbtns button{border:0;background:var(--soft);border-radius:12px;padding:10px 12px;text-align:start;cursor:pointer;display:grid;gap:2px;font-family:inherit;color:var(--fg);transition:box-shadow .15s}
+.pcbtns button:hover{box-shadow:inset 0 0 0 2px var(--navy)}.pcbtns b{font-size:14.5px}.pcbtns span{font-size:13px;color:var(--muted)}
+.psub{margin:0;color:var(--muted);font-size:14.5px}.pq{display:grid;gap:8px}.pq>b{font-size:15.5px}
+.plopts{display:grid;gap:8px}.plopt{border:0;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:start;cursor:pointer;font-family:inherit;color:var(--fg)}
+.plopt.on{box-shadow:inset 0 0 0 2px var(--navy);background:var(--soft)}.plopt .t{font-weight:700;font-size:16px}.plopt .s{grid-column:1;font-size:13.5px;color:var(--muted)}
+.plopt .tag{grid-row:1/3;grid-column:2;align-self:center;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--orange-soft,#FFF1DE);color:var(--orange-ink,#A15C00)}.plopt .tag.ok{background:var(--green-soft);color:var(--green-d)}
 .revbox{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:18px;display:grid;gap:14px}
 .rvh{display:flex;gap:14px;align-items:center}.rvh .pic,.revnote .pic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--navy);color:var(--gold)}
 .rvh .pic svg,.revnote .pic svg{width:26px;height:26px}.rvh b{display:block;font-size:17px}.rvh span{display:block;color:var(--muted);font-size:14px;line-height:1.6}
@@ -1493,7 +1503,7 @@ function finish(){
       <div class="ebox" style="--c:var(--blue)"><small>الوقت</small><b>${ic("clock")}<span class="en">${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}</span></b></div>
     </div>${(()=>{const pa=pb&&planInfo();if(!pa)return "";const left=Math.max(0,pa.target-pa.todayN);
       const en=uiLang==="en";const msg=pa.done>=pa.T?PLx("خلصت كل الدروس في الخطة!","You finished every lesson in the plan!"):!left?(pa.todayN===pa.target?PLx("خلصت هدف اليوم. ممتاز!","Today's goal done. Great work!"):PLx("تجاوزت هدف اليوم. أنت متقدم!","You passed today's goal. You're ahead!")):(en?`<span class="en">${left}</span> more ${left===1?"lesson":"lessons"} to reach today's goal`:`باقي لك <span class="en">${left}</span> ${left===1?"درس":"دروس"} وتخلص هدف اليوم`);
-      return `<div class="plan pend"><div class="pltop"><b>${PLx("تقدمك في خطة ٣ أشهر","Your 3-month plan progress")}</b><span><span class="en">${pa.done}/${pa.T}</span> ${PLx("درس","lessons")}</span></div><div class="pline"><i style="width:${pb.done/pb.T*100}%" data-to="${pa.done/pa.T*100}"></i><em style="inset-inline-start:${pa.expPct}%"></em></div><div class="ptoday"><div class="pdots">${Array.from({length:Math.max(pa.target,pa.todayN)},(_,k)=>`<i class="${k<pa.todayN?"on":""}${k===pa.todayN-1?" new":""}"></i>`).join("")}</div><span>${msg}</span></div></div>`})()}</div>`;
+      return `<div class="plan pend"><div class="pltop"><b>${PLx("تقدمك في الخطة","Your plan progress")}</b><span><span class="en">${pa.done}/${pa.T}</span> ${PLx("درس","lessons")}</span></div><div class="pline"><i style="width:${pb.done/pb.T*100}%" data-to="${pa.done/pa.T*100}"></i><em style="inset-inline-start:${pa.expPct}%"></em></div><div class="ptoday"><div class="pdots">${Array.from({length:Math.max(pa.target,pa.todayN)},(_,k)=>`<i class="${k<pa.todayN?"on":""}${k===pa.todayN-1?" new":""}"></i>`).join("")}</div><span>${msg}</span></div></div>`})()}</div>`;
   {const bar=pbody.querySelector(".pend .pline i");if(bar)setTimeout(()=>{bar.style.width=bar.dataset.to+"%"},450)}
   foot("","","متابعة",true);
   S.after=()=>{if(first){showStreak()}else closePlayer()};
@@ -1530,7 +1540,7 @@ function finishPlacement(){
   foot("","",passed&&!already?(passed>=UNITS.length?"افتح كل الدروس":`ابدأ من الوحدة ${target}`):"متابعة",true);
   let apply=true;$("#fromStart")?.addEventListener("click",()=>{apply=false;S.after()});
   S.after=()=>{if(apply&&passed)UNITS.slice(0,passed).forEach(u=>LESSONS.filter(l=>l.u===u).forEach(l=>P.done[l.key]=1));save();renderPath.scrolled=0;
-    if(first)showStreak();else closePlayer();if(apply&&passed&&!already)toast(passed>=UNITS.length?"فتحنا لك كل الدروس":`نقلناك للوحدة ${target}: ${UNITS[target-1].ar}`)};
+    const ps=()=>{if(!P.plan)setTimeout(planSetup,450)};if(first){showStreak();S.after=()=>{closePlayer();ps()}}else{closePlayer();ps()}if(apply&&passed&&!already)toast(passed>=UNITS.length?"فتحنا لك كل الدروس":`نقلناك للوحدة ${target}: ${UNITS[target-1].ar}`)};
 }
 function startPlacement(){startLesson({type:"placement",u:UNITS[0],key:"placement",title:"اختبار تحديد المستوى"})}
 function showStreak(){
@@ -1596,22 +1606,59 @@ function lvlHead(l){const [t,c,d]=LVL_INFO[l],ls=LESSONS.filter(x=>x.u.lvl===l),
   return `<div class="lvlhead${lock?" locked":""}"><div class="lvlbadge en">${c}</div><div class="lvlt"><b>${t}</b><span>${d}</span><div class="lvlbar"><i style="width:${Math.round(dn/ls.length*100)}%"></i></div><small><span class="en">${dn}/${ls.length}</span> درس${lock?" · يفتح بعد إكمال المستوى السابق أو باختبار تحديد المستوى":""}</small></div></div>`}
 let lvlSel=null;
 const TYPE_AR={words:"كلمات",dialog:"محادثة",grammar:"قواعد",test:"اختبار"};
-/* ---------- 3-month plan ---------- */
-const PLAN_DAYS=90;
+/* ---------- Learning plan ---------- */
+const PLAN_LEN={30:["شهر","1-month"],90:["٣ أشهر","3-month"],180:["٦ أشهر","6-month"]},LESSON_MIN=5;
 const planDone=()=>LESSONS.filter(l=>P.done[l.key]).length;
-function planInfo(){if(!P.plan||!P.plan.start)return null;const T=LESSONS.length,day=Math.max(1,Math.floor((Date.parse(today())-Date.parse(P.plan.start))/864e5)+1),
-  exp=d=>Math.min(T,Math.ceil(Math.min(d,PLAN_DAYS)*T/PLAN_DAYS)),done=planDone(),target=Math.max(1,exp(day)-exp(day-1)),todayN=(P.plan.log||{})[today()]||0;
-  return {T,day,done,expected:exp(day),target,todayN,diff:done-exp(day-1),pct:Math.round(done/T*100),expPct:Math.round(exp(day)/T*100)}}
+const dAdd=(k,n)=>{const d=new Date(k+"T12:00:00");d.setDate(d.getDate()+n);return dkey(d)};
+const dDiff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+function planInfo(){const pl=P.plan;if(!pl||!pl.start)return null;
+  const base=pl.base||0,T=Math.max(1,pl.total||LESSONS.length-base),D=Math.max(1,(pl.days||90)+(pl.ext||0));
+  const day=Math.max(1,dDiff(pl.start,today())+1),exp=d=>Math.min(T,Math.ceil(Math.min(Math.max(d,0),D)*T/D));
+  const done=Math.min(T,Math.max(0,planDone()-base)),target=Math.max(1,exp(day)-exp(day-1)),todayN=(pl.log||{})[today()]||0;
+  const orig=pl.orig||pl.start,end=dAdd(pl.start,D-1),len=PLAN_LEN[pl.len||90]||PLAN_LEN[90];
+  return {T,D,day,done,expected:exp(day),target,todayN,diff:done-exp(day-1),pct:Math.round(done/T*100),expPct:Math.round(exp(day)/T*100),
+    dDay:Math.max(1,dDiff(orig,today())+1),dTot:dDiff(orig,end)+1,end,left:Math.max(0,D-day+1),len}}
 const PLx=(ar,en)=>uiLang==="en"?en:ar;
+const fmtD=k=>new Date(k+"T12:00:00").toLocaleDateString(uiLang==="en"?"en-GB":"ar-SA-u-ca-gregory-nu-latn",{day:"numeric",month:"long"});
 function planHTML(){const pi=planInfo();
-  if(!pi)return `<div class="plan start"><div><b>${PLx("خطة ٣ أشهر","3-month plan")}</b><span>${PLx("نقسّم كل الدروس على ٩٠ يوم، حوالي ٣ دروس يومياً، وتتابع تقدمك بخط واضح.","We split all lessons over 90 days, about 3 a day, and you follow your progress on a clear line.")}</span></div><button type="button" class="b3" data-planstart>${PLx("ابدأ الخطة","Start the plan")}</button></div>`;
-  const en=uiLang==="en",ls=n=>en?(n===1?"lesson":"lessons"):(n===1?"درس":"دروس");
-  const st=pi.done>=pi.T?PLx("خلصت الخطة كاملة. مبروك!","Plan complete. Well done!"):pi.diff>0?(en?`Ahead of plan by <span class="en">${pi.diff}</span> ${ls(pi.diff)}`:`متقدم على الخطة بـ <span class="en">${pi.diff}</span> ${ls(pi.diff)}`):pi.diff===0?PLx("ماشي على الخطة بالضبط","Right on plan"):(en?`Behind by <span class="en">${-pi.diff}</span> ${ls(-pi.diff)}, you can catch up calmly`:`متأخر <span class="en">${-pi.diff}</span> ${ls(-pi.diff)}، تقدر تعوّضها بهدوء`);
+  if(!pi)return `<div class="plan start"><div><b>${PLx("خطتك لتعلم الإنجليزي","Your learning plan")}</b><span>${PLx("اختر وقتك اليومي ومدة الخطة، ونقسّم الدروس الباقية عليها حسب مستواك.","Pick your daily time and plan length, and we split the remaining lessons for your level.")}</span></div><button type="button" class="b3" data-planstart>${PLx("ابدأ الخطة","Start the plan")}</button></div>`;
+  const en=uiLang==="en",ls=n=>en?(n===1?"lesson":"lessons"):(n===1?"درس":"دروس"),N=n=>`<span class="en">${n}</span>`;
+  const behind=pi.diff<0&&pi.done<pi.T;
+  const st=pi.done>=pi.T?PLx("خلصت الخطة كاملة. مبروك!","Plan complete. Well done!"):pi.diff>0?(en?`Ahead of plan by ${N(pi.diff)} ${ls(pi.diff)}`:`متقدم على الخطة بـ ${N(pi.diff)} ${ls(pi.diff)}`):pi.diff===0?PLx("ماشي على الخطة بالضبط","Right on plan"):(en?`${N(-pi.diff)} ${ls(-pi.diff)} behind`:`متأخر ${N(-pi.diff)} ${ls(-pi.diff)}`);
   const left=Math.max(0,pi.target-pi.todayN);
-  return `<div class="plan"><div class="pltop"><b>${PLx("خطة ٣ أشهر","3-month plan")}</b><span>${PLx("اليوم","Day")} <span class="en">${Math.min(pi.day,PLAN_DAYS)}</span> ${PLx("من","of")} <span class="en">${PLAN_DAYS}</span></span></div>
+  let catchUp="";
+  if(behind){const rem=pi.T-pi.done,spread=Math.ceil(rem/Math.max(1,pi.left));
+    catchUp=`<div class="pcatch"><p>${PLx("عادي يصير. اختر الطريقة اللي تريحك عشان ترجع على الخطة:","It happens. Pick the way that suits you to get back on track:")}</p>
+      <div class="pcbtns"><button type="button" data-plancatch="spread"><b>${PLx("وزّعها على الأيام الجاية","Spread over the coming days")}</b><span>${en?`${N(spread)} ${ls(spread)} a day, same end date`:`${N(spread)} ${ls(spread)} يومياً، ونفس موعد النهاية`}</span></button>
+      <button type="button" data-plancatch="week"><b>${PLx("مدّد الخطة أسبوع","Add one week")}</b><span>${en?`Ends ${fmtD(dAdd(pi.end,7))} instead`:`تخلص ${fmtD(dAdd(pi.end,7))} بدل ${fmtD(pi.end)}`}</span></button></div></div>`}
+  return `<div class="plan${behind?" late":""}"><div class="pltop"><b>${en?pi.len[1]+" plan":"خطة "+pi.len[0]}</b><span>${PLx("اليوم","Day")} ${N(Math.min(pi.dDay,pi.dTot))} ${PLx("من","of")} ${N(pi.dTot)}<button type="button" class="pedit" data-planedit>${PLx("تعديل","Edit")}</button></span></div>
     <div class="pline" role="progressbar" aria-valuemin="0" aria-valuemax="${pi.T}" aria-valuenow="${pi.done}"><i style="width:${pi.pct}%"></i><em style="inset-inline-start:${pi.expPct}%" title="${PLx("المفروض توصل هنا اليوم","Where you should be today")}"></em></div>
-    <div class="pmeta"><span><span class="en">${pi.done}/${pi.T}</span> ${PLx("درس","lessons")} · <span class="en">${pi.pct}%</span></span><span>${st}</span></div>
-    <div class="ptoday"><div class="pdots">${Array.from({length:pi.target},(_,k)=>`<i class="${k<pi.todayN?"on":""}"></i>`).join("")}</div><span>${left?(en?`Today's goal: <span class="en">${left}</span> ${ls(left)} left`:`هدف اليوم: باقي <span class="en">${left}</span> ${ls(left)}`):PLx("خلصت هدف اليوم","Today's goal done")}</span></div></div>`}
+    <div class="pmeta"><span>${N(pi.done+"/"+pi.T)} ${PLx("درس","lessons")} · ${N(pi.pct+"%")}</span><span>${st}</span></div>
+    ${pi.done<pi.T?`<div class="ptoday"><div class="pdots">${Array.from({length:Math.min(pi.target,12)},(_,k)=>`<i class="${k<pi.todayN?"on":""}"></i>`).join("")}</div><span>${left?(en?`Today's goal: ${N(left)} ${ls(left)} left`:`هدف اليوم: باقي ${N(left)} ${ls(left)}`):PLx("خلصت هدف اليوم","Today's goal done")}</span></div>`:""}${catchUp}</div>`}
+function planSetup(){const R0=LESSONS.length-planDone();
+  if(!R0){toast(PLx("خلصت كل الدروس!","You finished all lessons!"));return}
+  const cur=P.plan||{};let m=cur.mins||20,len=null;const en=uiLang==="en",N=n=>`<span class="en">${n}</span>`;
+  const opts=()=>[30,90,180].map(d=>{const per=Math.ceil(R0/d),mins=per*LESSON_MIN;return {d,per,mins,fit:mins<=m}});
+  const draw=()=>{const o=opts();if(len===null)len=(o.find(x=>x.fit)||o[2]).d;
+    const lv=LESSONS[currentIdx()].u.lvl;
+    modal(`<h2>${PLx("خطتك لتعلم الإنجليزي","Your learning plan")}</h2>
+      <p class="psub">${en?`You have ${N(R0)} lessons left from your level (${LVL_INFO[lv][1]}).`:`باقي لك ${N(R0)} درس من مستواك الحالي (${LVL_INFO[lv][1]}).`}</p>
+      <div class="pq"><b>${PLx("كم دقيقة تقدر يومياً؟","How many minutes a day?")}</b><div class="seg" id="psMin">${[10,20,30].map(v=>`<button type="button" data-m="${v}" aria-pressed="${v===m}">${N(v)} ${PLx("دقيقة","min")}</button>`).join("")}</div></div>
+      <div class="pq"><b>${PLx("متى تبي تخلص؟","When do you want to finish?")}</b><div class="plopts">${o.map(x=>`<button type="button" class="plopt${x.d===len?" on":""}" data-len="${x.d}"><span class="t">${en?PLAN_LEN[x.d][1].replace("-"," "):PLAN_LEN[x.d][0]}</span><span class="s">${en?`${N(x.per)} lessons a day · about ${N(x.mins)} min`:`${N(x.per)} ${x.per===1?"درس":"دروس"} يومياً · تقريباً ${N(x.mins)} دقيقة`}</span><span class="tag${x.fit?" ok":""}">${x.fit?PLx("يناسب وقتك","Fits your time"):PLx("يحتاج وقت أكثر","Needs more time")}</span></button>`).join("")}</div></div>
+      <p class="psub">${en?`Ends on ${fmtD(dAdd(today(),len-1))}.`:`تخلص الخطة ${fmtD(dAdd(today(),len-1))}.`}</p>
+      <div class="${P.plan?"row2":""}" style="${P.plan?"":"display:grid"}">${P.plan?`<button type="button" class="b3 ghost" id="psX">${PLx("إلغاء","Cancel")}</button>`:""}<button type="button" class="b3" id="psGo">${P.plan?PLx("حفظ الخطة الجديدة","Save new plan"):PLx("ابدأ الخطة","Start the plan")}</button></div>`);
+    const mi=$("#modalIn");
+    mi.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{m=+b.dataset.m;len=null;draw()}));
+    mi.querySelectorAll("[data-len]").forEach(b=>b.addEventListener("click",()=>{len=+b.dataset.len;draw()}));
+    $("#psX")?.addEventListener("click",closeModal);
+    $("#psGo").addEventListener("click",()=>{const had=!!P.plan,tn=(cur.log||{})[today()]||0;
+      P.plan={start:today(),orig:today(),log:cur.log||{},days:len,len,mins:m,base:planDone()-tn,total:R0+tn,ext:0};
+      save();closeModal();sWin();if(view==="learn")renderPath();toast(had?PLx("حدّثنا خطتك","Plan updated"):PLx("بدأت خطتك","Your plan has started"))})};
+  draw()}
+function planCatch(kind){const pi=planInfo();if(!pi)return;const pl=P.plan;
+  if(kind==="week"){pl.ext=(pl.ext||0)+7;toast(PLx("مدّدنا الخطة أسبوع","Plan extended by a week"))}
+  else{const tn=pi.todayN;pl.orig=pl.orig||pl.start;pl.start=today();pl.days=Math.max(1,pi.left);pl.ext=0;pl.base=planDone()-tn;pl.total=pi.T-pi.done+tn;toast(PLx("وزّعنا الدروس على الأيام الجاية","Lessons spread over the coming days"))}
+  save();sWin();renderPath()}
 let JUST=null;
 function renderPath(){
   if(JUST&&view==="learn"&&lessonIndex(JUST)>=0)lvlSel=LESSONS[lessonIndex(JUST)].u.lvl;
@@ -1664,7 +1711,8 @@ document.addEventListener("click",e=>{
   const st=e.target.closest("[data-start]");if(st){startLesson(LESSONS[+st.dataset.start]);return}
   const gd=e.target.closest("[data-guide]");if(gd){guide(UNITS[+gd.dataset.guide-1]);return}
   if(e.target.closest("[data-placement]")){startPlacement();return}
-  if(e.target.closest("[data-planstart]")){P.plan={start:today(),log:{}};save();sWin();renderPath();toast(PLx("بدأت خطة ٣ أشهر","3-month plan started"));return}
+  if(e.target.closest("[data-planstart]")||e.target.closest("[data-planedit]")){planSetup();return}
+  {const pc=e.target.closest("[data-plancatch]");if(pc){planCatch(pc.dataset.plancatch);return}}
   const jb=e.target.closest("[data-jump]");if(jb){startJump(+jb.dataset.jump);return}
   if(e.target.closest("[data-review]")){if(revDue().length)startLesson({type:"review",u:UNITS[0],key:"review",xp:10});return}
   if(e.target.closest("[data-practice]")){startLesson({type:"practice",u:UNITS[0],key:"practice"});return}
