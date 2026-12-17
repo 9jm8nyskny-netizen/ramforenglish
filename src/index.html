@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-16-c">
+<meta name="app-build" content="2026-12-17-a">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -375,6 +375,15 @@ svg{display:block}
 /* Other views */
 .view{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .view h1{margin:0;font-size:26px;font-weight:700}
+.revbox{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:18px;display:grid;gap:14px}
+.rvh{display:flex;gap:14px;align-items:center}.rvh .pic,.revnote .pic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--navy);color:var(--gold)}
+.rvh .pic svg,.revnote .pic svg{width:26px;height:26px}.rvh b{display:block;font-size:17px}.rvh span{display:block;color:var(--muted);font-size:14px;line-height:1.6}
+.rvbins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rvbin{background:var(--soft);border-radius:12px;padding:10px 6px;text-align:center;display:grid;gap:2px}.rvbin b{font-size:22px}.rvbin small{color:var(--muted);font-size:12.5px}
+.rvbin.ok{background:var(--green-soft)}.rvbin.ok b{color:var(--green-d)}
+.revnote{display:flex;align-items:center;gap:14px;width:100%;border:0;cursor:pointer;text-align:start;background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:14px 16px;transition:box-shadow .15s}
+.revnote:hover{box-shadow:0 0 0 2px var(--navy),var(--sh)}.revnote>div{flex:1;min-width:0}.revnote b{display:block;font-size:16px}.revnote span{color:var(--muted);font-size:14px}
+.revnote .go{flex:none;background:var(--gold);color:var(--navy);font-weight:700;font-size:14px;padding:8px 16px;border-radius:10px}
 .pcard{display:flex;align-items:center;gap:16px;border:0;border-radius:14px;padding:16px 18px;box-shadow:var(--sh);background:var(--card);cursor:pointer;text-align:start;width:100%;transition:box-shadow .15s}
 .pcard:hover{box-shadow:0 0 0 2px var(--navy),var(--sh)}
 .pcard .pic{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--navy)}
@@ -1051,7 +1060,7 @@ const GRAM=[
 const KEY="eng-duo-v1",MAXH=5,REGEN=20*60*1000;
 const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=()=>dkey(new Date());
-const defP=()=>({xp:0,daily:{},goal:20,days:[],done:{},known:{},phr:{},hearts:MAXH,heartAt:0,sound:true,rate:.85});
+const defP=()=>({xp:0,daily:{},goal:20,days:[],done:{},known:{},phr:{},rev:{},revM:0,hearts:MAXH,heartAt:0,sound:true,rate:.85});
 let P=defP();
 try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r)P=Object.assign(P,r);else{const o=JSON.parse(localStorage.getItem("eng-learn-progress-v1")||"null");if(o){P.known=o.known||{};P.xp=o.xp||0;P.days=o.days||[]}}}catch(e){}
 P.phr=P.phr||{};P.wl=P.wl||{};P.gramDone=P.gramDone||{};
@@ -1229,6 +1238,7 @@ function build(L){
     return out.map(e=>Object.assign(e,{phrase:e.say||e.ans}));
   }
   if(L.type==="placement")return plQueue();
+  if(L.type==="review")return revQueue();
   if(L.type==="jump"){const q=[],us=UNITS.filter(x=>x.lvl===L.from);
     us.forEach((x,k)=>{const xl=x.words.map(W),w=pick(xl);q.push((k%4===3&&exWrite(w))||[exPick,exRev,exListen][k%3](w,xl));q.push(exFill(pick(x.grammar.q)))});
     shuffle(us).slice(0,2).forEach(x=>{const l=pick(x.dialog.lines.filter(y=>toks(y[1]).length<=9));if(l)q.push(exTiles(l[1],l[2],extraFor(x)))});
@@ -1243,18 +1253,61 @@ function build(L){
   return shuffle(out);
 }
 
+/* ---------- Review box (spaced repetition) ---------- */
+const REV_GAPS=[1,3,7],REV_MAX=200;
+const dPlus=n=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
+function revItem(e){
+  if(e.w&&e.w.en&&!e.sent){const w=e.w;return toks(w.en).length>2?["s",{en:w.en,ar:w.ar||""}]:["w",{en:w.en,ar:w.ar||"",ex:w.ex||""}]}
+  if(e.t==="fill"){const i=e.opts.indexOf(e.ans);return i<0?null:["f",[e.sent,e.opts.slice(),i,e.explain||""]]}
+  if(e.t==="tiles"&&e.en)return ["s",{en:e.en,ar:e.ar||""}];
+  if(e.t==="trans")return ["s",{en:e.line[1],ar:e.line[2]}];
+  if(e.t==="picks")return ["p",{opts:e.opts.slice(),ans:e.ans}];
+  if(e.t==="next")return ["n",{a:e.a,ans:e.ans,opts:e.opts.slice()}];
+  return null}
+const revKey=(k,d)=>k+":"+(k==="f"?d[0]:k==="p"||k==="n"?d.ans:d.en);
+function revAdd(e){const it=revItem(e);if(!it)return;P.rev=P.rev||{};
+  P.rev[revKey(...it)]={k:it[0],d:it[1],b:0,due:dPlus(1),t:Date.now()};
+  const ks=Object.keys(P.rev);if(ks.length>REV_MAX){ks.sort((a,b)=>P.rev[a].t-P.rev[b].t).slice(0,ks.length-REV_MAX).forEach(k=>delete P.rev[k])}
+  save()}
+function revHit(k){const r=P.rev[k];if(!r)return;r.b++;if(r.b>=REV_GAPS.length){delete P.rev[k];P.revM=(P.revM||0)+1}else r.due=dPlus(REV_GAPS[r.b])}
+function revMiss(k){const r=P.rev[k];if(!r)return;r.b=0;r.due=dPlus(1)}
+const revDue=()=>Object.entries(P.rev||{}).filter(([k,r])=>r.due<=today());
+function revStats(){const all=Object.values(P.rev||{}),bins=[0,0,0];all.forEach(r=>bins[Math.min(2,r.b)]++);
+  const due=revDue().length,nx=all.map(r=>r.due).filter(d=>d>today()).sort()[0];
+  const days=nx?Math.round((Date.parse(nx)-Date.parse(today()))/864e5):0;return {all:all.length,due,bins,days,m:P.revM||0}}
+function revOnOk(e){if(S.L.type==="review"&&e.rk&&!S.revSeen.has(e.rk)){S.revSeen.add(e.rk);revHit(e.rk);S.revUp=(S.revUp||0)+1}}
+function revOnBad(e){if(S.L.type==="review"){if(e.rk&&!S.revSeen.has(e.rk)){S.revSeen.add(e.rk);revMiss(e.rk);S.revBack=(S.revBack||0)+1}}else if(S.L.type!=="placement")revAdd(e)}
+function revQueue(){
+  const due=shuffle(revDue()).slice(0,12),words=UNITS.flatMap(u=>u.words.map(W)),sents=UNITS.flatMap(u=>u.dialog.lines).map(l=>({en:l[1],ar:l[2]}));
+  const extra=[...new Set([...extraFor(UNITS[0]),...sents.slice(0,40).flatMap(x=>toks(x.en))])];
+  return due.map(([key,r],i)=>{const d=r.d;let e;
+    if(r.k==="w"){const v=(i+r.b)%4,pool=words.concat([d]);
+      e=v===3&&/^[A-Za-z][A-Za-z' -]*$/.test(d.en)?exWrite(d):!d.ar&&v===0?exRev(d,pool):[exPick,exRev,exListen][v%3](d,pool)}
+    else if(r.k==="s")e=d.ar&&(i%2||toks(d.en).length>9)?{t:"trans",line:["A",d.en,d.ar],opts:shuffle([d.ar,...others(sents,d,"ar",2)]),ans:d.ar,say:d.en}:exTiles(d.en,d.ar||null,extra);
+    else if(r.k==="f")e=i%2&&d[0].includes("___")?exPickS(d):exFill(d);
+    else if(r.k==="p")e={t:"picks",opts:shuffle(d.opts),ans:d.ans,say:d.ans};
+    else e={t:"next",a:d.a,ans:d.ans,opts:shuffle(d.opts),say:d.a[1]};
+    e.rk=key;return e})}
+function revCardHTML(){const st=revStats();const L2=PLx;
+  const btn=st.due?`<button type="button" class="b3 wide" data-review>${L2("راجع الحين","Review now")} <span class="en">(${st.due})</span></button>`
+    :`<button type="button" class="b3 wide" disabled>${st.all?(st.days===1?L2("المراجعة الجاية بكرة","Next review tomorrow"):`${L2("المراجعة الجاية بعد","Next review in")} <span class="en">${st.days}</span> ${L2("أيام","days")}`):L2("ما فيه شي للمراجعة","Nothing to review yet")}</button>`;
+  return `<div class="revbox"><div class="rvh"><span class="pic">${ic("clock")}</span><div><b>${L2("صندوق المراجعة","Review box")}</b><span>${L2("كل كلمة أو جملة تغلط فيها ترجع لك بعد يوم، ثم ٣ أيام، ثم أسبوع، لين تثبت.","Every word or sentence you miss comes back after 1 day, then 3 days, then a week, until it sticks.")}</span></div></div>
+    <div class="rvbins">${[[L2("بعد يوم","1 day"),st.bins[0]],[L2("بعد ٣ أيام","3 days"),st.bins[1]],[L2("بعد أسبوع","1 week"),st.bins[2]],[L2("ثبتت","Mastered"),st.m]].map(([l,n],k)=>`<div class="rvbin${k===3?" ok":""}"><b class="en">${n}</b><small>${l}</small></div>`).join("")}</div>${btn}</div>`}
+function revNoteHTML(){const n=revDue().length;if(!n)return "";
+  return `<button type="button" class="revnote" data-review><span class="pic">${ic("clock")}</span><div><b>${PLx("مراجعة اليوم","Today's review")}</b><span>${uiLang==="en"?`<span class="en">${n}</span> ${n===1?"item":"items"} you missed before are due`:`<span class="en">${n}</span> ${n===1?"كلمة أو جملة":"كلمات وجمل"} غلطت فيها قبل، موعد مراجعتها اليوم`}</span></div><span class="go">${PLx("ابدأ","Start")}</span></button>`}
+
 /* ---------- Player ---------- */
 const player=$("#player"),pbody=$("#pbody"),pfoot=$("#pfoot"),pbtn=$("#pbtn"),pmsg=$("#pmsg");
 let S=null;
 const PRAISE=["أحسنت!","ممتاز!","رائع!","صح عليك!","مذهل!","كفو!"];
 function startLesson(L){
-  const free=L.type==="practice"||L.type==="placement"||L.type==="jump";
+  const free=L.type==="practice"||L.type==="review"||L.type==="placement"||L.type==="jump";
   if(!free&&hearts()<=0){outOfHearts(false);return}
   const q=build(L);
-  S={L,queue:q,total:q.length,doneCount:0,i:0,mist:0,right:0,start:Date.now(),requeued:new Set(),cur:null,sel:null,phase:"answer",ur:{}};
+  S={L,queue:q,total:q.length,doneCount:0,i:0,mist:0,right:0,start:Date.now(),requeued:new Set(),cur:null,sel:null,phase:"answer",ur:{},revSeen:new Set()};
   player.hidden=false;document.body.style.overflow="hidden";updHearts();showEx();
 }
-function updHearts(){const t=S&&S.L.type;$("#phearts").innerHTML=t==="practice"?`<span class="st gem">${ic("gem")}تدريب</span>`:t==="jump"?`<span class="st gem">${ic("target")}<span class="en">${Math.max(0,3-S.mist)}</span></span>`:t==="placement"?`<span class="st gem">${ic("target")}<span class="en">${Math.max(0,3-((S.sm||{})[S.cur&&S.cur.pu]||0))}</span></span>`:`${ic("heart")}${hearts()}`}
+function updHearts(){const t=S&&S.L.type;$("#phearts").innerHTML=t==="review"?`<span class="st gem">${ic("clock")}${PLx("مراجعة","Review")}</span>`:t==="practice"?`<span class="st gem">${ic("gem")}تدريب</span>`:t==="jump"?`<span class="st gem">${ic("target")}<span class="en">${Math.max(0,3-S.mist)}</span></span>`:t==="placement"?`<span class="st gem">${ic("target")}<span class="en">${Math.max(0,3-((S.sm||{})[S.cur&&S.cur.pu]||0))}</span></span>`:`${ic("heart")}${hearts()}`}
 function setProg(){$("#pfill").style.width=Math.round(S.doneCount/S.total*100)+"%"}
 function foot(state,html,label,enabled){pfoot.className="pfoot"+(state?" "+state:"");pmsg.innerHTML=html||"";pbtn.textContent=label;pbtn.disabled=!enabled}
 function ready(v){if(S.phase==="answer")pbtn.disabled=!v}
@@ -1346,7 +1399,7 @@ function bindEx(e){
       if(S.m.en&&S.m.ar){const a=S.m.en,c=S.m.ar;S.m.en=S.m.ar=null;
         if(a.dataset.v===c.dataset.v){sGood();[a,c].forEach(x=>{x.setAttribute("aria-pressed","false");x.classList.add("good");setTimeout(()=>{x.classList.remove("good");x.classList.add("gone");x.disabled=true},350)});
           P.known[a.dataset.v]=1;S.m.left--;if(!S.m.left){S.phase="result";S.right++;S.doneCount++;setProg();setTimeout(()=>{sGood();foot("ok",okMsg(),"متابعة",true)},400)}}
-        else{sBad();S.mist++;[a,c].forEach(x=>{x.setAttribute("aria-pressed","false");x.classList.add("bad");setTimeout(()=>x.classList.remove("bad"),400)})}}
+        else{sBad();S.mist++;{const w=(S.cur.pairs||[]).find(x=>x.en===a.dataset.v);if(w&&S.L.type!=="review")revAdd({w})}[a,c].forEach(x=>{x.setAttribute("aria-pressed","false");x.classList.add("bad");setTimeout(()=>x.classList.remove("bad"),400)})}}
     });
   }
   if(e.t==="speak"){
@@ -1374,9 +1427,9 @@ function check(){
     if(ok){S.right++;S.ur[e.pu]=(S.ur[e.pu]||0)+1;sGood();foot("ok",okMsg(),"متابعة",true)}
     else{S.mist++;S.sm=S.sm||{};S.sm[e.pu]=(S.sm[e.pu]||0)+1;sBad();updHearts();foot("no",`<span class="ic">${ic("x")}</span><div><b>الإجابة الصحيحة:</b><span class="${["pick","trans"].includes(e.t)?"":"en"}">${esc(e.ans)}</span></div>`,"متابعة",true)}
     S.doneCount++;setProg();return}
-  if(ok){S.right++;S.doneCount++;sGood();if(e.word&&!S.L.phr)P.known[e.word]=1;if(S.L.phr){const en=e.t==="trans"?e.line[1]:(e.w&&e.w.en)||e.en;if(en)P.phr[en]=1}if(["tiles","pick","spell","picks","write"].includes(e.t))speak(e.say);
+  if(ok){S.right++;S.doneCount++;sGood();revOnOk(e);if(e.word&&!S.L.phr)P.known[e.word]=1;if(S.L.phr){const en=e.t==="trans"?e.line[1]:(e.w&&e.w.en)||e.en;if(en)P.phr[en]=1}if(["tiles","pick","spell","picks","write"].includes(e.t))speak(e.say);
     S.combo=(S.combo||0)+1;foot("ok",e.t==="write"&&S.wq===1?`<span class="ic">${ic("check")}</span><div><b>صح، انتبه للإملاء</b><span class="en">${esc(e.ans)}</span></div>`:S.combo>=3&&S.combo%3===0?comboMsg(S.combo):okMsg(),"متابعة",true)}
-  else{S.mist++;S.combo=0;sBad();if(S.L.type==="jump")updHearts();else if(S.L.type!=="practice"){loseHeart();updHearts()}
+  else{S.mist++;S.combo=0;sBad();revOnBad(e);if(S.L.type==="jump")updHearts();else if(S.L.type!=="practice"){loseHeart();updHearts()}
     if(S.L.type!=="jump"&&!S.requeued.has(S.i)){S.requeued.add(S.queue.length);S.queue.push(Object.assign({},e,{opts:e.opts?shuffle(e.opts):e.opts,bank:e.bank?shuffle(e.bank):e.bank}))}else S.doneCount++;
     const shown=e.t==="speak"?e.en:e.t==="order"?e.lines.map((l,i)=>(i+1)+". "+l[1]).join("  "):e.ans;const isEn=!["pick","trans"].includes(e.t);
     foot("no",`<span class="ic">${ic("x")}</span><div><b>الإجابة الصحيحة:</b><span class="${isEn?"en":""}">${esc(shown)}</span>${e.explain?`<span style="font-size:14px">${esc(e.explain)}</span>`:""}</div>`,"فهمت",true)}
@@ -1385,7 +1438,7 @@ function check(){
 function next(){
   if(S.L.type==="jump"){if(S.mist>=3){finishJump(false);return}S.i++;if(S.i>=S.queue.length){finishJump(true);return}showEx();return}
   if(S.L.type==="placement"){if(((S.sm||{})[S.cur.pu]||0)>=3){finishPlacement();return}S.i++;if(S.i>=S.queue.length){finishPlacement();return}showEx();return}
-  if(S.L.type!=="practice"&&hearts()<=0){outOfHearts(true);return}
+  if(S.L.type!=="practice"&&S.L.type!=="review"&&hearts()<=0){outOfHearts(true);return}
   S.i++;showEx();
 }
 pbtn.addEventListener("click",()=>{
@@ -1421,18 +1474,20 @@ function finish(){
   const perfect=S.mist===0,xp=(L.xp||10)+(perfect?5:0);
   const first=markDay();addXP(xp);
   let pb=null,gained=false;if(L.gram){P.gramDone[L.gram]=1}if(L.type==="practice"){hearts();if(P.hearts<MAXH){P.hearts++;gained=true;if(P.hearts>=MAXH)P.heartAt=0}}
+  else if(L.type==="review"){}
   else{if(!P.done[L.key]&&lessonIndex(L.key)>=0){JUST=L.key;pb=planInfo();if(P.plan){P.plan.log=P.plan.log||{};P.plan.log[today()]=(P.plan.log[today()]||0)+1}}P.done[L.key]=1}
   save();S.phase="end";$("#pfill").style.width="100%";sWin();confetti();
   pbody.innerHTML=`<div class="end"><svg class="trophy" style="color:var(--gold)"><use href="#i-trophy"/></svg>
-    <h1>${L.type==="test"?"اجتزت اختبار الوحدة!":L.type==="practice"?"خلصت التدريب!":perfect?"درس بدون أخطاء!":"أنهيت الدرس!"}</h1>
+    <h1>${L.type==="review"?PLx("خلصت المراجعة!","Review done!"):L.type==="test"?"اجتزت اختبار الوحدة!":L.type==="practice"?"خلصت التدريب!":perfect?"درس بدون أخطاء!":"أنهيت الدرس!"}</h1>
+    ${L.type==="review"?`<p>${uiLang==="en"?`<span class="en">${S.revUp||0}</span> moved up a step · <span class="en">${S.revBack||0}</span> come back tomorrow`:`تقدّمت <span class="en">${S.revUp||0}</span> للمرحلة التالية · و<span class="en">${S.revBack||0}</span> ترجع لك بكرة`}</p>`:""}
     ${gained?`<p>كسبت قلب، صار عندك ${P.hearts} من ${MAXH}</p>`:""}
     <div class="eboxes">
       <div class="ebox" style="--c:var(--gold)"><small>مجموع XP</small><b>${ic("bolt")}${xp}</b></div>
       <div class="ebox" style="--c:var(--green)"><small>${acc>=90?"مذهل":"الدقة"}</small><b>${ic("target")}${acc}%</b></div>
       <div class="ebox" style="--c:var(--blue)"><small>الوقت</small><b>${ic("clock")}<span class="en">${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}</span></b></div>
     </div>${(()=>{const pa=pb&&planInfo();if(!pa)return "";const left=Math.max(0,pa.target-pa.todayN);
-      const msg=pa.done>=pa.T?"خلصت كل الدروس في الخطة!":!left?(pa.todayN===pa.target?"خلصت هدف اليوم. ممتاز!":"تجاوزت هدف اليوم. أنت متقدم!"):`باقي لك <span class="en">${left}</span> ${left===1?"درس":"دروس"} وتخلص هدف اليوم`;
-      return `<div class="plan pend"><div class="pltop"><b>تقدمك في خطة ٣ أشهر</b><span><span class="en">${pa.done}/${pa.T}</span> درس</span></div><div class="pline"><i style="width:${pb.done/pb.T*100}%" data-to="${pa.done/pa.T*100}"></i><em style="inset-inline-start:${pa.expPct}%"></em></div><div class="ptoday"><div class="pdots">${Array.from({length:Math.max(pa.target,pa.todayN)},(_,k)=>`<i class="${k<pa.todayN?"on":""}${k===pa.todayN-1?" new":""}"></i>`).join("")}</div><span>${msg}</span></div></div>`})()}</div>`;
+      const en=uiLang==="en";const msg=pa.done>=pa.T?PLx("خلصت كل الدروس في الخطة!","You finished every lesson in the plan!"):!left?(pa.todayN===pa.target?PLx("خلصت هدف اليوم. ممتاز!","Today's goal done. Great work!"):PLx("تجاوزت هدف اليوم. أنت متقدم!","You passed today's goal. You're ahead!")):(en?`<span class="en">${left}</span> more ${left===1?"lesson":"lessons"} to reach today's goal`:`باقي لك <span class="en">${left}</span> ${left===1?"درس":"دروس"} وتخلص هدف اليوم`);
+      return `<div class="plan pend"><div class="pltop"><b>${PLx("تقدمك في خطة ٣ أشهر","Your 3-month plan progress")}</b><span><span class="en">${pa.done}/${pa.T}</span> ${PLx("درس","lessons")}</span></div><div class="pline"><i style="width:${pb.done/pb.T*100}%" data-to="${pa.done/pa.T*100}"></i><em style="inset-inline-start:${pa.expPct}%"></em></div><div class="ptoday"><div class="pdots">${Array.from({length:Math.max(pa.target,pa.todayN)},(_,k)=>`<i class="${k<pa.todayN?"on":""}${k===pa.todayN-1?" new":""}"></i>`).join("")}</div><span>${msg}</span></div></div>`})()}</div>`;
   {const bar=pbody.querySelector(".pend .pline i");if(bar)setTimeout(()=>{bar.style.width=bar.dataset.to+"%"},450)}
   foot("","","متابعة",true);
   S.after=()=>{if(first){showStreak()}else closePlayer()};
@@ -1541,14 +1596,16 @@ const planDone=()=>LESSONS.filter(l=>P.done[l.key]).length;
 function planInfo(){if(!P.plan||!P.plan.start)return null;const T=LESSONS.length,day=Math.max(1,Math.floor((Date.parse(today())-Date.parse(P.plan.start))/864e5)+1),
   exp=d=>Math.min(T,Math.ceil(Math.min(d,PLAN_DAYS)*T/PLAN_DAYS)),done=planDone(),target=Math.max(1,exp(day)-exp(day-1)),todayN=(P.plan.log||{})[today()]||0;
   return {T,day,done,expected:exp(day),target,todayN,diff:done-exp(day-1),pct:Math.round(done/T*100),expPct:Math.round(exp(day)/T*100)}}
+const PLx=(ar,en)=>uiLang==="en"?en:ar;
 function planHTML(){const pi=planInfo();
-  if(!pi)return `<div class="plan start"><div><b>خطة ٣ أشهر</b><span>نقسّم كل الدروس على ٩٠ يوم، حوالي ٣ دروس يومياً، وتتابع تقدمك بخط واضح.</span></div><button type="button" class="b3" data-planstart>ابدأ الخطة</button></div>`;
-  const st=pi.done>=pi.T?"خلصت الخطة كاملة. مبروك!":pi.diff>0?`متقدم على الخطة بـ <span class="en">${pi.diff}</span> ${pi.diff===1?"درس":"دروس"}`:pi.diff===0?"ماشي على الخطة بالضبط":`متأخر <span class="en">${-pi.diff}</span> ${-pi.diff===1?"درس":"دروس"}، تقدر تعوّضها بهدوء`;
+  if(!pi)return `<div class="plan start"><div><b>${PLx("خطة ٣ أشهر","3-month plan")}</b><span>${PLx("نقسّم كل الدروس على ٩٠ يوم، حوالي ٣ دروس يومياً، وتتابع تقدمك بخط واضح.","We split all lessons over 90 days, about 3 a day, and you follow your progress on a clear line.")}</span></div><button type="button" class="b3" data-planstart>${PLx("ابدأ الخطة","Start the plan")}</button></div>`;
+  const en=uiLang==="en",ls=n=>en?(n===1?"lesson":"lessons"):(n===1?"درس":"دروس");
+  const st=pi.done>=pi.T?PLx("خلصت الخطة كاملة. مبروك!","Plan complete. Well done!"):pi.diff>0?(en?`Ahead of plan by <span class="en">${pi.diff}</span> ${ls(pi.diff)}`:`متقدم على الخطة بـ <span class="en">${pi.diff}</span> ${ls(pi.diff)}`):pi.diff===0?PLx("ماشي على الخطة بالضبط","Right on plan"):(en?`Behind by <span class="en">${-pi.diff}</span> ${ls(-pi.diff)}, you can catch up calmly`:`متأخر <span class="en">${-pi.diff}</span> ${ls(-pi.diff)}، تقدر تعوّضها بهدوء`);
   const left=Math.max(0,pi.target-pi.todayN);
-  return `<div class="plan"><div class="pltop"><b>خطة ٣ أشهر</b><span>اليوم <span class="en">${Math.min(pi.day,PLAN_DAYS)}</span> من <span class="en">${PLAN_DAYS}</span></span></div>
-    <div class="pline" role="progressbar" aria-valuemin="0" aria-valuemax="${pi.T}" aria-valuenow="${pi.done}"><i style="width:${pi.pct}%"></i><em style="inset-inline-start:${pi.expPct}%" title="المفروض توصل هنا اليوم"></em></div>
-    <div class="pmeta"><span><span class="en">${pi.done}/${pi.T}</span> درس · <span class="en">${pi.pct}%</span></span><span>${st}</span></div>
-    <div class="ptoday"><div class="pdots">${Array.from({length:pi.target},(_,k)=>`<i class="${k<pi.todayN?"on":""}"></i>`).join("")}</div><span>${left?`هدف اليوم: باقي <span class="en">${left}</span> ${left===1?"درس":"دروس"}`:"خلصت هدف اليوم"}</span></div></div>`}
+  return `<div class="plan"><div class="pltop"><b>${PLx("خطة ٣ أشهر","3-month plan")}</b><span>${PLx("اليوم","Day")} <span class="en">${Math.min(pi.day,PLAN_DAYS)}</span> ${PLx("من","of")} <span class="en">${PLAN_DAYS}</span></span></div>
+    <div class="pline" role="progressbar" aria-valuemin="0" aria-valuemax="${pi.T}" aria-valuenow="${pi.done}"><i style="width:${pi.pct}%"></i><em style="inset-inline-start:${pi.expPct}%" title="${PLx("المفروض توصل هنا اليوم","Where you should be today")}"></em></div>
+    <div class="pmeta"><span><span class="en">${pi.done}/${pi.T}</span> ${PLx("درس","lessons")} · <span class="en">${pi.pct}%</span></span><span>${st}</span></div>
+    <div class="ptoday"><div class="pdots">${Array.from({length:pi.target},(_,k)=>`<i class="${k<pi.todayN?"on":""}"></i>`).join("")}</div><span>${left?(en?`Today's goal: <span class="en">${left}</span> ${ls(left)} left`:`هدف اليوم: باقي <span class="en">${left}</span> ${ls(left)}`):PLx("خلصت هدف اليوم","Today's goal done")}</span></div></div>`}
 let JUST=null;
 function renderPath(){
   if(JUST&&view==="learn"&&lessonIndex(JUST)>=0)lvlSel=LESSONS[lessonIndex(JUST)].u.lvl;
@@ -1564,6 +1621,7 @@ function renderPath(){
     <div class="pagehead"><h1 data-en="${morning?'Good morning':'Good evening'}">${morning?"صباح الخير":"مساء الخير"}</h1><p><span data-en="Completed">أنجزت</span> <span class="en">${nDone}</span> <span data-en="of">من</span> <span class="en">${LESSONS.length}</span> <span data-en="lessons">درس</span></p></div>
     ${hero}
     ${planHTML()}
+    ${revNoteHTML()}
     ${nDone<3||P.placed?pc:""}
     <div class="lvtabs" role="group" aria-label="المستويات">${lvs.map(l=>`<button type="button" data-lv="${l}" aria-pressed="${l===lv}"><b class="en">${LVL_INFO[l][1]}</b><span>${LVL_INFO[l][0]}</span></button>`).join("")}</div>
     <div class="lvinfo"><p>${esc(LVL_INFO[lv][2])}</p><span class="pc"><span class="en">${dn}/${ls.length}</span> درس</span></div>
@@ -1600,8 +1658,9 @@ document.addEventListener("click",e=>{
   const st=e.target.closest("[data-start]");if(st){startLesson(LESSONS[+st.dataset.start]);return}
   const gd=e.target.closest("[data-guide]");if(gd){guide(UNITS[+gd.dataset.guide-1]);return}
   if(e.target.closest("[data-placement]")){startPlacement();return}
-  if(e.target.closest("[data-planstart]")){P.plan={start:today(),log:{}};save();sWin();renderPath();toast("بدأت خطة ٣ أشهر");return}
+  if(e.target.closest("[data-planstart]")){P.plan={start:today(),log:{}};save();sWin();renderPath();toast(PLx("بدأت خطة ٣ أشهر","3-month plan started"));return}
   const jb=e.target.closest("[data-jump]");if(jb){startJump(+jb.dataset.jump);return}
+  if(e.target.closest("[data-review]")){if(revDue().length)startLesson({type:"review",u:UNITS[0],key:"review",xp:10});return}
   if(e.target.closest("[data-practice]")){startLesson({type:"practice",u:UNITS[0],key:"practice"});return}
 });
 
@@ -1707,6 +1766,7 @@ function renderWordCat(c){
 function renderPractice(){
   const kn=Object.keys(P.known).filter(k=>P.known[k]).length;
   $("#view").innerHTML=`<div class="view"><h1>التدريب</h1>
+    ${revCardHTML()}
     <button type="button" class="pcard" data-practice><span class="pic" style="background:var(--green)">${ic("dumbbell")}</span><div><b>تدريب سريع</b><span>راجع الكلمات اللي تعلمتها. ما تخسر قلوب، وتكسب قلب و10 XP.</span></div></button>
     <button type="button" class="pcard" data-placement><span class="pic" style="background:var(--gold)">${ic("target")}</span><div><b>اختبار تحديد المستوى</b><span>${P.placed?`آخر نتيجة: ${esc(P.placed.level)}. `:""}يغطي المستويات A1 و A2 و B1 و B2، من السهل للأصعب، ويوقف بعد 3 أخطاء.</span></div></button>
     <button type="button" class="pcard" id="cardsBtn"><span class="pic" style="background:var(--blue)">${ic("cards")}</span><div><b>البطاقات</b><span>اقلب البطاقة وشوف المعنى، وعلّم الكلمات اللي حفظتها.</span></div></button>
@@ -1758,7 +1818,7 @@ function renderProfile(){
   if($("#signout"))$("#signout").addEventListener("click",signOutNow);
   $("#reset").addEventListener("click",e=>{const b=e.currentTarget;
     if(!resetArm){resetArm=true;b.textContent="اضغط مرة ثانية للتأكيد";setTimeout(()=>{resetArm=false;b.textContent="إعادة التقدّم من الصفر"},3000);return}
-    resetArm=false;P=Object.assign(P,{xp:0,daily:{},days:[],done:{},known:{},hearts:MAXH,heartAt:0,placed:null,phr:{},gramDone:{}});save();toast("بدأت من جديد");render()});
+    resetArm=false;P=Object.assign(P,{xp:0,daily:{},days:[],done:{},known:{},rev:{},revM:0,hearts:MAXH,heartAt:0,placed:null,phr:{},gramDone:{}});save();toast("بدأت من جديد");render()});
 }
 function showWelcome(){
   const started=Object.keys(P.done).length>0;
@@ -2098,7 +2158,7 @@ if(A)accountInit();
     const pl=document.getElementById("player"),md=document.getElementById("modal");
     try{
       const r=await fetch(location.pathname+"?_="+now,{cache:"no-store"});if(!r.ok)return;
-      const m=(await r.text()).match(/<meta name="app-build" content="([^"]+)"/);
+      const m=(await r.text()).match(/<meta name="app-build" content="2026-12-17-a"]+)"/);
       if(m&&m[1]!==cur&&!(pl&&!pl.hidden)&&!(md&&!md.hidden))location.reload();
     }catch(e){}
   }
