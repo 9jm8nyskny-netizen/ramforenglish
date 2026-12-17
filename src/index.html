@@ -2158,7 +2158,7 @@ if(A)accountInit();
     const pl=document.getElementById("player"),md=document.getElementById("modal");
     try{
       const r=await fetch(location.pathname+"?_="+now,{cache:"no-store"});if(!r.ok)return;
-      const m=(await r.text()).match(/<meta name="app-build" content="2026-12-17-a"]+)"/);
+      const m=(await r.text()).match(/<meta name="app-build" content="([^"]+)"/);
       if(m&&m[1]!==cur&&!(pl&&!pl.hidden)&&!(md&&!md.hidden))location.reload();
     }catch(e){}
   }
