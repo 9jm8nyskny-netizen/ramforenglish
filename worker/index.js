@@ -170,8 +170,12 @@ async function vapidKeys(env) {
 const FSB = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
 
 async function broadcast(env, b) {
-  const title = String(b.title || "").trim().slice(0, 80), body = String(b.body || "").trim().slice(0, 240);
-  if (!title || !body) return reply({ error: "EMPTY" }, 400);
+  const cut = (x, n) => String(x || "").trim().slice(0, n);
+  let mAr = { title: cut(b.title, 80), body: cut(b.body, 240), url: "/" }, mEn = { title: cut(b.title_en, 80), body: cut(b.body_en, 240), url: "/" };
+  const okAr = mAr.title && mAr.body, okEn = mEn.title && mEn.body;
+  if (!okAr && !okEn) return reply({ error: "EMPTY" }, 400);
+  if (!okAr) mAr = mEn;
+  if (!okEn) mEn = mAr;
   const lr = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + FB_KEY, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: String(b.idToken || "") }),
   });
@@ -197,9 +201,8 @@ async function broadcast(env, b) {
   const list = [...subs.values()].filter((x) => !gone.has(x.e)).slice(0, 40);
   const vk = await vapidKeys(env);
   const vap = { jwk: vk.jwk, pub: vk.pub, subject: "mailto:" + env.SENDER };
-  const data = { title, body, url: "/" };
   let sent = 0, failed = 0;
-  const res = await Promise.all(list.map((x) => sendPush(x, data, vap).catch(() => 0)));
+  const res = await Promise.all(list.map((x) => sendPush(x, x.l === "en" ? mEn : mAr, vap).catch(() => 0)));
   res.forEach((st, i) => {
     if (st >= 200 && st < 300) sent++;
     else { failed++; if (st === 404 || st === 410) gone.add(list[i].e); }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-29-a">
+<meta name="app-build" content="2026-12-29-b">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -422,6 +422,7 @@ svg{display:block}
 .pn input,.pn textarea{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:var(--card);color:var(--fg);width:100%;box-sizing:border-box}
 .pn textarea{min-height:84px;resize:vertical}
 .pn-sugs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.pn-sugs button{flex:none;border:1.5px solid var(--line);background:var(--soft);color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pn-l{font-size:14px;color:var(--muted);margin-top:4px}
 .pn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pn-msg{font-size:14px;color:var(--muted)}.pn-msg.ok{color:var(--green)}.pn-msg.err{color:var(--red)}
 .wordlist{display:grid;gap:6px}
 .wrow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:6px 0}
@@ -2133,7 +2134,7 @@ const trObs=new MutationObserver(()=>{
   if(trQueued)return;trQueued=true;
   requestAnimationFrame(()=>{trQueued=false;trObs.disconnect();trTree(document.body);trObs.observe(document.body,trOpts)});
 });
-function setUiLang(l){
+function setUiLang(l){setTimeout(()=>{try{syncSub()}catch(e){}},300);
   uiLang=l;P.lang=l;save();
   document.documentElement.lang=l;document.documentElement.dir=l==="en"?"ltr":"rtl";
   trObs.disconnect();
@@ -2229,10 +2230,10 @@ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="Mac
 const STANDALONE=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
 let swReg=null,notifOn=false,notifBusy=false;
 const u8k=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0))};
-const subRec=x=>{const j=x.toJSON();return {e:j.endpoint,p:j.keys.p256dh,a:j.keys.auth,t:Date.now()}};
+const subRec=x=>{const j=x.toJSON();return {e:j.endpoint,p:j.keys.p256dh,a:j.keys.auth,l:(EO||uiLang==="en")?"en":"ar",t:Date.now()}};
 const subKey=e=>{let h=0;for(const c of e)h=(h*31+c.charCodeAt(0))|0;return "s"+(h>>>0).toString(36)};
 function keepSub(x){const r=subRec(x),k=subKey(r.e);P.pushSubs=P.pushSubs||{};const o=P.pushSubs[k];
-  if(!o||o.e!==r.e||o.p!==r.p||o.a!==r.a){P.pushSubs[k]=r;save();return true}return false}
+  if(!o||o.e!==r.e||o.p!==r.p||o.a!==r.a||o.l!==r.l){P.pushSubs[k]=r;save();return true}return false}
 async function syncSub(){if(!NOTIF_OK||!swReg||!A||Notification.permission!=="granted")return;
   try{const x=await swReg.pushManager.getSubscription();notifOn=!!x;if(x&&keepSub(x))push()}catch(e){}}
 function notifState(){if(!NOTIF_OK)return IOS&&!STANDALONE?"ios":"no";const pm=Notification.permission;
@@ -2326,23 +2327,23 @@ function admRows(){
   $("#admList").innerHTML=L.length?L.map(u=>`<div class="urow"><div class="u1"><div><b>${esc(u.name||"بدون اسم")}</b><small>${esc(u.email||"")}</small></div><span class="vlv en">${esc(u.level||"")}</span></div>
     <div class="bar"><i style="width:${Math.min(100,Math.round((u.lessons||0)/LESSONS.length*100))}%"></i></div>
     <div class="u2"><span><b class="en">${u.lessons||0}/${LESSONS.length}</b> درس</span><span><b class="en">${u.xp||0}</b> XP</span><span><b class="en">${u.streak||0}</b> أيام متتالية</span><span><b class="en">${u.words||0}</b> كلمة</span><span><b class="en">${u.phrases||0}</b> جملة</span><span><b class="en">${u.grammar||0}</b> قاعدة</span>${u.placed?`<span>اختبار المستوى: <b class="en">${esc(u.placed)}</b></span>`:""}<span>آخر نشاط: <b>${rel(u.last)}</b></span></div></div>`).join(""):`<p style="color:var(--muted);text-align:center;margin:20px 0">ما في نتائج.</p>`}
-const PN_SUG=[["درس اليوم ينتظرك", "٥ دقايق بس تكفي. خذ درسك وكمّل خطتك."], ["لا تقطع السلسلة", "سلسلتك مستمرة، خذ درس اليوم قبل لا يخلص اليوم."], ["عندك كلمات للمراجعة", "راجعها الحين عشان تثبت في راسك."], ["تحدي اليوم", "خذ درس من كل نافذة: درس، جمل، كلمات، قاعدة، وتدريب."], ["كلمة اليوم: Opportunity", "يعني «فرصة». ادخل وتعلّم كيف تستخدمها في جملة."], ["جملة اليوم", "How's it going? تعني: كيف الأمور؟ جرّبها اليوم مع أحد."], ["جديد في التطبيق", "أضفنا دروس جديدة. ادخل وجرّبها."], ["قرّبت توصل", "كل درس تاخذه يقرّبك من مستواك الجاي. كمّل!"], ["صباح الخير", "ابدأ يومك بجملة إنجليزي جديدة. ادخل الحين."], ["وحشتنا", "صار لك فترة ما دخلت. ارجع بدرس واحد بس."]];
+const PN_SUG=[["درس اليوم ينتظرك", "٥ دقايق بس تكفي. خذ درسك وكمّل خطتك.", "Today's lesson is waiting", "Just 5 minutes is enough. Take your lesson and keep up with your plan."], ["لا تقطع السلسلة", "سلسلتك مستمرة، خذ درس اليوم قبل لا يخلص اليوم.", "Keep your streak alive", "Take today's lesson before the day ends."], ["عندك كلمات للمراجعة", "راجعها الحين عشان تثبت في راسك.", "Words to review", "Review them now so they stick."], ["تحدي اليوم", "خذ درس من كل نافذة: درس، جمل، كلمات، قاعدة، وتدريب.", "Today's challenge", "Take one from every section: a lesson, phrases, words, a grammar rule and practice."], ["كلمة اليوم: Opportunity", "يعني «فرصة». ادخل وتعلّم كيف تستخدمها في جملة.", "Word of the day: Opportunity", "A chance to do something good. Learn how to use it in a sentence."], ["جملة اليوم", "How's it going? تعني: كيف الأمور؟ جرّبها اليوم مع أحد.", "Phrase of the day", "How's it going? A friendly way to say hello. Try it today."], ["جديد في التطبيق", "أضفنا دروس جديدة. ادخل وجرّبها.", "New in the app", "We added new lessons. Come and try them."], ["قرّبت توصل", "كل درس تاخذه يقرّبك من مستواك الجاي. كمّل!", "You're getting closer", "Every lesson brings you closer to your next level. Keep going!"], ["صباح الخير", "ابدأ يومك بجملة إنجليزي جديدة. ادخل الحين.", "Good morning", "Start your day with a new English phrase."], ["وحشتنا", "صار لك فترة ما دخلت. ارجع بدرس واحد بس.", "We miss you", "It's been a while. Come back with just one lesson."]];
 const NOTIF_API=RESET_API+"/push";
 async function sendNotif(){
-  const t=$("#pnT").value.trim(),b=$("#pnB").value.trim(),m=$("#pnMsg"),btn=$("#pnSend");
-  if(!t||!b){m.className="pn-msg err";m.textContent="اكتب العنوان والرسالة.";return}
+  const t=$("#pnT").value.trim(),b=$("#pnB").value.trim(),te=$("#pnTe").value.trim(),be=$("#pnBe").value.trim(),m=$("#pnMsg"),btn=$("#pnSend");
+  if(!(t&&b)&&!(te&&be)){m.className="pn-msg err";m.textContent="اكتب العنوان والرسالة.";return}
   btn.disabled=true;m.className="pn-msg";m.textContent="جاري الإرسال…";
-  try{const r=await fetch(NOTIF_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:await token(),title:t,body:b})});
+  try{const r=await fetch(NOTIF_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:await token(),title:t,body:b,title_en:te,body_en:be})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||"X");
     m.className="pn-msg ok";m.textContent=j.total?`انرسل إلى ${j.sent} من ${j.total} جهاز`+(j.failed?` (ما وصل لـ ${j.failed})`:""):"ما فيه أجهزة مفعّل فيها الإشعارات للحين."}
   catch(e){m.className="pn-msg err";m.textContent="تعذّر الإرسال. حاول مرة ثانية."}
   btn.disabled=false}
 async function renderAdmin(){
   $("#view").innerHTML=`<div class="view"><button type="button" class="backbtn" data-go="profile" style="align-self:flex-start"><svg><use href="#i-back"/></svg><span style="display:inline">رجوع</span></button>
-    <h1>المستخدمون</h1><div class="pn"><h2>إرسال إشعار <span id="pnCount"></span></h2><div class="pn-sugs">${PN_SUG.map((x,i)=>`<button type="button" data-pnsug="${i}">${esc(x[0])}</button>`).join("")}</div><input id="pnT" maxlength="80" placeholder="العنوان" aria-label="العنوان"><textarea id="pnB" maxlength="240" placeholder="الرسالة" aria-label="الرسالة"></textarea><div class="pn-row"><button type="button" class="b3" id="pnSend">إرسال للكل</button><span class="pn-msg" id="pnMsg"></span></div></div><div class="adm-stats" id="admStats"></div><input class="adm-search" id="admQ" type="search" placeholder="ابحث بالاسم أو البريد" aria-label="بحث" value="${esc(admQ)}"><div class="adm-list" id="admList"><p style="color:var(--muted);text-align:center;margin:20px 0">جارٍ التحميل…</p></div></div>`;
+    <h1>المستخدمون</h1><div class="pn"><h2>إرسال إشعار <span id="pnCount"></span></h2><div class="pn-sugs">${PN_SUG.map((x,i)=>`<button type="button" data-pnsug="${i}">${esc(x[0])}</button>`).join("")}</div><b class="pn-l">عربي</b><input id="pnT" maxlength="80" placeholder="العنوان" aria-label="العنوان بالعربي"><textarea id="pnB" maxlength="240" placeholder="الرسالة" aria-label="الرسالة بالعربي"></textarea><b class="pn-l">English</b><input id="pnTe" dir="ltr" maxlength="80" placeholder="Title" aria-label="English title"><textarea id="pnBe" dir="ltr" maxlength="240" placeholder="Message" aria-label="English message"></textarea><small class="setnote">كل مستخدم يوصله الإشعار بلغة تطبيقه. لو كتبت لغة وحدة بس، توصل للكل بهذي اللغة.</small><div class="pn-row"><button type="button" class="b3" id="pnSend">إرسال للكل</button><span class="pn-msg" id="pnMsg"></span></div></div><div class="adm-stats" id="admStats"></div><input class="adm-search" id="admQ" type="search" placeholder="ابحث بالاسم أو البريد" aria-label="بحث" value="${esc(admQ)}"><div class="adm-list" id="admList"><p style="color:var(--muted);text-align:center;margin:20px 0">جارٍ التحميل…</p></div></div>`;
   $("#admQ").addEventListener("input",e=>{admQ=e.target.value;if(admUsers)admRows()});
   $("#pnSend").addEventListener("click",sendNotif);
-  document.querySelectorAll("[data-pnsug]").forEach(b=>b.addEventListener("click",()=>{const x=PN_SUG[+b.dataset.pnsug];$("#pnT").value=x[0];$("#pnB").value=x[1]}));
+  document.querySelectorAll("[data-pnsug]").forEach(b=>b.addEventListener("click",()=>{const x=PN_SUG[+b.dataset.pnsug];$("#pnT").value=x[0];$("#pnB").value=x[1];$("#pnTe").value=x[2];$("#pnBe").value=x[3]}));
   if(admBusy)return;admBusy=true;
   try{admUsers=await loadUsers();admUsers.sort((a,b)=>(b.last||0)-(a.last||0))}catch(e){admBusy=false;if(view==="admin")$("#admList").innerHTML=`<p class="a-err">تعذّر تحميل المستخدمين.</p>`;return}
   admBusy=false;if(view!=="admin")return;
