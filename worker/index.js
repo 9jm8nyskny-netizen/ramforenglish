@@ -211,6 +211,51 @@ async function broadcast(env, b) {
   return reply({ ok: true, sent, failed, total: list.length });
 }
 
+/* ---------- Chat message notifications ---------- */
+async function userSubs(H, uid) {
+  const r = await fetch(`${FSB}/users/${uid}?mask.fieldPaths=pushsubs&mask.fieldPaths=name`, { headers: H });
+  if (!r.ok) return { subs: [], name: "" };
+  const j = await r.json().catch(() => ({}));
+  const f = j.fields || {};
+  let subs = [];
+  try { subs = JSON.parse((f.pushsubs && f.pushsubs.stringValue) || "[]"); } catch {}
+  return { subs: subs.filter((x) => x && x.e && x.p && x.a && /^https:\/\//.test(x.e)), name: (f.name && f.name.stringValue) || "" };
+}
+async function notify(env, b) {
+  const text = String(b.text || "").trim().slice(0, 140);
+  if (!text) return reply({ error: "EMPTY" }, 400);
+  const lr = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + FB_KEY, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: String(b.idToken || "") }),
+  });
+  const lj = await lr.json().catch(() => ({}));
+  const uid = lr.ok && lj.users && lj.users[0] && lj.users[0].localId;
+  if (!uid) return reply({ error: "AUTH" }, 401);
+  const rk = "n:" + uid;
+  if (await env.CODES.get(rk)) return reply({ ok: true, skipped: true });
+  await env.CODES.put(rk, "1", { expirationTtl: 30 });
+  const H = { Authorization: "Bearer " + (await adminToken(env)) };
+  let targets = [], msg;
+  if (b.to === "user") {
+    const ar = await fetch(`${FSB}/admins/${uid}`, { headers: H });
+    if (!ar.ok) return reply({ error: "FORBIDDEN" }, 403);
+    const to = String(b.uid || "");
+    if (!/^[A-Za-z0-9]{6,64}$/.test(to)) return reply({ error: "BAD_REQUEST" }, 400);
+    targets = (await userSubs(H, to)).subs;
+    msg = (l) => (l === "en" ? { title: "New reply from RAM FOR ENGLISH", body: text, url: "/#chat" } : { title: "رد جديد من RAM FOR ENGLISH", body: text, url: "/#chat" });
+  } else {
+    const me = await userSubs(H, uid);
+    const lr2 = await fetch(`${FSB}/admins?pageSize=20&mask.fieldPaths=x`, { headers: H });
+    const aj = await lr2.json().catch(() => ({}));
+    for (const d of aj.documents || []) targets.push(...(await userSubs(H, d.name.split("/").pop())).subs);
+    const who = me.name || "مستخدم";
+    msg = () => ({ title: "رسالة من " + who, body: text, url: "/#inbox" });
+  }
+  const vk = await vapidKeys(env);
+  const vap = { jwk: vk.jwk, pub: vk.pub, subject: "mailto:" + env.SENDER };
+  const res = await Promise.all(targets.slice(0, 20).map((x) => sendPush(x, msg(x.l), vap).catch(() => 0)));
+  return reply({ ok: true, sent: res.filter((s) => s >= 200 && s < 300).length });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -220,6 +265,7 @@ export default {
     try { b = await req.json(); } catch { return reply({ error: "BAD_REQUEST" }, 400); }
     if (path === "/welcome") return welcome(env, b);
     if (path === "/pushkey") { try { return reply({ pub: (await vapidKeys(env)).pub }); } catch (e) { return reply({ error: "FAILED" }, 502); } }
+    if (path === "/notify") { try { return await notify(env, b); } catch (e) { return reply({ error: "FAILED" }, 502); } }
     if (path === "/push") { try { return await broadcast(env, b); } catch (e) { return reply({ error: "FAILED" }, 502); } }
     const email = String(b.email || "").trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) return reply({ error: "INVALID_EMAIL" }, 400);

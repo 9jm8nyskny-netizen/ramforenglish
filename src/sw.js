@@ -22,7 +22,12 @@ self.addEventListener("notificationclick", (e) => {
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const c of all) {
-      if (new URL(c.url).origin === self.location.origin) { await c.focus(); return; }
+      if (new URL(c.url).origin === self.location.origin) {
+        await c.focus();
+        const h = new URL(url).hash.slice(1);
+        if (h) c.postMessage({ open: h });
+        return;
+      }
     }
     await self.clients.openWindow(url);
   })());

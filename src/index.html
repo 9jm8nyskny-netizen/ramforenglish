@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-29-b">
+<meta name="app-build" content="2026-12-29-c">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -422,6 +422,19 @@ svg{display:block}
 .pn input,.pn textarea{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:var(--card);color:var(--fg);width:100%;box-sizing:border-box}
 .pn textarea{min-height:84px;resize:vertical}
 .pn-sugs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.pn-sugs button{flex:none;border:1.5px solid var(--line);background:var(--soft);color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chatv{min-height:calc(100dvh - 160px)}
+.chat{display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:16px;min-height:300px;max-height:calc(100dvh - 300px);overflow-y:auto}
+.chat-empty{color:var(--muted);text-align:center;margin:auto;font-size:15px;line-height:1.7}
+.msg{display:grid;gap:3px;max-width:82%}.msg.me{align-self:flex-start;justify-items:start}.msg.them{align-self:flex-end;justify-items:end}
+.msg .bub{padding:10px 14px;border-radius:16px;white-space:pre-wrap;word-break:break-word;line-height:1.6;font-size:15.5px}
+.msg.me .bub{background:var(--navy);color:#fff;border-start-start-radius:4px}.msg.them .bub{background:var(--soft);color:var(--fg);border-start-end-radius:4px}
+.msg small{color:var(--muted);font-size:12px}
+.chatbar{display:flex;gap:8px;align-items:flex-end;position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}
+.chatbar textarea{flex:1;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;background:var(--card);color:var(--fg);resize:none;max-height:140px}
+.inrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:start;background:var(--card);border:0;border-radius:14px;box-shadow:var(--sh);padding:14px 16px;cursor:pointer;font:inherit;color:var(--fg)}
+.inrow div{display:grid;gap:2px}.inrow small{color:var(--muted)}.inrow p{grid-column:1/-1;margin:0;color:var(--muted);font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inrow span{color:var(--muted);font-size:13px}
+.inrow.new{box-shadow:inset 3px 0 0 var(--orange),var(--sh)}.inrow.new b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-inline-start:8px;vertical-align:middle}
+.hasdot{position:relative}.hasdot::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--card)}
 .pn-l{font-size:14px;color:var(--muted);margin-top:4px}
 .pn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pn-msg{font-size:14px;color:var(--muted)}.pn-msg.ok{color:var(--green)}.pn-msg.err{color:var(--red)}
 .wordlist{display:grid;gap:6px}
@@ -1494,11 +1507,12 @@ function railHTML(){
   <div class="box"><h3>${streak()?`سلسلة ${streak()} ${streak()===1?"يوم":"أيام"}`:"ابدأ سلسلتك"}</h3><p>${P.days.includes(today())?"أنجزت درس اليوم. ارجع بكرة!":"خلّص درس واحد اليوم عشان تزيد السلسلة."}</p></div>`;
 }
 function render(){
+  setTimeout(markDots,0);
   if(!askNotif.done&&A&&view==="learn"){askNotif.done=1;setTimeout(askNotif,1200)}
   $("#mbar").innerHTML=`<button type="button" class="mback" data-home aria-label="رجوع لشاشة البداية"><svg><use href="#i-back"/></svg></button>`+statsHTML();$("#rail").innerHTML=railHTML();
   document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go===view)));
   const vv=$("#view"),vk=view+"|"+(phrCat||"")+"|"+(gramSel||"")+"|"+(wordCat||"");if(render.k!==vk){render.k=vk;vv.classList.remove("vin");void vv.offsetWidth;vv.classList.add("vin")}
-  if(view==="learn")renderPath();else if(view==="phrases")renderPhrases();else if(view==="words")renderWords();else if(view==="grammar")renderGrammar();else if(view==="practice")renderPractice();else if(view==="admin"){if(isAdmin)renderAdmin();else{view="profile";renderProfile()}}else renderProfile();
+  if(view==="learn")renderPath();else if(view==="phrases")renderPhrases();else if(view==="words")renderWords();else if(view==="grammar")renderGrammar();else if(view==="practice")renderPractice();else if(view==="admin"){if(isAdmin)renderAdmin();else{view="profile";renderProfile()}}else if(view==="chat")renderChat();else if(view==="inbox"){if(isAdmin)renderInbox();else{view="profile";renderProfile()}}else renderProfile();
   navSave();
 }
 function lvlHead(l){const [t,c,d]=LVL_INFO[l],ls=LESSONS.filter(x=>x.u.lvl===l),dn=ls.filter(x=>P.done[x.key]).length,lock=l>1&&!LESSONS.filter(x=>x.u.lvl===l-1).every(x=>P.done[x.key])&&!dn;
@@ -1748,7 +1762,7 @@ function renderProfile(){
   const days=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-6+k);const key=dkey(d);return {xp:P.daily[key]||0,l:d.toLocaleDateString(uiLang==="en"?"en-US":"ar",{weekday:"short"}),t:key===today()}});
   const mx=Math.max(P.goal,...days.map(d=>d.xp));
   $("#view").innerHTML=`<div class="view"><h1>ملفي</h1>
-    ${A?`<div class="box" style="display:grid;gap:12px"><div class="acct"><b>${esc(A.name||A.email)}</b><span>${esc(A.email)}</span></div>${isAdmin?`<button type="button" class="b3 ghost" data-go="admin">المستخدمون</button>`:""}<button type="button" class="b3 ghost" id="signout">تسجيل الخروج</button></div>`:""}
+    ${A?`<div class="box" style="display:grid;gap:12px"><div class="acct"><b>${esc(A.name||A.email)}</b><span>${esc(A.email)}</span></div>${isAdmin?`<button type="button" class="b3 ghost" data-go="admin">المستخدمون</button><button type="button" class="b3 ghost" data-go="inbox">المحادثات</button>`:`<button type="button" class="b3 ghost${chatUnread?" hasdot":""}" data-openchat>المحادثة</button>`}<button type="button" class="b3 ghost" id="signout">تسجيل الخروج</button></div>`:""}
     <div class="sgrid">
       <div class="sbox"><svg style="color:var(--flame)"><use href="#i-flame"/></svg><div><b class="en">${streak()}</b><span>أيام متتالية</span></div></div>
       <div class="sbox"><svg style="color:var(--gold)"><use href="#i-bolt"/></svg><div><b class="en">${P.xp}</b><span>مجموع XP</span></div></div>
@@ -2074,7 +2088,11 @@ const EN={
 "أضف التطبيق للشاشة الرئيسية أولاً":"Add the app to your Home Screen first",
 "جهازك ما يدعم الإشعارات":"Your device doesn't support notifications",
 "عشان توصلك الإشعارات: اضغط زر المشاركة في Safari، بعدها «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من هناك.":"To get notifications: tap the Share button in Safari, then “Add to Home Screen”, and open the app from there.",
-"تمام":"OK"
+"تمام":"OK",
+"المحادثة":"Messages",
+"اكتب رسالتك":"Type your message",
+"إرسال":"Send",
+"تعذّر الإرسال. حاول مرة ثانية.":"Couldn't send. Try again."
 };
 for(const g of GRAM){if(EN[g.ar]===undefined)EN[g.ar]=g.en}
 for(const c of PHRASES){if(EN[c.ar]===undefined)EN[c.ar]=c.en}
@@ -2211,8 +2229,10 @@ window.__appSync=async()=>{if(!A){if(player.hidden&&$("#modal").hidden)render();
 function accountInit(){
   pull().then(ch=>{syncSub();if(ch&&player.hidden&&$("#modal").hidden)render()}).catch(()=>{});
   checkAdmin().then(()=>{if(view==="profile")render()});
+  setTimeout(checkUnread,2500);
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="hidden"){if(A)push();return}
+    if(A)checkUnread();
     if(A&&Date.now()-lastPull>60000)pull().then(ch=>{if(ch&&player.hidden&&$("#modal").hidden)render()}).catch(()=>{})});
 }
 /* auth screen */
@@ -2320,6 +2340,58 @@ $("#aForm").addEventListener("submit",async e=>{
   }catch(x){aShow("err",aMsg(x.message));go.disabled=false}
 });
 /* admin screen */
+
+/* ---------- Chat (user <-> admin) ---------- */
+let chatUid=null,chatName="",chatMsgs=null,chatBusy=false,chatT=null,chatUnread=false,inbox=null;
+const CHAT_API=RESET_API+"/notify";
+const tm=t=>{const d=new Date(t),n=new Date();const hm=d.toLocaleTimeString(uiLang==="en"?"en-GB":"ar-SA-u-nu-latn",{hour:"2-digit",minute:"2-digit"});
+  return d.toDateString()===n.toDateString()?hm:d.toLocaleDateString(uiLang==="en"?"en-GB":"ar-SA-u-nu-latn",{day:"numeric",month:"short"})+" "+hm};
+async function loadMsgs(uid){const out=[];let pt="";
+  do{const j=await fs("GET","/chats/"+uid+"/msgs",null,"?pageSize=300&orderBy=ts"+(pt?"&pageToken="+encodeURIComponent(pt):""));if(!j)break;
+    for(const d of j.documents||[]){const f=d.fields||{};out.push({f:dv(f.f),t:dv(f.t)||"",ts:dv(f.ts)||0})}pt=j.nextPageToken||""}while(pt&&out.length<2000);
+  return out}
+async function chatMeta(uid,fields){const mask=Object.keys(fields).map(k=>"updateMask.fieldPaths="+k).join("&");const f={};for(const k in fields)f[k]=fv(fields[k]);
+  await fs("PATCH","/chats/"+uid,{fields:f},"?"+mask)}
+async function checkUnread(){if(!A)return;try{const d=await fs("GET","/chats/"+A.uid);const u=!!(d&&d.fields&&dv(d.fields.uu));
+  if(u!==chatUnread){chatUnread=u;if(player.hidden&&$("#modal").hidden&&view!=="chat")render();else markDots()}}catch(e){}}
+function markDots(){document.querySelectorAll('[data-go="profile"]').forEach(b=>b.classList.toggle("hasdot",chatUnread))}
+function openChat(uid,name){chatUid=uid||A.uid;chatName=name||"";chatMsgs=null;view="chat";render();scrollTo(0,0)}
+function chatHTML(){const mine=chatUid===A.uid?"u":"a",adm=mine==="a";
+  const list=chatMsgs===null?`<p class="chat-empty">جارٍ التحميل…</p>`:chatMsgs.length?chatMsgs.map(m=>`<div class="msg ${m.f===mine?"me":"them"}"><div class="bub" dir="auto">${esc(m.t)}</div><small>${tm(m.ts)}</small></div>`).join(""):
+    `<p class="chat-empty">${adm?"ما فيه رسائل.":uiLang==="en"?"Ask a question or share feedback, and the <bdi>RAM FOR ENGLISH</bdi> team will reply here.":"اكتب سؤالك أو ملاحظتك، ويرد عليك فريق <bdi>RAM FOR ENGLISH</bdi> هنا."}</p>`;
+  return `<div class="view chatv"><button type="button" class="backbtn" data-go="${adm?"inbox":"profile"}" style="align-self:flex-start"><svg><use href="#i-back"/></svg><span style="display:inline">رجوع</span></button>
+    <h1>${adm?esc(chatName||"مستخدم"):"المحادثة"}</h1><div class="chat" id="chatList">${list}</div>
+    <form class="chatbar" id="chatForm"><textarea id="chatIn" rows="1" maxlength="1000" placeholder="اكتب رسالتك" aria-label="اكتب رسالتك" dir="auto"></textarea><button type="submit" class="b3" id="chatSend">إرسال</button></form></div>`}
+async function refreshChat(force){if(view!=="chat"||chatBusy)return;chatBusy=true;
+  try{const m=await loadMsgs(chatUid);const ch=!chatMsgs||m.length!==chatMsgs.length;chatMsgs=m;
+    if(ch||force){const l=$("#chatList");if(l){const was=l.scrollHeight-l.scrollTop-l.clientHeight<40;const tmp=document.createElement("div");tmp.innerHTML=chatHTML();l.innerHTML=tmp.querySelector("#chatList").innerHTML;if(was||force)l.scrollTop=l.scrollHeight}}
+    const me=chatUid===A.uid?"uu":"ua";if(m.length)chatMeta(chatUid,{[me]:0}).catch(()=>{});if(me==="uu"&&chatUnread){chatUnread=false;markDots()}}catch(e){}
+  chatBusy=false}
+function renderChat(){if(!A){view="profile";renderProfile();return}
+  $("#view").innerHTML=chatHTML();const l=$("#chatList");l.scrollTop=l.scrollHeight;
+  const inp=$("#chatIn");inp.addEventListener("input",()=>{inp.style.height="auto";inp.style.height=Math.min(140,inp.scrollHeight)+"px"});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!("ontouchstart" in window)){e.preventDefault();$("#chatForm").requestSubmit()}});
+  $("#chatForm").addEventListener("submit",e=>{e.preventDefault();sendMsg()});
+  refreshChat(true);clearInterval(chatT);chatT=setInterval(()=>{if(view!=="chat"){clearInterval(chatT);return}if(document.visibilityState==="visible")refreshChat()},8000)}
+async function sendMsg(){const inp=$("#chatIn"),t=inp.value.trim();if(!t)return;const btn=$("#chatSend");btn.disabled=true;
+  const adm=chatUid!==A.uid,now=Date.now();
+  try{await fs("POST","/chats/"+chatUid+"/msgs",{fields:{f:fv(adm?"a":"u"),t:fv(t),ts:fv(now)}});
+    await chatMeta(chatUid,adm?{last:t.slice(0,120),upd:now,uu:1,lf:"a"}:{last:t.slice(0,120),upd:now,ua:1,lf:"u",name:A.name||"",email:A.email||""});
+    inp.value="";inp.style.height="";chatMsgs=(chatMsgs||[]).concat({f:adm?"a":"u",t,ts:now});
+    const l=$("#chatList");const tmp=document.createElement("div");tmp.innerHTML=chatHTML();l.innerHTML=tmp.querySelector("#chatList").innerHTML;l.scrollTop=l.scrollHeight;
+    token().then(id=>fetch(CHAT_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:id,to:adm?"user":"admin",uid:chatUid,text:t})})).catch(()=>{})}
+  catch(e){toast("تعذّر الإرسال. حاول مرة ثانية.")}
+  btn.disabled=false}
+async function renderInbox(){
+  $("#view").innerHTML=`<div class="view"><button type="button" class="backbtn" data-go="profile" style="align-self:flex-start"><svg><use href="#i-back"/></svg><span style="display:inline">رجوع</span></button><h1>المحادثات</h1><div class="adm-list" id="inboxList"><p class="chat-empty">جارٍ التحميل…</p></div></div>`;
+  try{const out=[];let pt="";do{const j=await fs("GET","/chats",null,"?pageSize=300"+(pt?"&pageToken="+encodeURIComponent(pt):""));if(!j)break;
+      for(const d of j.documents||[]){const f=d.fields||{},o={id:d.name.split("/").pop()};for(const k in f)o[k]=dv(f[k]);if(o.upd)out.push(o)}pt=j.nextPageToken||""}while(pt);
+    inbox=out.sort((a,b)=>(b.upd||0)-(a.upd||0))}catch(e){if(view==="inbox")$("#inboxList").innerHTML=`<p class="a-err">تعذّر تحميل المحادثات.</p>`;return}
+  if(view!=="inbox")return;
+  $("#inboxList").innerHTML=inbox.length?inbox.map(c=>`<button type="button" class="inrow${c.ua?" new":""}" data-chat="${esc(c.id)}" data-cname="${esc(c.name||c.email||"")}"><div><b>${esc(c.name||"بدون اسم")}</b><small>${esc(c.email||"")}</small></div><p dir="auto">${c.lf==="a"?"أنت: ":""}${esc(c.last||"")}</p><span>${rel(c.upd)}</span></button>`).join(""):`<p class="chat-empty">ما فيه محادثات للحين.</p>`}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-chat]");if(c){openChat(c.dataset.chat,c.dataset.cname);return}
+  if(e.target.closest("[data-openchat]"))openChat()});
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const o=e.data&&e.data.open;if(!A)return;if(o==="chat")openChat();else if(o==="inbox"&&isAdmin){view="inbox";render()}});
 let admUsers=null,admQ="",admBusy=false;
 const rel=t=>{if(!t)return "—";const m=(Date.now()-t)/6e4;if(m<2)return "الآن";if(m<60)return "قبل "+Math.round(m)+" دقيقة";const h=m/60;if(h<24)return "قبل "+Math.round(h)+" ساعة";const d=Math.round(h/24);return d===1?"أمس":"قبل "+d+" يوم"};
 function admRows(){
@@ -2359,7 +2431,7 @@ if(NAV0&&NAV0.in&&["learn","phrases","words","grammar","practice","profile"].inc
   render();requestAnimationFrame(()=>scrollTo(0,+NAV0.y||0));
 }else showWelcome();
 }
-if(!A)showAuth();else startApp();
+if(!A)showAuth();else{startApp();const hh=location.hash;if(hh==="#chat")setTimeout(()=>openChat(),300);else if(hh==="#inbox")setTimeout(()=>{if(isAdmin){view="inbox";render()}},1800)}
 setInterval(()=>{if(player.hidden&&$("#welcome").hidden&&$("#auth").hidden)render()},60000);
 render();
 if(A)accountInit();
