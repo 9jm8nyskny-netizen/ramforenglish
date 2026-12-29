@@ -416,7 +416,7 @@ svg{display:block}
 .setrow{display:grid;gap:8px}
 .setrow > span{font-weight:700}
 .setnote{color:var(--muted);font-size:14px;line-height:1.6}
-.ncard .ncbtns{display:flex;gap:8px;align-items:center}.nclater{border:0;background:none;color:var(--muted);font:inherit;font-weight:700;padding:10px 12px;cursor:pointer}
+.ncbtns{display:flex;gap:8px;align-items:center}.ncard .ncbtns{display:flex;gap:8px;align-items:center}.nclater{border:0;background:none;color:var(--muted);font:inherit;font-weight:700;padding:10px 12px;cursor:pointer}
 .pn{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:16px;display:grid;gap:10px}
 .pn h2{margin:0;font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pn h2 span{font-size:14px;color:var(--muted);font-weight:600}
 .pn input,.pn textarea{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:var(--card);color:var(--fg);width:100%;box-sizing:border-box}
@@ -1493,6 +1493,7 @@ function railHTML(){
   <div class="box"><h3>${streak()?`سلسلة ${streak()} ${streak()===1?"يوم":"أيام"}`:"ابدأ سلسلتك"}</h3><p>${P.days.includes(today())?"أنجزت درس اليوم. ارجع بكرة!":"خلّص درس واحد اليوم عشان تزيد السلسلة."}</p></div>`;
 }
 function render(){
+  if(!askNotif.done&&A&&view==="learn"){askNotif.done=1;setTimeout(askNotif,1200)}
   $("#mbar").innerHTML=`<button type="button" class="mback" data-home aria-label="رجوع لشاشة البداية"><svg><use href="#i-back"/></svg></button>`+statsHTML();$("#rail").innerHTML=railHTML();
   document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go===view)));
   const vv=$("#view"),vk=view+"|"+(phrCat||"")+"|"+(gramSel||"")+"|"+(wordCat||"");if(render.k!==vk){render.k=vk;vv.classList.remove("vin");void vv.offsetWidth;vv.classList.add("vin")}
@@ -2070,7 +2071,9 @@ const EN={
 "ما تم تفعيل الإشعارات":"Notifications were not turned on",
 "تعذّر تفعيل الإشعارات":"Couldn't turn on notifications",
 "أضف التطبيق للشاشة الرئيسية أولاً":"Add the app to your Home Screen first",
-"جهازك ما يدعم الإشعارات":"Your device doesn't support notifications"
+"جهازك ما يدعم الإشعارات":"Your device doesn't support notifications",
+"عشان توصلك الإشعارات: اضغط زر المشاركة في Safari، بعدها «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من هناك.":"To get notifications: tap the Share button in Safari, then “Add to Home Screen”, and open the app from there.",
+"تمام":"OK"
 };
 for(const g of GRAM){if(EN[g.ar]===undefined)EN[g.ar]=g.en}
 for(const c of PHRASES){if(EN[c.ar]===undefined)EN[c.ar]=c.en}
@@ -2251,12 +2254,24 @@ async function disableNotif(){
 function notifRowHTML(){const st=notifState();
   const note={ios:"أضف التطبيق للشاشة الرئيسية من زر المشاركة، وافتحه من هناك عشان تقدر تفعّل الإشعارات.",no:"جهازك أو متصفحك ما يدعم الإشعارات.",denied:"الإشعارات مقفلة. فعّلها من إعدادات الجوال للتطبيق."}[st];
   return `<div class="setrow"><span>الإشعارات</span>${note?`<small class="setnote">${note}</small>`:`<div class="seg"><button type="button" data-notif="1" aria-pressed="${st==="on"}">تشغيل</button><button type="button" data-notif="0" aria-pressed="${st!=="on"}">إيقاف</button></div>`}</div>`}
+function askNotif(){
+  if(!A)return;
+  if(!$("#modal").hidden||!player.hidden||!$("#welcome").hidden||!$("#auth").hidden){askNotif.done=0;return}
+  const st=notifState(),ios=st==="ios";
+  if(!ios&&!(st==="off"&&NOTIF_OK&&Notification.permission==="default"))return;
+  let last=0;try{last=+localStorage.getItem("ram-nask")||0}catch(e){}
+  if(Date.now()-last<(ios?7:3)*864e5)return;
+  try{localStorage.setItem("ram-nask",String(Date.now()))}catch(e){}
+  if(ios)modal(`<h2>فعّل الإشعارات</h2><p class="psub">عشان توصلك الإشعارات: اضغط زر المشاركة في Safari، بعدها «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من هناك.</p><div class="ncbtns"><button type="button" class="b3" data-nclose>تمام</button></div>`);
+  else modal(`<h2>فعّل الإشعارات</h2><p class="psub">عشان يوصلك جديد التطبيق وتذكير بدروسك.</p><div class="ncbtns"><button type="button" class="b3" data-nask>تفعيل</button><button type="button" class="nclater" data-nclose>لاحقاً</button></div>`)}
 function notifCardHTML(){
   if(!A||notifState()!=="off"||Notification.permission!=="default"||P.notifLater)return "";
   return `<div class="plan start ncard"><div><b>فعّل الإشعارات</b><span>عشان يوصلك جديد التطبيق وتذكير بدروسك.</span></div><div class="ncbtns"><button type="button" class="b3" data-notifon>تفعيل</button><button type="button" class="nclater" data-notiflater>لاحقاً</button></div></div>`}
 document.addEventListener("click",e=>{
   const n=e.target.closest("[data-notif]");if(n){n.dataset.notif==="1"?enableNotif():disableNotif();return}
   if(e.target.closest("[data-notifon]")){enableNotif();return}
+  if(e.target.closest("[data-nask]")){closeModal();enableNotif();return}
+  if(e.target.closest("[data-nclose]")){closeModal();return}
   if(e.target.closest("[data-notiflater]")){P.notifLater=1;save();render()}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").then(r=>{swReg=r;syncSub().then(()=>{if(notifOn)render()})}).catch(()=>{});
 async function resetCall(ep,body){
