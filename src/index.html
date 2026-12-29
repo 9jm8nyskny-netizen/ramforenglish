@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-18-a">
+<meta name="app-build" content="2026-12-29-a">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -415,6 +415,14 @@ svg{display:block}
 .seg button[aria-pressed="true"]{box-shadow:none;background:var(--navy);color:#fff}
 .setrow{display:grid;gap:8px}
 .setrow > span{font-weight:700}
+.setnote{color:var(--muted);font-size:14px;line-height:1.6}
+.ncard .ncbtns{display:flex;gap:8px;align-items:center}.nclater{border:0;background:none;color:var(--muted);font:inherit;font-weight:700;padding:10px 12px;cursor:pointer}
+.pn{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:16px;display:grid;gap:10px}
+.pn h2{margin:0;font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pn h2 span{font-size:14px;color:var(--muted);font-weight:600}
+.pn input,.pn textarea{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:var(--card);color:var(--fg);width:100%;box-sizing:border-box}
+.pn textarea{min-height:84px;resize:vertical}
+.pn-sugs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.pn-sugs button{flex:none;border:1.5px solid var(--line);background:var(--soft);color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pn-msg{font-size:14px;color:var(--muted)}.pn-msg.ok{color:var(--green)}.pn-msg.err{color:var(--red)}
 .wordlist{display:grid;gap:6px}
 .wrow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:6px 0}
 .wrow b{font-size:16.5px;font-weight:600}
@@ -1562,7 +1570,7 @@ function renderPath(){
   $("#view").innerHTML=`<div class="path">
     <div class="pagehead"><h1 data-en="${morning?'Good morning':'Good evening'}">${morning?"صباح الخير":"مساء الخير"}</h1><p><span data-en="Completed">أنجزت</span> <span class="en">${nDone}</span> <span data-en="of">من</span> <span class="en">${LESSONS.length}</span> <span data-en="lessons">درس</span></p></div>
     ${hero}
-    ${planHTML()}
+    ${planHTML()}${notifCardHTML()}
     ${revNoteHTML()}
     ${nDone<3||P.placed?pc:""}
     <div class="lvtabs" role="group" aria-label="المستويات">${lvs.map(l=>`<button type="button" data-lv="${l}" aria-pressed="${l===lv}"><b class="en">${LVL_INFO[l][1]}</b><span>${LVL_INFO[l][0]}</span></button>`).join("")}</div>
@@ -1753,6 +1761,7 @@ function renderProfile(){
       <div class="setrow"><span>هدف اليوم</span><div class="seg">${[[10,"خفيف"],[20,"عادي"],[30,"جاد"],[50,"مكثّف"]].map(([v,l])=>`<button type="button" data-goal="${v}" aria-pressed="${P.goal===v}">${l} · <span class="en">${v}</span> XP</button>`).join("")}</div></div>
       <div class="setrow"><span>سرعة النطق</span><div class="seg">${[[.6,"بطيء"],[.85,"عادي"],[1,"سريع"]].map(([v,l])=>`<button type="button" data-rate="${v}" aria-pressed="${Math.abs(P.rate-v)<.05}">${l}</button>`).join("")}</div></div>
       <div class="setrow"><span>المؤثرات الصوتية</span><div class="seg"><button type="button" data-snd="1" aria-pressed="${P.sound}">تشغيل</button><button type="button" data-snd="0" aria-pressed="${!P.sound}">إيقاف</button></div></div>
+      ${notifRowHTML()}
       <p style="margin:0;color:var(--muted);font-size:14px">تقدّمك محفوظ بحسابك ويظهر على أي جهاز.</p>
       <button type="button" class="b3 ghost" id="reset" style="color:var(--red)">إعادة التقدّم من الصفر</button></div></div>`;
   const v=$("#view");
@@ -2049,7 +2058,19 @@ const EN={
 "آخر نشاط":"Last active",
 "ما في نتائج.":"No results.",
 "جارٍ التحميل…":"Loading…",
-"تعذّر تحميل المستخدمين.":"Couldn't load users."
+"تعذّر تحميل المستخدمين.":"Couldn't load users.",
+"الإشعارات":"Notifications",
+"فعّل الإشعارات":"Turn on notifications",
+"عشان يوصلك جديد التطبيق وتذكير بدروسك.":"Get app news and reminders for your lessons.",
+"تفعيل":"Turn on",
+"أضف التطبيق للشاشة الرئيسية من زر المشاركة، وافتحه من هناك عشان تقدر تفعّل الإشعارات.":"Add the app to your Home Screen from the Share button, then open it from there to turn on notifications.",
+"جهازك أو متصفحك ما يدعم الإشعارات.":"Your device or browser doesn't support notifications.",
+"الإشعارات مقفلة. فعّلها من إعدادات الجوال للتطبيق.":"Notifications are blocked. Turn them on in your phone settings for this app.",
+"تم تفعيل الإشعارات":"Notifications are on",
+"ما تم تفعيل الإشعارات":"Notifications were not turned on",
+"تعذّر تفعيل الإشعارات":"Couldn't turn on notifications",
+"أضف التطبيق للشاشة الرئيسية أولاً":"Add the app to your Home Screen first",
+"جهازك ما يدعم الإشعارات":"Your device doesn't support notifications"
 };
 for(const g of GRAM){if(EN[g.ar]===undefined)EN[g.ar]=g.en}
 for(const c of PHRASES){if(EN[c.ar]===undefined)EN[c.ar]=c.en}
@@ -2151,7 +2172,7 @@ const cnt=o=>Object.values(o||{}).filter(Boolean).length;
 function summary(){
   const ci=LESSONS[currentIdx()];
   return {name:A.name||"",email:A.email||"",xp:P.xp|0,lessons:cnt(P.done),streak:streak(),words:cnt(P.known),phrases:cnt(P.phr),grammar:cnt(P.gramDone),
-    level:LVL_INFO[ci.u.lvl][1],placed:P.placed?String(P.placed.level):"",last:Date.now(),upd:P.upd||Date.now(),created:A.created||Date.now()}}
+    level:LVL_INFO[ci.u.lvl][1],placed:P.placed?String(P.placed.level):"",last:Date.now(),upd:P.upd||Date.now(),created:A.created||Date.now(),pushsubs:JSON.stringify(Object.values(P.pushSubs||{}).slice(-6))}}
 function schedPush(){if(!A)return;clearTimeout(pushT);pushT=setTimeout(push,20000)}
 async function push(){
   if(!A||pushing)return;clearTimeout(pushT);pushing=true;
@@ -2173,7 +2194,7 @@ async function pull(){
   adopt(rem);return true}
 async function checkAdmin(){try{isAdmin=!!(await fs("GET","/admins/"+A.uid))}catch(e){isAdmin=false}}
 async function loadUsers(){
-  const out=[],mk=["name","email","xp","lessons","streak","words","phrases","grammar","level","placed","last","created"].map(x=>"mask.fieldPaths="+x).join("&");let tok="";
+  const out=[],mk=["name","email","xp","lessons","streak","words","phrases","grammar","level","placed","last","created","pushsubs"].map(x=>"mask.fieldPaths="+x).join("&");let tok="";
   do{const j=await fs("GET","/users",null,"?pageSize=300&"+mk+(tok?"&pageToken="+encodeURIComponent(tok):""));if(!j)break;
     for(const d of j.documents||[]){const f=d.fields||{},o={id:d.name.split("/").pop()};for(const k in f)o[k]=dv(f[k]);out.push(o)}
     tok=j.nextPageToken||""}while(tok&&out.length<3000);
@@ -2184,7 +2205,7 @@ async function signOutNow(){
 window.__appSync=async()=>{if(!A){if(player.hidden&&$("#modal").hidden)render();return}
   let ch=false;try{ch=await pull()}catch(e){}try{await push()}catch(e){}if(player.hidden&&$("#modal").hidden)render();return ch};
 function accountInit(){
-  pull().then(ch=>{if(ch&&player.hidden&&$("#modal").hidden)render()}).catch(()=>{});
+  pull().then(ch=>{syncSub();if(ch&&player.hidden&&$("#modal").hidden)render()}).catch(()=>{});
   checkAdmin().then(()=>{if(view==="profile")render()});
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="hidden"){if(A)push();return}
@@ -2196,6 +2217,48 @@ const AERR={EMAIL_EXISTS:"هذا البريد مسجّل من قبل. جرّب �
   INVALID_EMAIL:"اكتب بريداً إلكترونياً صحيحاً.",MISSING_EMAIL:"اكتب بريدك الإلكتروني.",MISSING_PASSWORD:"اكتب كلمة المرور.",WEAK_PASSWORD:"كلمة المرور قصيرة. استخدم 6 أحرف أو أكثر.",
   USER_DISABLED:"هذا الحساب موقوف.",NAME:"اكتب اسمك.",NETWORK:"تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.",OPERATION_NOT_ALLOWED:"تسجيل الدخول غير مفعّل حالياً.",INVALID_CODE:"الرمز غير صحيح أو منتهي.",WAIT:"انتظر دقيقة قبل طلب رمز جديد."};
 const RESET_API="https://ram-reset.ramadanazzan857.workers.dev";
+/* ---------- Notifications ---------- */
+async function vapidPub(){let k="";try{k=localStorage.getItem("ram-vapid")||""}catch(e){}if(k)return k;
+  const r=await fetch(RESET_API+"/pushkey",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});const j=await r.json();if(!j.pub)throw new Error("KEY");
+  try{localStorage.setItem("ram-vapid",j.pub)}catch(e){}return j.pub}
+const NOTIF_OK="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const STANDALONE=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+let swReg=null,notifOn=false,notifBusy=false;
+const u8k=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const subRec=x=>{const j=x.toJSON();return {e:j.endpoint,p:j.keys.p256dh,a:j.keys.auth,t:Date.now()}};
+const subKey=e=>{let h=0;for(const c of e)h=(h*31+c.charCodeAt(0))|0;return "s"+(h>>>0).toString(36)};
+function keepSub(x){const r=subRec(x),k=subKey(r.e);P.pushSubs=P.pushSubs||{};const o=P.pushSubs[k];
+  if(!o||o.e!==r.e||o.p!==r.p||o.a!==r.a){P.pushSubs[k]=r;save();return true}return false}
+async function syncSub(){if(!NOTIF_OK||!swReg||!A||Notification.permission!=="granted")return;
+  try{const x=await swReg.pushManager.getSubscription();notifOn=!!x;if(x&&keepSub(x))push()}catch(e){}}
+function notifState(){if(!NOTIF_OK)return IOS&&!STANDALONE?"ios":"no";const pm=Notification.permission;
+  if(pm==="denied")return "denied";return pm==="granted"&&notifOn?"on":"off"}
+async function enableNotif(){
+  if(notifBusy)return;
+  if(!NOTIF_OK){toast(IOS&&!STANDALONE?"أضف التطبيق للشاشة الرئيسية أولاً":"جهازك ما يدعم الإشعارات");return}
+  notifBusy=true;
+  try{const pm=await Notification.requestPermission();
+    if(pm==="granted"){swReg=swReg||await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error("SW")),10000))]);
+      let x=await swReg.pushManager.getSubscription();
+      if(!x)x=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8k(await vapidPub())});
+      keepSub(x);notifOn=true;push();toast("تم تفعيل الإشعارات")}
+    else toast("ما تم تفعيل الإشعارات")}catch(e){toast("تعذّر تفعيل الإشعارات")}
+  notifBusy=false;render()}
+async function disableNotif(){
+  try{const x=swReg&&await swReg.pushManager.getSubscription();if(x){if(P.pushSubs)delete P.pushSubs[subKey(x.endpoint)];await x.unsubscribe()}}catch(e){}
+  notifOn=false;save();push();render()}
+function notifRowHTML(){const st=notifState();
+  const note={ios:"أضف التطبيق للشاشة الرئيسية من زر المشاركة، وافتحه من هناك عشان تقدر تفعّل الإشعارات.",no:"جهازك أو متصفحك ما يدعم الإشعارات.",denied:"الإشعارات مقفلة. فعّلها من إعدادات الجوال للتطبيق."}[st];
+  return `<div class="setrow"><span>الإشعارات</span>${note?`<small class="setnote">${note}</small>`:`<div class="seg"><button type="button" data-notif="1" aria-pressed="${st==="on"}">تشغيل</button><button type="button" data-notif="0" aria-pressed="${st!=="on"}">إيقاف</button></div>`}</div>`}
+function notifCardHTML(){
+  if(!A||notifState()!=="off"||Notification.permission!=="default"||P.notifLater)return "";
+  return `<div class="plan start ncard"><div><b>فعّل الإشعارات</b><span>عشان يوصلك جديد التطبيق وتذكير بدروسك.</span></div><div class="ncbtns"><button type="button" class="b3" data-notifon>تفعيل</button><button type="button" class="nclater" data-notiflater>لاحقاً</button></div></div>`}
+document.addEventListener("click",e=>{
+  const n=e.target.closest("[data-notif]");if(n){n.dataset.notif==="1"?enableNotif():disableNotif();return}
+  if(e.target.closest("[data-notifon]")){enableNotif();return}
+  if(e.target.closest("[data-notiflater]")){P.notifLater=1;save();render()}});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").then(r=>{swReg=r;syncSub().then(()=>{if(notifOn)render()})}).catch(()=>{});
 async function resetCall(ep,body){
   let r;try{r=await fetch(RESET_API+ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw new Error("NETWORK")}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"NETWORK");return j}
@@ -2248,13 +2311,27 @@ function admRows(){
   $("#admList").innerHTML=L.length?L.map(u=>`<div class="urow"><div class="u1"><div><b>${esc(u.name||"بدون اسم")}</b><small>${esc(u.email||"")}</small></div><span class="vlv en">${esc(u.level||"")}</span></div>
     <div class="bar"><i style="width:${Math.min(100,Math.round((u.lessons||0)/LESSONS.length*100))}%"></i></div>
     <div class="u2"><span><b class="en">${u.lessons||0}/${LESSONS.length}</b> درس</span><span><b class="en">${u.xp||0}</b> XP</span><span><b class="en">${u.streak||0}</b> أيام متتالية</span><span><b class="en">${u.words||0}</b> كلمة</span><span><b class="en">${u.phrases||0}</b> جملة</span><span><b class="en">${u.grammar||0}</b> قاعدة</span>${u.placed?`<span>اختبار المستوى: <b class="en">${esc(u.placed)}</b></span>`:""}<span>آخر نشاط: <b>${rel(u.last)}</b></span></div></div>`).join(""):`<p style="color:var(--muted);text-align:center;margin:20px 0">ما في نتائج.</p>`}
+const PN_SUG=[["درس اليوم ينتظرك", "٥ دقايق بس تكفي. خذ درسك وكمّل خطتك."], ["لا تقطع السلسلة", "سلسلتك مستمرة، خذ درس اليوم قبل لا يخلص اليوم."], ["عندك كلمات للمراجعة", "راجعها الحين عشان تثبت في راسك."], ["تحدي اليوم", "خذ درس من كل نافذة: درس، جمل، كلمات، قاعدة، وتدريب."], ["كلمة اليوم: Opportunity", "يعني «فرصة». ادخل وتعلّم كيف تستخدمها في جملة."], ["جملة اليوم", "How's it going? تعني: كيف الأمور؟ جرّبها اليوم مع أحد."], ["جديد في التطبيق", "أضفنا دروس جديدة. ادخل وجرّبها."], ["قرّبت توصل", "كل درس تاخذه يقرّبك من مستواك الجاي. كمّل!"], ["صباح الخير", "ابدأ يومك بجملة إنجليزي جديدة. ادخل الحين."], ["وحشتنا", "صار لك فترة ما دخلت. ارجع بدرس واحد بس."]];
+const NOTIF_API=RESET_API+"/push";
+async function sendNotif(){
+  const t=$("#pnT").value.trim(),b=$("#pnB").value.trim(),m=$("#pnMsg"),btn=$("#pnSend");
+  if(!t||!b){m.className="pn-msg err";m.textContent="اكتب العنوان والرسالة.";return}
+  btn.disabled=true;m.className="pn-msg";m.textContent="جاري الإرسال…";
+  try{const r=await fetch(NOTIF_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:await token(),title:t,body:b})});
+    const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||"X");
+    m.className="pn-msg ok";m.textContent=j.total?`انرسل إلى ${j.sent} من ${j.total} جهاز`+(j.failed?` (ما وصل لـ ${j.failed})`:""):"ما فيه أجهزة مفعّل فيها الإشعارات للحين."}
+  catch(e){m.className="pn-msg err";m.textContent="تعذّر الإرسال. حاول مرة ثانية."}
+  btn.disabled=false}
 async function renderAdmin(){
   $("#view").innerHTML=`<div class="view"><button type="button" class="backbtn" data-go="profile" style="align-self:flex-start"><svg><use href="#i-back"/></svg><span style="display:inline">رجوع</span></button>
-    <h1>المستخدمون</h1><div class="adm-stats" id="admStats"></div><input class="adm-search" id="admQ" type="search" placeholder="ابحث بالاسم أو البريد" aria-label="بحث" value="${esc(admQ)}"><div class="adm-list" id="admList"><p style="color:var(--muted);text-align:center;margin:20px 0">جارٍ التحميل…</p></div></div>`;
+    <h1>المستخدمون</h1><div class="pn"><h2>إرسال إشعار <span id="pnCount"></span></h2><div class="pn-sugs">${PN_SUG.map((x,i)=>`<button type="button" data-pnsug="${i}">${esc(x[0])}</button>`).join("")}</div><input id="pnT" maxlength="80" placeholder="العنوان" aria-label="العنوان"><textarea id="pnB" maxlength="240" placeholder="الرسالة" aria-label="الرسالة"></textarea><div class="pn-row"><button type="button" class="b3" id="pnSend">إرسال للكل</button><span class="pn-msg" id="pnMsg"></span></div></div><div class="adm-stats" id="admStats"></div><input class="adm-search" id="admQ" type="search" placeholder="ابحث بالاسم أو البريد" aria-label="بحث" value="${esc(admQ)}"><div class="adm-list" id="admList"><p style="color:var(--muted);text-align:center;margin:20px 0">جارٍ التحميل…</p></div></div>`;
   $("#admQ").addEventListener("input",e=>{admQ=e.target.value;if(admUsers)admRows()});
+  $("#pnSend").addEventListener("click",sendNotif);
+  document.querySelectorAll("[data-pnsug]").forEach(b=>b.addEventListener("click",()=>{const x=PN_SUG[+b.dataset.pnsug];$("#pnT").value=x[0];$("#pnB").value=x[1]}));
   if(admBusy)return;admBusy=true;
   try{admUsers=await loadUsers();admUsers.sort((a,b)=>(b.last||0)-(a.last||0))}catch(e){admBusy=false;if(view==="admin")$("#admList").innerHTML=`<p class="a-err">تعذّر تحميل المستخدمين.</p>`;return}
   admBusy=false;if(view!=="admin")return;
+  {let n=0;for(const u of admUsers){try{n+=JSON.parse(u.pushsubs||"[]").length}catch(e){}}const c=$("#pnCount");if(c)c.textContent=n+" جهاز مفعّل";}
   const now=Date.now(),day=864e5;
   $("#admStats").innerHTML=`<div><b class="en">${admUsers.length}</b><span>حساب</span></div><div><b class="en">${admUsers.filter(u=>now-(u.last||0)<day).length}</b><span>نشطون اليوم</span></div><div><b class="en">${admUsers.filter(u=>now-(u.last||0)<7*day).length}</b><span>نشطون هذا الأسبوع</span></div>`;
   admRows()}

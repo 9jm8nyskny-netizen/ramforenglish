@@ -1,5 +1,5 @@
 // RAM FOR ENGLISH - password reset by email code.
-// Bindings: KV namespace CODES; secrets SA_KEY (Firebase service account JSON), BREVO_KEY; var SENDER (verified Brevo sender email).
+// Bindings: KV namespace CODES (also holds the push signing key); secrets SA_KEY (Firebase service account JSON), BREVO_KEY; var SENDER (verified Brevo sender email).
 const PROJECT = "cv-creator-d1fd7";
 const ORIGIN = "https://ramforenglish.web.app";
 const SENDER_NAME = "RAM FOR ENGLISH";
@@ -80,6 +80,134 @@ async function welcome(env, b) {
   } catch (e) { return reply({ error: "FAILED" }, 502); }
 }
 
+// Web Push (RFC 8291 aes128gcm + RFC 8292 VAPID) with WebCrypto only.
+const te = enc;
+const u8 = (b) => new Uint8Array(b);
+const b64uEnc = (buf) => {
+  let s = "";
+  for (const c of u8(buf)) s += String.fromCharCode(c);
+  return btoa(s).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+};
+const b64uDec = (s) => {
+  s = s.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+};
+const cat = (...a) => {
+  const out = new Uint8Array(a.reduce((n, x) => n + x.length, 0));
+  let o = 0;
+  for (const x of a) { out.set(x, o); o += x.length; }
+  return out;
+};
+async function hkdf(salt, ikm, info, len) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return u8(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, len * 8));
+}
+
+async function encrypt(payload, p256dh, auth) {
+  const uaPub = b64uDec(p256dh), authS = b64uDec(auth);
+  const as = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPub = u8(await crypto.subtle.exportKey("raw", as.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", uaPub, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const ecdh = u8(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, as.privateKey, 256));
+  const ikm = await hkdf(authS, ecdh, cat(te.encode("WebPush: info\0"), uaPub, asPub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, te.encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(salt, ikm, te.encode("Content-Encoding: nonce\0"), 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = u8(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, cat(te.encode(payload), new Uint8Array([2]))));
+  const head = new Uint8Array(21);
+  head.set(salt, 0);
+  new DataView(head.buffer).setUint32(16, 4096);
+  head[20] = 65;
+  return cat(head, asPub, ct);
+}
+
+const jwtCache = new Map();
+async function vapidAuth(endpoint, jwk, pub, subject) {
+  const aud = new URL(endpoint).origin;
+  const c = jwtCache.get(aud);
+  if (c && c.exp - 600 > Date.now() / 1000) return c.h;
+  const exp = Math.floor(Date.now() / 1000) + 12 * 3600;
+  const enc = (o) => b64uEnc(te.encode(JSON.stringify(o)));
+  const unsigned = enc({ typ: "JWT", alg: "ES256" }) + "." + enc({ aud, exp, sub: subject });
+  const k = await crypto.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, te.encode(unsigned));
+  const h = `vapid t=${unsigned}.${b64uEnc(sig)}, k=${pub}`;
+  jwtCache.set(aud, { h, exp });
+  return h;
+}
+
+async function sendPush(sub, data, { jwk, pub, subject }) {
+  const body = await encrypt(JSON.stringify(data), sub.p, sub.a);
+  const r = await fetch(sub.e, {
+    method: "POST",
+    headers: {
+      Authorization: await vapidAuth(sub.e, jwk, pub, subject),
+      TTL: "86400",
+      Urgency: "high",
+      "Content-Encoding": "aes128gcm",
+      "Content-Type": "application/octet-stream",
+    },
+    body,
+  });
+  return r.status;
+}
+
+/* ---------- Admin broadcast notification ---------- */
+const FB_KEY = "AIzaSyDQgvcZq6rnN_Abq3lqOmKE9HOdz3_SXOI";
+async function vapidKeys(env) {
+  const got = await env.CODES.get("push:vapid");
+  if (got) return JSON.parse(got);
+  const k = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const v = { jwk: await crypto.subtle.exportKey("jwk", k.privateKey), pub: b64uEnc(await crypto.subtle.exportKey("raw", k.publicKey)) };
+  await env.CODES.put("push:vapid", JSON.stringify(v));
+  return v;
+}
+const FSB = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+
+async function broadcast(env, b) {
+  const title = String(b.title || "").trim().slice(0, 80), body = String(b.body || "").trim().slice(0, 240);
+  if (!title || !body) return reply({ error: "EMPTY" }, 400);
+  const lr = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + FB_KEY, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: String(b.idToken || "") }),
+  });
+  const lj = await lr.json().catch(() => ({}));
+  const uid = lr.ok && lj.users && lj.users[0] && lj.users[0].localId;
+  if (!uid) return reply({ error: "AUTH" }, 401);
+  const H = { Authorization: "Bearer " + (await adminToken(env)) };
+  const ar = await fetch(`${FSB}/admins/${uid}`, { headers: H });
+  if (!ar.ok) return reply({ error: "FORBIDDEN" }, 403);
+  const subs = new Map();
+  let pt = "";
+  do {
+    const r = await fetch(`${FSB}/users?pageSize=300&mask.fieldPaths=pushsubs${pt ? "&pageToken=" + encodeURIComponent(pt) : ""}`, { headers: H });
+    const j = await r.json().catch(() => ({}));
+    for (const d of j.documents || []) {
+      let arr = [];
+      try { arr = JSON.parse((d.fields && d.fields.pushsubs && d.fields.pushsubs.stringValue) || "[]"); } catch {}
+      for (const x of arr) if (x && x.e && x.p && x.a && /^https:\/\//.test(x.e)) subs.set(x.e, x);
+    }
+    pt = j.nextPageToken || "";
+  } while (pt);
+  const gone = new Set(JSON.parse((await env.CODES.get("push:gone")) || "[]"));
+  const list = [...subs.values()].filter((x) => !gone.has(x.e)).slice(0, 40);
+  const vk = await vapidKeys(env);
+  const vap = { jwk: vk.jwk, pub: vk.pub, subject: "mailto:" + env.SENDER };
+  const data = { title, body, url: "/" };
+  let sent = 0, failed = 0;
+  const res = await Promise.all(list.map((x) => sendPush(x, data, vap).catch(() => 0)));
+  res.forEach((st, i) => {
+    if (st >= 200 && st < 300) sent++;
+    else { failed++; if (st === 404 || st === 410) gone.add(list[i].e); }
+  });
+  await env.CODES.put("push:gone", JSON.stringify([...gone].slice(-2000)));
+  return reply({ ok: true, sent, failed, total: list.length });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -88,6 +216,8 @@ export default {
     let b;
     try { b = await req.json(); } catch { return reply({ error: "BAD_REQUEST" }, 400); }
     if (path === "/welcome") return welcome(env, b);
+    if (path === "/pushkey") { try { return reply({ pub: (await vapidKeys(env)).pub }); } catch (e) { return reply({ error: "FAILED" }, 502); } }
+    if (path === "/push") { try { return await broadcast(env, b); } catch (e) { return reply({ error: "FAILED" }, 502); } }
     const email = String(b.email || "").trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) return reply({ error: "INVALID_EMAIL" }, 400);
     const ck = "c:" + email, wk = "w:" + email;
