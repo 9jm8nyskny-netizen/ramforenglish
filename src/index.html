@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-29-e">
+<meta name="app-build" content="2026-12-29-f">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -438,7 +438,7 @@ html.in-chat,html.in-chat body{overflow:hidden}
 .chatv .chat-empty{background:#fff;color:#54656f;padding:10px 16px;border-radius:10px;max-width:280px}
 .cday{align-self:center;background:#fff;color:#54656f;font-size:12.5px;padding:4px 12px;border-radius:8px;margin:8px 0;box-shadow:0 1px 1px #0000001a;flex:none}
 .msg{display:flex;flex:none;max-width:84%}.msg.me{align-self:flex-end}.msg.them{align-self:flex-start}.msg.first{margin-top:6px}
-.msg .bub{position:relative;padding:6px 9px 4px;border-radius:10px;font-size:15.5px;line-height:1.55;box-shadow:0 1px 1px #0000001f;cursor:pointer;min-width:84px;text-align:start}
+.msg .bub{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;padding:6px 9px 4px;border-radius:10px;font-size:15.5px;line-height:1.55;box-shadow:0 1px 1px #0000001f;cursor:pointer;min-width:84px;text-align:start}
 .msg .txt{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;display:block}
 .msg.me .bub{background:#d9fdd3}.msg.them .bub{background:#fff}
 .msg.me.first .bub{border-start-end-radius:2px}.msg.them.first .bub{border-start-start-radius:2px}
@@ -465,9 +465,17 @@ html.in-chat,html.in-chat body{overflow:hidden}
 .csheet-in>button{border:0;background:#f0f2f5;color:#111b21;border-radius:12px;padding:13px;font:inherit;font-weight:600;cursor:pointer}.csheet-in>button.danger{color:#c62828}
 .walls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.walls button{height:54px;border-radius:12px;border:1.5px solid #00000026;cursor:pointer}
 .cbig{position:absolute;inset:0;background:#000e;display:grid;place-items:center;z-index:3;cursor:zoom-out}.cbig img{max-width:100%;max-height:100%}
-.inrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:start;background:var(--card);border:0;border-radius:14px;box-shadow:var(--sh);padding:14px 16px;cursor:pointer;font:inherit;color:var(--fg)}
+.inrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;text-align:start;background:var(--card);border:0;border-radius:14px;box-shadow:var(--sh);padding:14px 16px;cursor:pointer;font:inherit;color:var(--fg)}
 .inrow div{display:grid;gap:2px}.inrow small{color:var(--muted)}.inrow p{grid-column:1/-1;margin:0;color:var(--muted);font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inrow span{color:var(--muted);font-size:13px}
 .inrow.new{box-shadow:inset 3px 0 0 var(--orange),var(--sh)}.inrow.new b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-inline-start:8px;vertical-align:middle}
+.cava{cursor:pointer;position:relative;flex:none}.cava img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.cava.row,.cava.me{width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700}.cava.me{width:60px;height:60px;font-size:22px}
+.cava.on::after{content:"";position:absolute;bottom:1px;inset-inline-end:1px;width:11px;height:11px;border-radius:50%;background:#25c35a;box-shadow:0 0 0 2px var(--card)}
+.acct-ph{display:flex;gap:12px;align-items:center;text-align:start}
+.cname small.on{color:#7ee2a0;opacity:1}
+.pbig{position:fixed;inset:0;z-index:90;background:#000;display:grid;grid-template-rows:auto 1fr;cursor:zoom-out}
+.pbig-h{display:flex;align-items:center;gap:8px;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px}.pbig .cbtn{color:#fff}
+.pbig img{width:100%;max-width:560px;max-height:100%;aspect-ratio:1;object-fit:cover;margin:auto;min-height:0}
 .hasdot{position:relative}.hasdot::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--card)}
 .pn-l{font-size:14px;color:var(--muted);margin-top:4px}
 .pn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pn-msg{font-size:14px;color:var(--muted)}.pn-msg.ok{color:var(--green)}.pn-msg.err{color:var(--red)}
@@ -1797,7 +1805,7 @@ function renderProfile(){
   const days=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-6+k);const key=dkey(d);return {xp:P.daily[key]||0,l:d.toLocaleDateString(uiLang==="en"?"en-US":"ar",{weekday:"short"}),t:key===today()}});
   const mx=Math.max(P.goal,...days.map(d=>d.xp));
   $("#view").innerHTML=`<div class="view"><h1>ملفي</h1>
-    ${A?`<div class="box" style="display:grid;gap:12px"><div class="acct"><b>${esc(A.name||A.email)}</b><span>${esc(A.email)}</span></div>${isAdmin?`<button type="button" class="b3 ghost" data-go="admin">المستخدمون</button><button type="button" class="b3 ghost" data-go="inbox">المحادثات</button>`:`<button type="button" class="b3 ghost${chatUnread?" hasdot":""}" data-openchat>المحادثة</button>`}<button type="button" class="b3 ghost" id="signout">تسجيل الخروج</button></div>`:""}
+    ${A?`<div class="box" style="display:grid;gap:12px"><div class="acct-ph">${avaHTML(myPhotoId(),A.name||A.email,"me")}<div class="acct"><b>${esc(A.name||A.email)}</b><span>${esc(A.email)}</span></div></div><button type="button" class="b3 ghost" data-myphoto>تغيير الصورة الشخصية</button>${isAdmin?`<button type="button" class="b3 ghost" data-go="admin">المستخدمون</button><button type="button" class="b3 ghost" data-go="inbox">المحادثات</button>`:`<button type="button" class="b3 ghost${chatUnread?" hasdot":""}" data-openchat>المحادثة</button>`}<button type="button" class="b3 ghost" id="signout">تسجيل الخروج</button></div>`:""}
     <div class="sgrid">
       <div class="sbox"><svg style="color:var(--flame)"><use href="#i-flame"/></svg><div><b class="en">${streak()}</b><span>أيام متتالية</span></div></div>
       <div class="sbox"><svg style="color:var(--gold)"><use href="#i-bolt"/></svg><div><b class="en">${P.xp}</b><span>مجموع XP</span></div></div>
@@ -2124,7 +2132,7 @@ const EN={
 "جهازك ما يدعم الإشعارات":"Your device doesn't support notifications",
 "عشان توصلك الإشعارات: اضغط زر المشاركة في Safari، بعدها «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من هناك.":"To get notifications: tap the Share button in Safari, then “Add to Home Screen”, and open the app from there.",
 "تمام":"OK",
-"المحادثة":"Messages","محادثة جديدة":"New chat",
+"المحادثة":"Messages","محادثة جديدة":"New chat","تغيير الصورة الشخصية":"Change profile photo",
 "اكتب رسالتك":"Type your message",
 "إرسال":"Send",
 "تعذّر الإرسال. حاول مرة ثانية.":"Couldn't send. Try again."
@@ -2263,7 +2271,7 @@ window.__appSync=async()=>{if(!A){if(player.hidden&&$("#modal").hidden)render();
   let ch=false;try{ch=await pull()}catch(e){}try{await push()}catch(e){}if(player.hidden&&$("#modal").hidden)render();return ch};
 function accountInit(){
   pull().then(ch=>{syncSub();if(ch&&player.hidden&&$("#modal").hidden)render()}).catch(()=>{});
-  checkAdmin().then(()=>{if(view==="profile")render()});
+  checkAdmin().then(()=>{beat();if(view==="profile")render()});
   setTimeout(checkUnread,2500);
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="hidden"){if(A)push();return}
@@ -2379,7 +2387,28 @@ $("#aForm").addEventListener("submit",async e=>{
 /* ---------- Chat (user <-> admin) ---------- */
 let chatUid=null,chatName="",chatUnread=false,inbox=null,chatMail="",inPick=false,pickQ="",pickL=null;
 let chatMsgs=null,chatDoc={},chatKey="",chatBusy=false,chatT=null,chatReply=null,chatRec=null;
-const chatMedia=new Map();
+const chatMedia=new Map(),photos=new Map();
+let teamAt=0,teamChecked=0,holdT=0,holdAt=0;
+const ONLINE=100000,isOn=t=>!!t&&Date.now()-t<ONLINE;
+const seenTxt=t=>isOn(t)?CL("متصل الآن","online"):t?CL("آخر ظهور ","last seen ")+dayL(t)+" "+tm(t):"";
+function beat(){if(!A||document.visibilityState!=="visible")return;const now=Date.now();
+  (isAdmin?fs("PATCH","/status/team",{fields:{at:fv(now)}},"?updateMask.fieldPaths=at"):chatMeta(A.uid,{pu:now})).catch(()=>{})}
+const myPhotoId=()=>isAdmin?"team":A.uid;
+function getPhoto(id){let p=photos.get(id);if(p===undefined){p=fs("GET","/photos/"+id).then(j=>(j&&j.fields&&dv(j.fields.d))||"").catch(()=>{photos.delete(id);return ""});photos.set(id,p)}return Promise.resolve(p)}
+const avaHTML=(id,name,cls)=>`<span class="cava${cls?" "+cls:""}" data-ph="${esc(id)}" data-phname="${esc(name)}" data-notr role="button" tabindex="0">${esc((name||"?").trim().charAt(0).toUpperCase())}</span>`;
+function paintPhotos(){document.querySelectorAll("[data-ph]").forEach(async el=>{const d=await getPhoto(el.dataset.ph);
+  if(d&&d.startsWith("data:image/")){if(el.dataset.has!==d.slice(-24)){el.dataset.has=d.slice(-24);el.innerHTML=`<img src="${esc(d)}" alt="">`}}})}
+async function bigPhoto(id,name){const d=await getPhoto(id);if(!d){toast(CL("ما فيه صورة شخصية.","No profile photo."));return}
+  const o=document.createElement("div");o.className="pbig";o.innerHTML=`<div class="pbig-h"><button type="button" class="cbtn" aria-label="${CL("إغلاق","Close")}">${ci("x")}</button><b data-notr>${esc(name||"")}</b></div><img src="${esc(d)}" alt="">`;
+  o.addEventListener("click",e=>{e.stopPropagation();if(!e.target.closest("img,b"))o.remove()});document.body.appendChild(o)}
+let photoIn=null;
+function pickPhoto(){if(!photoIn){photoIn=document.createElement("input");photoIn.type="file";photoIn.accept="image/*";photoIn.hidden=true;document.body.appendChild(photoIn);
+  photoIn.addEventListener("change",async()=>{const f=photoIn.files[0];photoIn.value="";if(!f)return;
+    try{const d=await toData(f,480,60000);await fs("PATCH","/photos/"+myPhotoId(),{fields:{d:fv(d)}});photos.set(myPhotoId(),d);toast(CL("انحفظت صورتك.","Photo saved."));document.querySelectorAll(`[data-ph="${myPhotoId()}"]`).forEach(e=>delete e.dataset.has);paintPhotos()}
+    catch(e){toast(CL("تعذّر حفظ الصورة.","Couldn't save the photo."))}})}photoIn.click()}
+const hideKey=()=>"ram-hide-"+(A?A.uid:"");
+function hidden_(){try{return JSON.parse(localStorage.getItem(hideKey())||"[]")}catch(e){return []}}
+function hideMsg(id){try{localStorage.setItem(hideKey(),JSON.stringify(hidden_().concat(id).slice(-2000)))}catch(e){}paintMsgs()}
 const CHAT_API=RESET_API+"/notify";
 const CL=(a,e)=>(EO||uiLang==="en")?e:a;
 const tm=t=>new Date(t).toLocaleTimeString((EO||uiLang==="en")?"en-GB":"ar-SA-u-nu-latn",{hour:"2-digit",minute:"2-digit"});
@@ -2428,8 +2457,8 @@ const kindText=m=>m.k==="img"?CL("صورة","Photo"):m.k==="aud"?CL("رسالة 
 function msgsHTML(){
   if(chatMsgs===null)return `<p class="chat-empty">${CL("جارٍ التحميل…","Loading…")}</p>`;
   if(!chatMsgs.length)return `<p class="chat-empty">${isAdm()?CL("ما فيه رسائل. اكتب أول رسالة.","No messages yet. Write the first one."):CL("اكتب سؤالك أو ملاحظتك، ويرد عليك فريق RAM FOR ENGLISH هنا.","Ask a question or share feedback, and the RAM FOR ENGLISH team will reply here.")}</p>`;
-  const mine=mineF(),read=+(isAdm()?chatDoc.ru:chatDoc.ra)||0;let day="",prev="";
-  return chatMsgs.map(m=>{let sep="";const d=new Date(m.ts).toDateString();if(d!==day){day=d;prev="";sep=`<div class="cday">${dayL(m.ts)}</div>`}
+  const mine=mineF(),read=+(isAdm()?chatDoc.ru:chatDoc.ra)||0;let day="",prev="";const gone=new Set(hidden_());
+  return chatMsgs.filter(m=>!gone.has(m.id)).map(m=>{let sep="";const d=new Date(m.ts).toDateString();if(d!==day){day=d;prev="";sep=`<div class="cday">${dayL(m.ts)}</div>`}
     const me=m.f===mine,first=prev!==m.f;prev=m.f;
     let body;
     if(m.del)body=`<i class="gone">${CL("تم حذف هذه الرسالة","This message was deleted")}</i>`;
@@ -2438,6 +2467,7 @@ function msgsHTML(){
       body=q+md+(m.t?`<span class="txt" dir="auto">${esc(m.t)}</span>`:"")}
     return sep+`<div class="msg ${me?"me":"them"}${first?" first":""}" data-id="${esc(m.id)}"><div class="bub" data-notr>${body}<span class="meta"><time>${tm(m.ts)}</time>${me&&!m.del?(m.ts<=read?ci("t2","read"):ci(m.pending?"t1":"t1","sent")):""}</span></div></div>`}).join("")}
 const fmtDur=s=>{s=+s||0;return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function paintStat(){const el=$("#cStat");if(!el)return;const t=isAdm()?+chatDoc.pu||0:teamAt,txt=seenTxt(t)||(isAdm()?chatMail:"");el.textContent=txt;el.hidden=!txt;el.classList.toggle("on",isOn(t))}
 function paintMsgs(stick){const l=$("#chatList");if(!l)return;const was=stick||l.scrollHeight-l.scrollTop-l.clientHeight<80,top=l.scrollTop;
   l.innerHTML=msgsHTML();l.scrollTop=was?l.scrollHeight:top;hydrate(was)}
 function hydrate(stick){const uid=chatUid;document.querySelectorAll("#chatList [data-mid]").forEach(async el=>{const id=el.dataset.mid;if(!id)return;
@@ -2451,6 +2481,8 @@ async function refreshChat(force){if(view!=="chat"||chatBusy||!A)return;chatBusy
     const key=(f.upd||0)+"|"+(f.rev||0),readKey=(f.ru||0)+"|"+(f.ra||0),oldRead=(chatDoc.ru||0)+"|"+(chatDoc.ra||0);chatDoc=f;
     if(force||chatMsgs===null||key!==chatKey){const m=await loadMsgs(uid);if(uid!==chatUid){chatBusy=false;return}chatKey=key;chatMsgs=m;paintMsgs(force)}
     else if(readKey!==oldRead)paintMsgs();
+    if(!isAdm()&&Date.now()-teamChecked>14000){teamChecked=Date.now();fs("GET","/status/team").then(j=>{teamAt=(j&&j.fields&&+dv(j.fields.at))||0;paintStat()}).catch(()=>{})}
+    paintStat();
     const adm=isAdm(),other=chatMsgs.filter(x=>x.f!==mineF()).reduce((a,x)=>Math.max(a,x.ts),0),mark=adm?"ra":"ru",flag=adm?"ua":"uu";
     if(d&&document.visibilityState==="visible"&&(other>(+f[mark]||0)||f[flag])){const up={[mark]:other,[flag]:0};chatDoc[mark]=other;chatDoc[flag]=0;chatMeta(uid,up).catch(()=>{})}
     if(!adm&&chatUnread){chatUnread=false;markDots()}}
@@ -2463,7 +2495,7 @@ function renderChat(){if(!A){closeChat();view="profile";renderProfile();return}
   const cur=$("#chatRoot");if(cur&&cur.dataset.uid===chatUid)return;closeChat();
   $("#view").innerHTML="";const adm=isAdm(),title=adm?(chatName||CL("مستخدم","User")):"RAM FOR ENGLISH";
   const r=document.createElement("div");r.id="chatRoot";r.className="chatv";r.dataset.uid=chatUid;
-  r.innerHTML=`<header class="chead"><button type="button" class="cbtn" data-go="${adm?"inbox":"profile"}" aria-label="${CL("رجوع","Back")}">${ci("back","flip")}</button><span class="cava" data-notr>${esc(title.trim().charAt(0).toUpperCase())}</span><div class="cname" data-notr><b>${esc(title)}</b>${adm&&chatMail?`<small>${esc(chatMail)}</small>`:""}</div><button type="button" class="cbtn" data-cmenu aria-label="${CL("خلفية المحادثة","Chat background")}">${ci("more")}</button></header>
+  r.innerHTML=`<header class="chead"><button type="button" class="cbtn" data-go="${adm?"inbox":"profile"}" aria-label="${CL("رجوع","Back")}">${ci("back","flip")}</button>${avaHTML(adm?chatUid:"team",title)}<div class="cname" data-notr><b>${esc(title)}</b><small id="cStat" hidden></small></div><button type="button" class="cbtn" data-cmenu aria-label="${CL("خلفية المحادثة","Chat background")}">${ci("more")}</button></header>
   <div class="chat" id="chatList"></div>
   <div class="replybar" id="replyBar" hidden><div data-notr><b id="replyWho"></b><span id="replyTxt" dir="auto"></span></div><button type="button" class="cbtn" data-noreply aria-label="${CL("إلغاء الرد","Cancel reply")}">${ci("x")}</button></div>
   <form class="chatbar" id="chatForm"><div class="cfield"><button type="button" class="cbtn" id="emoBtn" aria-label="${CL("إيموجي","Emoji")}">${ci("smile")}</button><textarea id="chatIn" rows="1" maxlength="1000" placeholder="${CL("رسالة","Message")}" aria-label="${CL("رسالة","Message")}" dir="auto"></textarea><button type="button" class="cbtn" id="picBtn" aria-label="${CL("إرسال صورة","Send a photo")}">${ci("clip")}</button></div><button type="submit" class="cgo" id="chatSend"></button></form>
@@ -2483,7 +2515,7 @@ function renderChat(){if(!A){closeChat();view="profile";renderProfile();return}
     try{const d=await toData(f,1280,700000);await sendMedia("img",d)}catch(x){toast(CL("تعذّر إرسال الصورة.","Couldn't send the photo."))}});
   $("#wallIn").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
     try{setWall({img:await toData(f,1100,600000)})}catch(x){toast(CL("تعذّر فتح الصورة.","Couldn't open the image."))}});
-  goIcon();paintWall();paintMsgs(true);fitChat();refreshChat(true);
+  goIcon();paintWall();paintPhotos();paintStat();teamChecked=0;beat();paintMsgs(true);fitChat();refreshChat(true);
   clearInterval(chatT);chatT=setInterval(()=>{if(view!=="chat"){closeChat();return}if(document.visibilityState==="visible")refreshChat()},5000)}
 function goIcon(){const b=$("#chatSend"),i=$("#chatIn");if(!b||!i)return;const t=!!i.value.trim();if(b.dataset.m===String(t))return;b.dataset.m=String(t);b.innerHTML=t?ci("send","flip"):ci("mic");b.setAttribute("aria-label",t?CL("إرسال","Send"):CL("تسجيل رسالة صوتية","Record a voice message"))}
 function setReply(m){chatReply=m;const b=$("#replyBar");if(!b)return;b.hidden=!m;if(!m)return;
@@ -2530,9 +2562,10 @@ async function delMsg(m){const uid=chatUid,now=Date.now();
     await chatMeta(uid,Object.assign({rev:now},last?{last:CL("رسالة محذوفة","Deleted message")}:{}))}
   catch(e){toast(CL("تعذّر الحذف.","Couldn't delete."))}}
 function sheet(html){const s=$("#cSheet");if(!s)return;s.innerHTML=html?`<div class="csheet-in">${html}</div>`:"";s.hidden=!html}
-function msgMenu(m){sheet(`<button type="button" data-act="reply" data-mid2="${esc(m.id)}">${CL("رد","Reply")}</button>${m.t?`<button type="button" data-act="copy" data-mid2="${esc(m.id)}">${CL("نسخ","Copy")}</button>`:""}${m.f===mineF()?`<button type="button" class="danger" data-act="del" data-mid2="${esc(m.id)}">${CL("حذف للجميع","Delete for everyone")}</button>`:""}`)}
-function wallMenu(){sheet(`<b>${CL("خلفية المحادثة","Chat background")}</b><div class="walls">${WALLS.map(c=>`<button type="button" data-wall="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}</div><button type="button" data-wallpic>${CL("صورة من جهازك","Photo from your device")}</button>`)}
+function msgMenu(m){sheet(`${m.del?"":`<button type="button" data-act="reply" data-mid2="${esc(m.id)}">${CL("رد","Reply")}</button>`}${m.t?`<button type="button" data-act="copy" data-mid2="${esc(m.id)}">${CL("نسخ","Copy")}</button>`:""}<button type="button" class="danger" data-act="hide" data-mid2="${esc(m.id)}">${CL("حذف عندي","Delete for me")}</button>${m.f===mineF()&&!m.del?`<button type="button" class="danger" data-act="del" data-mid2="${esc(m.id)}">${CL("حذف للجميع","Delete for everyone")}</button>`:""}`)}
+function wallMenu(){sheet(`<b>${CL("خلفية المحادثة","Chat background")}</b><div class="walls">${WALLS.map(c=>`<button type="button" data-wall="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}</div><button type="button" data-myphoto>${CL("صورتي الشخصية","My profile photo")}</button><button type="button" data-wallpic>${CL("صورة من جهازك","Photo from your device")}</button>`)}
 document.addEventListener("click",e=>{if(!e.target.closest("#chatRoot"))return;const q=s=>e.target.closest(s);let x;
+  if(Date.now()-holdAt<700&&!q("#cSheet"))return;
   if(q("[data-cmenu]"))return wallMenu();
   if(q("[data-noreply]"))return setReply(null);
   if(q("[data-reccancel]"))return stopRec(false);
@@ -2542,14 +2575,23 @@ document.addEventListener("click",e=>{if(!e.target.closest("#chatRoot"))return;c
   if(q("[data-wallpic]")){sheet("");return $("#wallIn").click()}
   if(x=q("[data-act]")){const m=(chatMsgs||[]).find(v=>v.id===x.dataset.mid2);const act=x.dataset.act;if(!m)return sheet("");
     if(act==="del"){if(x.dataset.sure){sheet("");delMsg(m)}else{x.dataset.sure="1";x.textContent=CL("اضغط مرة ثانية للحذف","Tap again to delete")}return}
+    if(act==="hide"){sheet("");return hideMsg(m.id)}
     sheet("");if(act==="reply")setReply(m);else navigator.clipboard.writeText(m.t).then(()=>toast(CL("انتسخ","Copied"))).catch(()=>{});return}
   if(q("#cSheet")){if(e.target.id==="cSheet")sheet("");return}
   if(x=q("[data-goto]")){const t=document.querySelector(`#chatList [data-id="${CSS.escape(x.dataset.goto)}"]`);if(t){t.scrollIntoView({block:"center"});t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),1200)}return}
   if((x=q("img.cimg"))&&x.src&&!q("[data-big]")){const o=document.createElement("div");o.className="cbig";o.dataset.big="1";o.innerHTML=`<img src="${x.src}" alt="">`;o.addEventListener("click",ev=>{ev.stopPropagation();o.remove()});$("#chatRoot").appendChild(o);return}
   if(q("audio"))return;
-  if(x=q(".msg .bub")){const m=(chatMsgs||[]).find(v=>v.id===x.parentElement.dataset.id);if(m&&!m.del&&!String(getSelection()))msgMenu(m)}});
+  if(x=q(".msg .bub")){const m=(chatMsgs||[]).find(v=>v.id===x.parentElement.dataset.id);if(m&&Date.now()-holdAt>700)msgMenu(m)}});
+const holdMsg=b=>{const m=(chatMsgs||[]).find(v=>v.id===b.parentElement.dataset.id);if(!m)return;holdAt=Date.now();if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}msgMenu(m)};
+document.addEventListener("touchstart",e=>{clearTimeout(holdT);const b=e.target.closest("#chatList .msg .bub");if(b)holdT=setTimeout(()=>holdMsg(b),450)},{passive:true});
+for(const n of ["touchend","touchmove","touchcancel"])document.addEventListener(n,()=>clearTimeout(holdT),{passive:true});
+document.addEventListener("contextmenu",e=>{const b=e.target.closest("#chatList .msg .bub");if(!b)return;e.preventDefault();clearTimeout(holdT);if(Date.now()-holdAt>700)holdMsg(b)});
+/* photos: open full size / change */
+document.addEventListener("click",e=>{if(e.target.closest("[data-myphoto]")){sheet("");pickPhoto();return}
+  const a=e.target.closest("[data-ph]");if(a){e.preventDefault();e.stopImmediatePropagation();bigPhoto(a.dataset.ph,a.dataset.phname)}},true);
+setInterval(beat,60000);document.addEventListener("visibilitychange",beat);
 function pickRows(){const q=pickQ.trim().toLowerCase(),L=pickL.filter(u=>!q||(u.name||"").toLowerCase().includes(q)||(u.email||"").toLowerCase().includes(q));
-  $("#pickList").innerHTML=L.length?L.map(u=>`<button type="button" class="inrow" data-chat="${esc(u.id)}" data-cname="${esc(u.name||u.email||"")}" data-cmail="${esc(u.email||"")}"><div><b>${esc(u.name||"بدون اسم")}</b><small>${esc(u.email||"")}</small></div><span>${rel(u.last)}</span></button>`).join(""):`<p class="chat-empty">ما في نتائج.</p>`}
+  $("#pickList").innerHTML=L.length?L.map(u=>`<button type="button" class="inrow" data-chat="${esc(u.id)}" data-cname="${esc(u.name||u.email||"")}" data-cmail="${esc(u.email||"")}">${avaHTML(u.id,u.name||u.email||"","row")}<div><b>${esc(u.name||"بدون اسم")}</b><small>${esc(u.email||"")}</small></div><span>${rel(u.last)}</span></button>`).join(""):`<p class="chat-empty">ما في نتائج.</p>`;paintPhotos()}
 async function renderPick(){const old=$("#pickQ"),f=old&&document.activeElement===old;
   $("#view").innerHTML=`<div class="view"><button type="button" class="backbtn" data-pick="0" style="align-self:flex-start"><svg><use href="#i-back"/></svg><span style="display:inline">رجوع</span></button><h1>محادثة جديدة</h1><input class="adm-search" id="pickQ" type="search" placeholder="ابحث بالاسم أو البريد" aria-label="بحث" value="${esc(pickQ)}"><div class="adm-list" id="pickList"><p class="chat-empty">جارٍ التحميل…</p></div></div>`;
   $("#pickQ").addEventListener("input",e=>{pickQ=e.target.value;if(pickL)pickRows()});if(f)$("#pickQ").focus();
@@ -2563,7 +2605,7 @@ async function renderInbox(){
       for(const d of j.documents||[]){const f=d.fields||{},o={id:d.name.split("/").pop()};for(const k in f)o[k]=dv(f[k]);if(o.upd)out.push(o)}pt=j.nextPageToken||""}while(pt);
     inbox=out.sort((a,b)=>(b.upd||0)-(a.upd||0))}catch(e){if(view==="inbox")$("#inboxList").innerHTML=`<p class="a-err">تعذّر تحميل المحادثات.</p>`;return}
   if(view!=="inbox"||inPick)return;
-  $("#inboxList").innerHTML=inbox.length?inbox.map(c=>`<button type="button" class="inrow${c.ua?" new":""}" data-chat="${esc(c.id)}" data-cname="${esc(c.name||c.email||"")}"><div><b>${esc(c.name||"بدون اسم")}</b><small>${esc(c.email||"")}</small></div><p dir="auto">${c.lf==="a"?"أنت: ":""}${esc(c.last||"")}</p><span>${rel(c.upd)}</span></button>`).join(""):`<p class="chat-empty">ما فيه محادثات للحين.</p>`}
+  $("#inboxList").innerHTML=inbox.length?inbox.map(c=>`<button type="button" class="inrow${c.ua?" new":""}" data-chat="${esc(c.id)}" data-cname="${esc(c.name||c.email||"")}" data-cmail="${esc(c.email||"")}">${avaHTML(c.id,c.name||c.email||"","row"+(isOn(c.pu)?" on":""))}<div><b>${esc(c.name||"بدون اسم")}</b><small>${esc(c.email||"")}</small></div><p dir="auto">${c.lf==="a"?"أنت: ":""}${esc(c.last||"")}</p><span>${rel(c.upd)}</span></button>`).join(""):`<p class="chat-empty">ما فيه محادثات للحين.</p>`;paintPhotos()}
 document.addEventListener("click",e=>{const c=e.target.closest("[data-chat]");if(c){openChat(c.dataset.chat,c.dataset.cname,c.dataset.cmail);return}
   const k=e.target.closest("[data-pick]");if(k){inPick=k.dataset.pick==="1";pickQ="";pickL=null;renderInbox();scrollTo(0,0);return}
   if(e.target.closest('[data-go="inbox"]'))inPick=false;
