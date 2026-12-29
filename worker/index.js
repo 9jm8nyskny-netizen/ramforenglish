@@ -232,7 +232,7 @@ async function notify(env, b) {
   if (!uid) return reply({ error: "AUTH" }, 401);
   const rk = "n:" + uid;
   if (await env.CODES.get(rk)) return reply({ ok: true, skipped: true });
-  await env.CODES.put(rk, "1", { expirationTtl: 30 });
+  await env.CODES.put(rk, "1", { expirationTtl: 60 });
   const H = { Authorization: "Bearer " + (await adminToken(env)) };
   let targets = [], msg;
   if (b.to === "user") {
