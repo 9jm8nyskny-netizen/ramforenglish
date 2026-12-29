@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-29-f">
+<meta name="app-build" content="2026-12-29-g">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -468,14 +468,15 @@ html.in-chat,html.in-chat body{overflow:hidden}
 .inrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;text-align:start;background:var(--card);border:0;border-radius:14px;box-shadow:var(--sh);padding:14px 16px;cursor:pointer;font:inherit;color:var(--fg)}
 .inrow div{display:grid;gap:2px}.inrow small{color:var(--muted)}.inrow p{grid-column:1/-1;margin:0;color:var(--muted);font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inrow span{color:var(--muted);font-size:13px}
 .inrow.new{box-shadow:inset 3px 0 0 var(--orange),var(--sh)}.inrow.new b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-inline-start:8px;vertical-align:middle}
+.inrow small.on{color:#1a9e48;font-weight:600}
 .cava{cursor:pointer;position:relative;flex:none}.cava img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 .cava.row,.cava.me{width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700}.cava.me{width:60px;height:60px;font-size:22px}
 .cava.on::after{content:"";position:absolute;bottom:1px;inset-inline-end:1px;width:11px;height:11px;border-radius:50%;background:#25c35a;box-shadow:0 0 0 2px var(--card)}
 .acct-ph{display:flex;gap:12px;align-items:center;text-align:start}
 .cname small.on{color:#7ee2a0;opacity:1}
-.pbig{position:fixed;inset:0;z-index:90;background:#000;display:grid;grid-template-rows:auto 1fr;cursor:zoom-out}
-.pbig-h{display:flex;align-items:center;gap:8px;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px}.pbig .cbtn{color:#fff}
-.pbig img{width:100%;max-width:560px;max-height:100%;aspect-ratio:1;object-fit:cover;margin:auto;min-height:0}
+.pbig{position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:auto 1fr;cursor:zoom-out;touch-action:none;user-select:none;-webkit-user-select:none}.pbig-bg{position:absolute;inset:0;background:#000}
+.pbig-h{position:relative;z-index:1;display:flex;align-items:center;gap:8px;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px}.pbig .cbtn{color:#fff}
+.pbig img{position:relative;width:100%;max-width:560px;max-height:100%;aspect-ratio:1;object-fit:cover;margin:auto;min-height:0}
 .hasdot{position:relative}.hasdot::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--card)}
 .pn-l{font-size:14px;color:var(--muted);margin-top:4px}
 .pn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pn-msg{font-size:14px;color:var(--muted)}.pn-msg.ok{color:var(--green)}.pn-msg.err{color:var(--red)}
@@ -2396,11 +2397,37 @@ function beat(){if(!A||document.visibilityState!=="visible")return;const now=Dat
 const myPhotoId=()=>isAdmin?"team":A.uid;
 function getPhoto(id){let p=photos.get(id);if(p===undefined){p=fs("GET","/photos/"+id).then(j=>(j&&j.fields&&dv(j.fields.d))||"").catch(()=>{photos.delete(id);return ""});photos.set(id,p)}return Promise.resolve(p)}
 const avaHTML=(id,name,cls)=>`<span class="cava${cls?" "+cls:""}" data-ph="${esc(id)}" data-phname="${esc(name)}" data-notr role="button" tabindex="0">${esc((name||"?").trim().charAt(0).toUpperCase())}</span>`;
-function paintPhotos(){document.querySelectorAll("[data-ph]").forEach(async el=>{const d=await getPhoto(el.dataset.ph);
-  if(d&&d.startsWith("data:image/")){if(el.dataset.has!==d.slice(-24)){el.dataset.has=d.slice(-24);el.innerHTML=`<img src="${esc(d)}" alt="">`}}})}
-async function bigPhoto(id,name){const d=await getPhoto(id);if(!d){toast(CL("ما فيه صورة شخصية.","No profile photo."));return}
-  const o=document.createElement("div");o.className="pbig";o.innerHTML=`<div class="pbig-h"><button type="button" class="cbtn" aria-label="${CL("إغلاق","Close")}">${ci("x")}</button><b data-notr>${esc(name||"")}</b></div><img src="${esc(d)}" alt="">`;
-  o.addEventListener("click",e=>{e.stopPropagation();if(!e.target.closest("img,b"))o.remove()});document.body.appendChild(o)}
+const phSrc=(id,d)=>d&&d.startsWith("data:image/")?d:id==="team"?"icon-512.png":"";
+function paintPhotos(){document.querySelectorAll("[data-ph]").forEach(async el=>{const src=phSrc(el.dataset.ph,await getPhoto(el.dataset.ph));
+  if(src&&el.dataset.has!==src.slice(-24)){el.dataset.has=src.slice(-24);el.innerHTML=`<img src="${esc(src)}" alt="">`}})}
+/* opens out of the small avatar and returns to it */
+async function bigPhoto(id,name,from){const src=phSrc(id,await getPhoto(id));if(!src){toast(CL("ما فيه صورة شخصية.","No profile photo."));return}
+  if($(".pbig"))return;
+  const o=document.createElement("div");o.className="pbig";o.innerHTML=`<div class="pbig-bg"></div><div class="pbig-h"><button type="button" class="cbtn" aria-label="${CL("إغلاق","Close")}">${ci("x")}</button><b data-notr>${esc(name||"")}</b></div><img src="${esc(src)}" alt="" draggable="false">`;
+  document.body.appendChild(o);
+  const img=o.querySelector("img"),bg=o.querySelector(".pbig-bg"),head=o.querySelector(".pbig-h");
+  const still=matchMedia("(prefers-reduced-motion:reduce)").matches,T=still?0:280,E="cubic-bezier(.2,.8,.2,1)";
+  const atAvatar=()=>{const a=from&&from.isConnected&&from.getBoundingClientRect(),b=img.getBoundingClientRect();
+    if(!a||!a.width||!b.width)return {transform:"scale(.6)",opacity:0,borderRadius:"50%"};
+    const dx=a.left+a.width/2-(b.left+b.width/2),dy=a.top+a.height/2-(b.top+b.height/2);
+    return {transform:`translate(${dx}px,${dy}px) scale(${a.width/b.width})`,opacity:1,borderRadius:"50%"}};
+  const full={transform:"none",opacity:1,borderRadius:"0%"};
+  try{await img.decode()}catch(e){}
+  img.animate([atAvatar(),full],{duration:T,easing:E});
+  bg.animate([{opacity:0},{opacity:1}],{duration:T});head.animate([{opacity:0},{opacity:1}],{duration:T});
+  let closing=false,y0=null,dy=0,dragged=false,downOn=null;
+  const close=()=>{if(closing)return;closing=true;removeEventListener("keydown",onKey);
+    const now=getComputedStyle(img).transform,op=getComputedStyle(bg).opacity;img.style.transform="";const to=atAvatar();
+    bg.animate([{opacity:op},{opacity:0}],{duration:T,fill:"forwards"});head.animate([{opacity:1},{opacity:0}],{duration:T/2,fill:"forwards"});
+    img.animate([{transform:now,borderRadius:"0%"},to],{duration:T,easing:E,fill:"forwards"});setTimeout(()=>o.remove(),T)};
+  const onKey=e=>{if(e.key==="Escape")close()};addEventListener("keydown",onKey);
+  o.addEventListener("pointerdown",e=>{downOn=e.target;if(e.target.closest("button"))return;y0=e.clientY;dy=0;dragged=false;try{o.setPointerCapture(e.pointerId)}catch(x){}});
+  o.addEventListener("pointermove",e=>{if(y0===null)return;dy=e.clientY-y0;if(Math.abs(dy)>6)dragged=true;if(!dragged)return;
+    img.style.transform=`translateY(${dy}px) scale(${1-Math.min(Math.abs(dy)/1500,.2)})`;bg.style.opacity=String(1-Math.min(Math.abs(dy)/400,.8))});
+  const up=()=>{if(y0===null)return;y0=null;if(Math.abs(dy)>90){close();return}
+    if(dragged){img.animate([{transform:img.style.transform},{transform:"none"}],{duration:T,easing:E});img.style.transform="";bg.style.opacity=""}};
+  o.addEventListener("pointerup",up);o.addEventListener("pointercancel",up);
+  o.addEventListener("click",e=>{e.stopPropagation();const t=downOn||e.target;if(t.closest("button")||(!dragged&&!t.closest("img,.pbig-h")))close();dragged=false})}
 let photoIn=null;
 function pickPhoto(){if(!photoIn){photoIn=document.createElement("input");photoIn.type="file";photoIn.accept="image/*";photoIn.hidden=true;document.body.appendChild(photoIn);
   photoIn.addEventListener("change",async()=>{const f=photoIn.files[0];photoIn.value="";if(!f)return;
@@ -2588,7 +2615,7 @@ for(const n of ["touchend","touchmove","touchcancel"])document.addEventListener(
 document.addEventListener("contextmenu",e=>{const b=e.target.closest("#chatList .msg .bub");if(!b)return;e.preventDefault();clearTimeout(holdT);if(Date.now()-holdAt>700)holdMsg(b)});
 /* photos: open full size / change */
 document.addEventListener("click",e=>{if(e.target.closest("[data-myphoto]")){sheet("");pickPhoto();return}
-  const a=e.target.closest("[data-ph]");if(a){e.preventDefault();e.stopImmediatePropagation();bigPhoto(a.dataset.ph,a.dataset.phname)}},true);
+  const a=e.target.closest("[data-ph]");if(a){e.preventDefault();e.stopImmediatePropagation();bigPhoto(a.dataset.ph,a.dataset.phname,a)}},true);
 setInterval(beat,60000);document.addEventListener("visibilitychange",beat);
 function pickRows(){const q=pickQ.trim().toLowerCase(),L=pickL.filter(u=>!q||(u.name||"").toLowerCase().includes(q)||(u.email||"").toLowerCase().includes(q));
   $("#pickList").innerHTML=L.length?L.map(u=>`<button type="button" class="inrow" data-chat="${esc(u.id)}" data-cname="${esc(u.name||u.email||"")}" data-cmail="${esc(u.email||"")}">${avaHTML(u.id,u.name||u.email||"","row")}<div><b>${esc(u.name||"بدون اسم")}</b><small>${esc(u.email||"")}</small></div><span>${rel(u.last)}</span></button>`).join(""):`<p class="chat-empty">ما في نتائج.</p>`;paintPhotos()}
@@ -2605,7 +2632,7 @@ async function renderInbox(){
       for(const d of j.documents||[]){const f=d.fields||{},o={id:d.name.split("/").pop()};for(const k in f)o[k]=dv(f[k]);if(o.upd)out.push(o)}pt=j.nextPageToken||""}while(pt);
     inbox=out.sort((a,b)=>(b.upd||0)-(a.upd||0))}catch(e){if(view==="inbox")$("#inboxList").innerHTML=`<p class="a-err">تعذّر تحميل المحادثات.</p>`;return}
   if(view!=="inbox"||inPick)return;
-  $("#inboxList").innerHTML=inbox.length?inbox.map(c=>`<button type="button" class="inrow${c.ua?" new":""}" data-chat="${esc(c.id)}" data-cname="${esc(c.name||c.email||"")}" data-cmail="${esc(c.email||"")}">${avaHTML(c.id,c.name||c.email||"","row"+(isOn(c.pu)?" on":""))}<div><b>${esc(c.name||"بدون اسم")}</b><small>${esc(c.email||"")}</small></div><p dir="auto">${c.lf==="a"?"أنت: ":""}${esc(c.last||"")}</p><span>${rel(c.upd)}</span></button>`).join(""):`<p class="chat-empty">ما فيه محادثات للحين.</p>`;paintPhotos()}
+  $("#inboxList").innerHTML=inbox.length?inbox.map(c=>`<button type="button" class="inrow${c.ua?" new":""}" data-chat="${esc(c.id)}" data-cname="${esc(c.name||c.email||"")}" data-cmail="${esc(c.email||"")}">${avaHTML(c.id,c.name||c.email||"","row"+(isOn(c.pu)?" on":""))}<div><b>${esc(c.name||"بدون اسم")}</b><small class="${isOn(c.pu)?"on":""}">${esc(seenTxt(+c.pu||0)||c.email||"")}</small></div><p dir="auto">${c.lf==="a"?"أنت: ":""}${esc(c.last||"")}</p><span>${rel(c.upd)}</span></button>`).join(""):`<p class="chat-empty">ما فيه محادثات للحين.</p>`;paintPhotos()}
 document.addEventListener("click",e=>{const c=e.target.closest("[data-chat]");if(c){openChat(c.dataset.chat,c.dataset.cname,c.dataset.cmail);return}
   const k=e.target.closest("[data-pick]");if(k){inPick=k.dataset.pick==="1";pickQ="";pickL=null;renderInbox();scrollTo(0,0);return}
   if(e.target.closest('[data-go="inbox"]'))inPick=false;
