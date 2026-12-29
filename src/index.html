@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-29-d">
+<meta name="app-build" content="2026-12-29-e">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -422,15 +422,49 @@ svg{display:block}
 .pn input,.pn textarea{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:var(--card);color:var(--fg);width:100%;box-sizing:border-box}
 .pn textarea{min-height:84px;resize:vertical}
 .pn-sugs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.pn-sugs button{flex:none;border:1.5px solid var(--line);background:var(--soft);color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
-.chatv{min-height:calc(100dvh - 160px)}
-.chat{display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:16px;min-height:300px;max-height:calc(100dvh - 300px);overflow-y:auto}
+html.in-chat,html.in-chat body{overflow:hidden}
+.chatv{position:fixed;top:0;left:0;right:0;height:100dvh;z-index:50;display:flex;flex-direction:column;background:#f0f2f5;color:#111b21;max-width:760px;margin:0 auto}
+.chatv [hidden]{display:none!important}
+.chead{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px}
+.chead .cbtn{color:#fff}.cava{width:38px;height:38px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;font-weight:700;flex:none}
+.cname{flex:1;min-width:0;display:grid;text-align:start}.cname b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16.5px}.cname small{opacity:.75;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbtn{background:none;border:0;color:#54656f;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.ci{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[dir="ltr"] .ci.flip{transform:scaleX(-1)}
+.chead .ci.flip{transform:none}[dir="ltr"] .chead .ci.flip{transform:scaleX(-1)}
+[dir="rtl"] .cgo .ci.flip{transform:scaleX(-1)}[dir="ltr"] .cgo .ci.flip{transform:none}
+.chat{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:10px 12px;overscroll-behavior:contain}
 .chat-empty{color:var(--muted);text-align:center;margin:auto;font-size:15px;line-height:1.7}
-.msg{display:grid;gap:3px;max-width:82%}.msg.me{align-self:flex-start;justify-items:start}.msg.them{align-self:flex-end;justify-items:end}
-.msg .bub{padding:10px 14px;border-radius:16px;white-space:pre-wrap;word-break:break-word;line-height:1.6;font-size:15.5px}
-.msg.me .bub{background:var(--navy);color:#fff;border-start-start-radius:4px}.msg.them .bub{background:var(--soft);color:var(--fg);border-start-end-radius:4px}
-.msg small{color:var(--muted);font-size:12px}
-.chatbar{display:flex;gap:8px;align-items:flex-end;position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}
-.chatbar textarea{flex:1;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;background:var(--card);color:var(--fg);resize:none;max-height:140px}
+.chatv .chat-empty{background:#fff;color:#54656f;padding:10px 16px;border-radius:10px;max-width:280px}
+.cday{align-self:center;background:#fff;color:#54656f;font-size:12.5px;padding:4px 12px;border-radius:8px;margin:8px 0;box-shadow:0 1px 1px #0000001a;flex:none}
+.msg{display:flex;flex:none;max-width:84%}.msg.me{align-self:flex-end}.msg.them{align-self:flex-start}.msg.first{margin-top:6px}
+.msg .bub{position:relative;padding:6px 9px 4px;border-radius:10px;font-size:15.5px;line-height:1.55;box-shadow:0 1px 1px #0000001f;cursor:pointer;min-width:84px;text-align:start}
+.msg .txt{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;display:block}
+.msg.me .bub{background:#d9fdd3}.msg.them .bub{background:#fff}
+.msg.me.first .bub{border-start-end-radius:2px}.msg.them.first .bub{border-start-start-radius:2px}
+.msg .meta{display:flex;justify-content:flex-end;align-items:center;gap:3px;color:#667781;font-size:11px;line-height:1.3}
+.meta .ci{width:16px;height:16px}.meta .ci.read{color:#1b9be0}
+.gone{color:#667781;font-size:14px}
+.quote{display:grid;width:100%;text-align:start;border:0;border-inline-start:4px solid #1f9d73;background:#0000000d;border-radius:7px;padding:4px 8px;margin-bottom:4px;font:inherit;color:inherit;cursor:pointer}
+.quote b{font-size:13px;color:#14805d}.quote span{font-size:13.5px;color:#54656f;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:220px}
+.cimg{display:block;width:240px;max-width:100%;min-height:120px;max-height:320px;object-fit:cover;border-radius:8px;background:#0000000d}
+.caud{display:grid;gap:2px}.caud audio{width:230px;max-width:100%;height:40px}.caud small{color:#667781;font-size:11px}
+.msg.flash .bub{outline:2px solid #1b9be0}
+.chatbar{display:flex;gap:6px;align-items:flex-end;padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 8px)}
+.cfield{flex:1;min-width:0;display:flex;align-items:flex-end;background:#fff;border-radius:24px;padding:2px 4px}
+.chatbar textarea{flex:1;min-width:0;border:0;outline:0;background:none;color:#111b21;font:inherit;font-size:16px;line-height:1.5;padding:10px 4px;resize:none;max-height:120px;height:44px;box-sizing:border-box}
+.cgo{width:46px;height:46px;border-radius:50%;border:0;background:var(--navy);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.recbar{display:flex;align-items:center;gap:10px;padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 8px)}
+.recbar .rechint{flex:1;color:#54656f;font-size:14px}.recdot{width:10px;height:10px;border-radius:50%;background:#e5484d;animation:recp 1s infinite alternate}@keyframes recp{to{opacity:.25}}
+.replybar{display:flex;align-items:center;gap:8px;margin:0 8px;background:#fff;border-radius:12px;padding:6px 8px;border-inline-start:4px solid #1f9d73}
+.replybar div{flex:1;min-width:0;display:grid;text-align:start}.replybar b{font-size:13px;color:#14805d}.replybar span{font-size:13.5px;color:#54656f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emos{height:240px;flex:none;overflow-y:auto;background:#fff;padding:6px;direction:ltr}
+.emos div{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));margin-bottom:8px}.emos button{border:0;background:none;font-size:25px;height:42px;cursor:pointer;padding:0}
+.csheet{position:absolute;inset:0;background:#0006;display:flex;align-items:flex-end;z-index:2}
+.csheet-in{width:100%;background:#fff;color:#111b21;border-radius:18px 18px 0 0;padding:14px 12px calc(env(safe-area-inset-bottom,0px) + 14px);display:grid;gap:8px}
+.csheet-in>button{border:0;background:#f0f2f5;color:#111b21;border-radius:12px;padding:13px;font:inherit;font-weight:600;cursor:pointer}.csheet-in>button.danger{color:#c62828}
+.walls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.walls button{height:54px;border-radius:12px;border:1.5px solid #00000026;cursor:pointer}
+.cbig{position:absolute;inset:0;background:#000e;display:grid;place-items:center;z-index:3;cursor:zoom-out}.cbig img{max-width:100%;max-height:100%}
 .inrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:start;background:var(--card);border:0;border-radius:14px;box-shadow:var(--sh);padding:14px 16px;cursor:pointer;font:inherit;color:var(--fg)}
 .inrow div{display:grid;gap:2px}.inrow small{color:var(--muted)}.inrow p{grid-column:1/-1;margin:0;color:var(--muted);font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inrow span{color:var(--muted);font-size:13px}
 .inrow.new{box-shadow:inset 3px 0 0 var(--orange),var(--sh)}.inrow.new b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-inline-start:8px;vertical-align:middle}
@@ -1508,6 +1542,7 @@ function railHTML(){
 }
 function render(){
   setTimeout(markDots,0);
+  if(view!=="chat")closeChat();
   if(!askNotif.done&&A&&view==="learn"){askNotif.done=1;setTimeout(askNotif,1200)}
   $("#mbar").innerHTML=`<button type="button" class="mback" data-home aria-label="رجوع لشاشة البداية"><svg><use href="#i-back"/></svg></button>`+statsHTML();$("#rail").innerHTML=railHTML();
   document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go===view)));
@@ -2126,7 +2161,7 @@ function trText(k,el){
 function trTree(root){
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   for(let n;(n=w.nextNode());){
-    const p=n.parentElement;if(!p||p.closest("script,style,svg"))continue;
+    const p=n.parentElement;if(!p||p.closest("script,style,svg,[data-notr]"))continue;
     const k=n.nodeValue.trim();if(!k)continue;
     const v=trText(k,p);if(v===null)continue;
     if(!trOrig.has(n))trOrig.set(n,n.nodeValue);
@@ -2342,47 +2377,177 @@ $("#aForm").addEventListener("submit",async e=>{
 /* admin screen */
 
 /* ---------- Chat (user <-> admin) ---------- */
-let chatUid=null,chatName="",chatMsgs=null,chatBusy=false,chatT=null,chatUnread=false,inbox=null,chatMail="",inPick=false,pickQ="",pickL=null;
+let chatUid=null,chatName="",chatUnread=false,inbox=null,chatMail="",inPick=false,pickQ="",pickL=null;
+let chatMsgs=null,chatDoc={},chatKey="",chatBusy=false,chatT=null,chatReply=null,chatRec=null;
+const chatMedia=new Map();
 const CHAT_API=RESET_API+"/notify";
-const tm=t=>{const d=new Date(t),n=new Date();const hm=d.toLocaleTimeString(uiLang==="en"?"en-GB":"ar-SA-u-nu-latn",{hour:"2-digit",minute:"2-digit"});
-  return d.toDateString()===n.toDateString()?hm:d.toLocaleDateString(uiLang==="en"?"en-GB":"ar-SA-u-nu-latn",{day:"numeric",month:"short"})+" "+hm};
+const CL=(a,e)=>(EO||uiLang==="en")?e:a;
+const tm=t=>new Date(t).toLocaleTimeString((EO||uiLang==="en")?"en-GB":"ar-SA-u-nu-latn",{hour:"2-digit",minute:"2-digit"});
+const dayL=t=>{const d=new Date(t),n=new Date(),y=new Date(n-864e5);if(d.toDateString()===n.toDateString())return CL("اليوم","Today");if(d.toDateString()===y.toDateString())return CL("أمس","Yesterday");
+  return d.toLocaleDateString((EO||uiLang==="en")?"en-GB":"ar-SA-u-nu-latn-ca-gregory",{day:"numeric",month:"long",year:"numeric"})};
+const CI={
+  smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.500-.7 3.5-2"/><path d="M9 9.500h.01M15 9.500h.01"/>',
+  clip:'<path d="M20 11.500l-8 8a5 5 0 0 1-7-7l8.500-8.500a3.400 3.400 0 0 1 4.800 4.800l-8.500 8.500a1.700 1.700 0 0 1-2.400-2.400l7.800-7.800"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/>',
+  send:'<path d="M4 4l17 8-17 8 2-8zM6 12h8"/>',
+  back:'<path d="M9 5l7 7-7 7"/>',
+  more:'<path d="M12 5h.01M12 12h.01M12 19h.01"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  t1:'<path d="M5 12.500l4 4L19 6.500"/>',
+  t2:'<path d="M2 12.500l4 4L16 6.500M11.500 15.500l1 1L22.500 6.500"/>'};
+const ci=(n,c)=>`<svg class="ci${c?" "+c:""}" viewBox="0 0 24 24" aria-hidden="true">${CI[n]}</svg>`;
+const EMOJIS=["😀 😃 😄 😁 😆 😅 😂 🤣 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😋 😛 😜 🤪 😝 🤗 🤭 🤫 🤔 🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 😌 😔 😪 😴 😷 🤒 🤕 🤢 🤧 🥵 🥶 🥴 😵 🤯 🥳 😎 🤓 🧐 😕 😟 🙁 😮 😯 😲 😳 🥺 😦 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠",
+  "👍 👎 👌 🤌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ ✋ 🤚 🖐 🖖 👋 🤝 👏 🙌 👐 🤲 🙏 ✍️ 💪 👀 🧠 🗣 👤 👥",
+  "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 🌹 🌷 🌸 🌺 🌻 ✨ ⭐ 🌟 🔥 💯 🎉 🎊 🎁 🎂 🏆 🥇 🎯",
+  "📚 📖 📝 ✏️ 📌 📎 💡 ✅ ❌ ❓ ❗ ⏰ 📅 📱 💻 🎧 🎤 📷 🌙 ☀️ ☕ 🍵 🍰 🍫 🍕 🍔 🚗 ✈️ 🏠 🕌 🌍 ⚽"];
+const WALLS=["#efeae2","#ffffff","#dcebe2","#dbe7f3","#f3e1e1","#ece4f4","#0b141a","#0B1F3A"];
+const wallKey=()=>"ram-wall-"+(A?A.uid:"");
+function getWall(){try{return JSON.parse(localStorage.getItem(wallKey())||"{}")}catch(e){return {}}}
+function setWall(w){try{localStorage.setItem(wallKey(),JSON.stringify(w))}catch(e){toast(CL("تعذّر حفظ الخلفية. جرّب صورة أصغر.","Couldn't save the background. Try a smaller image."));return}paintWall()}
+function paintWall(){const l=$("#chatList");if(!l)return;const w=getWall();l.style.background=w.img?`#000 url("${w.img}") center/cover no-repeat`:(w.c||WALLS[0])}
+function toData(file,max,limit){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{let s=Math.min(1,max/Math.max(im.width,im.height)),q=.82,d="";const c=document.createElement("canvas");
+    for(let i=0;i<8;i++){c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      d=c.toDataURL("image/jpeg",q);if(d.length<=limit)break;s*=.82;q=Math.max(.5,q-.08)}
+    URL.revokeObjectURL(u);d.length<=limit?res(d):rej(new Error("BIG"))};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("IMG"))};im.src=u})}
 async function loadMsgs(uid){const out=[];let pt="";
   do{const j=await fs("GET","/chats/"+uid+"/msgs",null,"?pageSize=300&orderBy=ts"+(pt?"&pageToken="+encodeURIComponent(pt):""));if(!j)break;
-    for(const d of j.documents||[]){const f=d.fields||{};out.push({f:dv(f.f),t:dv(f.t)||"",ts:dv(f.ts)||0})}pt=j.nextPageToken||""}while(pt&&out.length<2000);
+    for(const d of j.documents||[]){const f=d.fields||{},o={id:String(d.name||"").split("/").pop()};for(const k in f)o[k]=dv(f[k]);o.ts=o.ts||0;o.t=o.t||"";out.push(o)}pt=j.nextPageToken||""}while(pt&&out.length<2000);
   return out}
 async function chatMeta(uid,fields){const mask=Object.keys(fields).map(k=>"updateMask.fieldPaths="+k).join("&");const f={};for(const k in fields)f[k]=fv(fields[k]);
   await fs("PATCH","/chats/"+uid,{fields:f},"?"+mask)}
 async function checkUnread(){if(!A)return;try{const d=await fs("GET","/chats/"+A.uid);const u=!!(d&&d.fields&&dv(d.fields.uu));
   if(u!==chatUnread){chatUnread=u;if(player.hidden&&$("#modal").hidden&&view!=="chat")render();else markDots()}}catch(e){}}
 function markDots(){document.querySelectorAll('[data-go="profile"]').forEach(b=>b.classList.toggle("hasdot",chatUnread))}
-function openChat(uid,name,mail){if(uid!==chatUid){const i=$("#chatIn");if(i)i.value=""}chatUid=uid||A.uid;chatName=name||"";chatMail=mail||"";inPick=false;chatMsgs=null;view="chat";render();scrollTo(0,0)}
-function chatHTML(){const mine=chatUid===A.uid?"u":"a",adm=mine==="a";
-  const list=chatMsgs===null?`<p class="chat-empty">جارٍ التحميل…</p>`:chatMsgs.length?chatMsgs.map(m=>`<div class="msg ${m.f===mine?"me":"them"}"><div class="bub" dir="auto">${esc(m.t)}</div><small>${tm(m.ts)}</small></div>`).join(""):
-    `<p class="chat-empty">${adm?"ما فيه رسائل.":uiLang==="en"?"Ask a question or share feedback, and the <bdi>RAM FOR ENGLISH</bdi> team will reply here.":"اكتب سؤالك أو ملاحظتك، ويرد عليك فريق <bdi>RAM FOR ENGLISH</bdi> هنا."}</p>`;
-  return `<div class="view chatv"><button type="button" class="backbtn" data-go="${adm?"inbox":"profile"}" style="align-self:flex-start"><svg><use href="#i-back"/></svg><span style="display:inline">رجوع</span></button>
-    <h1>${adm?esc(chatName||"مستخدم"):"المحادثة"}</h1><div class="chat" id="chatList">${list}</div>
-    <form class="chatbar" id="chatForm"><textarea id="chatIn" rows="1" maxlength="1000" placeholder="اكتب رسالتك" aria-label="اكتب رسالتك" dir="auto"></textarea><button type="submit" class="b3" id="chatSend">إرسال</button></form></div>`}
-async function refreshChat(force){if(view!=="chat"||chatBusy)return;chatBusy=true;
-  try{const m=await loadMsgs(chatUid);const ch=!chatMsgs||m.length!==chatMsgs.length;chatMsgs=m;
-    if(ch||force){const l=$("#chatList");if(l){const was=l.scrollHeight-l.scrollTop-l.clientHeight<40;const tmp=document.createElement("div");tmp.innerHTML=chatHTML();l.innerHTML=tmp.querySelector("#chatList").innerHTML;if(was||force)l.scrollTop=l.scrollHeight}}
-    const me=chatUid===A.uid?"uu":"ua";if(m.length)chatMeta(chatUid,{[me]:0}).catch(()=>{});if(me==="uu"&&chatUnread){chatUnread=false;markDots()}}catch(e){}
+function openChat(uid,name,mail){closeChat();chatUid=uid||A.uid;chatName=name||"";chatMail=mail||"";chatMsgs=null;chatDoc={};chatKey="";chatReply=null;inPick=false;view="chat";render()}
+const isAdm=()=>chatUid!==A.uid;
+const mineF=()=>isAdm()?"a":"u";
+const kindText=m=>m.k==="img"?CL("صورة","Photo"):m.k==="aud"?CL("رسالة صوتية","Voice message"):m.t;
+function msgsHTML(){
+  if(chatMsgs===null)return `<p class="chat-empty">${CL("جارٍ التحميل…","Loading…")}</p>`;
+  if(!chatMsgs.length)return `<p class="chat-empty">${isAdm()?CL("ما فيه رسائل. اكتب أول رسالة.","No messages yet. Write the first one."):CL("اكتب سؤالك أو ملاحظتك، ويرد عليك فريق RAM FOR ENGLISH هنا.","Ask a question or share feedback, and the RAM FOR ENGLISH team will reply here.")}</p>`;
+  const mine=mineF(),read=+(isAdm()?chatDoc.ru:chatDoc.ra)||0;let day="",prev="";
+  return chatMsgs.map(m=>{let sep="";const d=new Date(m.ts).toDateString();if(d!==day){day=d;prev="";sep=`<div class="cday">${dayL(m.ts)}</div>`}
+    const me=m.f===mine,first=prev!==m.f;prev=m.f;
+    let body;
+    if(m.del)body=`<i class="gone">${CL("تم حذف هذه الرسالة","This message was deleted")}</i>`;
+    else{const q=m.rt?`<button type="button" class="quote" data-goto="${esc(m.rid||"")}"><b>${m.rf===mine?CL("أنت","You"):esc(isAdm()?chatName||CL("مستخدم","User"):"RAM FOR ENGLISH")}</b><span dir="auto">${esc(m.rt)}</span></button>`:"";
+      const md=m.k==="img"?`<img class="cimg" data-mid="${esc(m.m)}" alt="${CL("صورة","Photo")}">`:m.k==="aud"?`<div class="caud"><audio controls preload="metadata" data-mid="${esc(m.m)}"></audio><small>${fmtDur(m.dur)}</small></div>`:"";
+      body=q+md+(m.t?`<span class="txt" dir="auto">${esc(m.t)}</span>`:"")}
+    return sep+`<div class="msg ${me?"me":"them"}${first?" first":""}" data-id="${esc(m.id)}"><div class="bub" data-notr>${body}<span class="meta"><time>${tm(m.ts)}</time>${me&&!m.del?(m.ts<=read?ci("t2","read"):ci(m.pending?"t1":"t1","sent")):""}</span></div></div>`}).join("")}
+const fmtDur=s=>{s=+s||0;return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function paintMsgs(stick){const l=$("#chatList");if(!l)return;const was=stick||l.scrollHeight-l.scrollTop-l.clientHeight<80,top=l.scrollTop;
+  l.innerHTML=msgsHTML();l.scrollTop=was?l.scrollHeight:top;hydrate(was)}
+function hydrate(stick){const uid=chatUid;document.querySelectorAll("#chatList [data-mid]").forEach(async el=>{const id=el.dataset.mid;if(!id)return;
+  try{let p=chatMedia.get(id);if(!p){p=fs("GET","/chats/"+uid+"/media/"+id).then(j=>{const d=j&&j.fields&&dv(j.fields.d);if(!d)throw new Error("X");const [h,b]=d.split(",");const bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([a],{type:h.slice(5).replace(";base64","")}))});chatMedia.set(id,p)}
+    const url=await p;if(!el.isConnected)return;el.addEventListener(el.tagName==="IMG"?"load":"loadedmetadata",()=>{const l=$("#chatList");if(l&&stick)l.scrollTop=l.scrollHeight},{once:true});el.src=url}
+  catch(e){chatMedia.delete(id)}})}
+async function refreshChat(force){if(view!=="chat"||chatBusy||!A)return;chatBusy=true;const uid=chatUid;
+  try{const d=await fs("GET","/chats/"+uid);if(uid!==chatUid){chatBusy=false;return}
+    const f={};if(d&&d.fields)for(const k in d.fields)f[k]=dv(d.fields[k]);
+    const key=(f.upd||0)+"|"+(f.rev||0),readKey=(f.ru||0)+"|"+(f.ra||0),oldRead=(chatDoc.ru||0)+"|"+(chatDoc.ra||0);chatDoc=f;
+    if(force||chatMsgs===null||key!==chatKey){const m=await loadMsgs(uid);if(uid!==chatUid){chatBusy=false;return}chatKey=key;chatMsgs=m;paintMsgs(force)}
+    else if(readKey!==oldRead)paintMsgs();
+    const adm=isAdm(),other=chatMsgs.filter(x=>x.f!==mineF()).reduce((a,x)=>Math.max(a,x.ts),0),mark=adm?"ra":"ru",flag=adm?"ua":"uu";
+    if(d&&document.visibilityState==="visible"&&(other>(+f[mark]||0)||f[flag])){const up={[mark]:other,[flag]:0};chatDoc[mark]=other;chatDoc[flag]=0;chatMeta(uid,up).catch(()=>{})}
+    if(!adm&&chatUnread){chatUnread=false;markDots()}}
+  catch(e){if(chatMsgs===null){const l=$("#chatList");if(l)l.innerHTML=`<p class="chat-empty">${CL("تعذّر تحميل المحادثة.","Couldn't load the chat.")}</p>`}}
   chatBusy=false}
-function renderChat(){if(!A){view="profile";renderProfile();return}
-  const old=$("#chatIn"),keep=old&&old.dataset.uid===chatUid?{v:old.value,f:document.activeElement===old}:null;
-  $("#view").innerHTML=chatHTML();const l=$("#chatList");$("#chatIn").dataset.uid=chatUid;if(keep){$("#chatIn").value=keep.v;if(keep.f)$("#chatIn").focus()}l.scrollTop=l.scrollHeight;
-  const inp=$("#chatIn");inp.addEventListener("input",()=>{inp.style.height="auto";inp.style.height=Math.min(140,inp.scrollHeight)+"px"});
-  inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!("ontouchstart" in window)){e.preventDefault();$("#chatForm").requestSubmit()}});
-  $("#chatForm").addEventListener("submit",e=>{e.preventDefault();sendMsg()});
-  refreshChat(true);clearInterval(chatT);chatT=setInterval(()=>{if(view!=="chat"){clearInterval(chatT);return}if(document.visibilityState==="visible")refreshChat()},8000)}
-async function sendMsg(){const inp=$("#chatIn"),t=inp.value.trim();if(!t)return;const btn=$("#chatSend");btn.disabled=true;
-  const adm=chatUid!==A.uid,now=Date.now();
-  try{await fs("POST","/chats/"+chatUid+"/msgs",{fields:{f:fv(adm?"a":"u"),t:fv(t),ts:fv(now)}});
-    await chatMeta(chatUid,adm?Object.assign({last:t.slice(0,120),upd:now,uu:1,lf:"a"},chatName?{name:chatName}:{},chatMail?{email:chatMail}:{}):{last:t.slice(0,120),upd:now,ua:1,lf:"u",name:A.name||"",email:A.email||""});
-    inp.value="";inp.style.height="";chatMsgs=(chatMsgs||[]).concat({f:adm?"a":"u",t,ts:now});
-    const l=$("#chatList");const tmp=document.createElement("div");tmp.innerHTML=chatHTML();l.innerHTML=tmp.querySelector("#chatList").innerHTML;l.scrollTop=l.scrollHeight;
-    token().then(id=>fetch(CHAT_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:id,to:adm?"user":"admin",uid:chatUid,text:t})})).catch(()=>{})}
-  catch(e){toast("تعذّر الإرسال. حاول مرة ثانية.")}
+function fitChat(){const r=$("#chatRoot"),v=window.visualViewport;if(!r||!v)return;r.style.height=v.height+"px";r.style.top=v.offsetTop+"px";const l=$("#chatList");if(l&&document.activeElement===$("#chatIn"))l.scrollTop=l.scrollHeight}
+if(window.visualViewport){visualViewport.addEventListener("resize",fitChat);visualViewport.addEventListener("scroll",fitChat)}
+function closeChat(){stopRec(false);const r=$("#chatRoot");if(r)r.remove();document.documentElement.classList.remove("in-chat");clearInterval(chatT)}
+function renderChat(){if(!A){closeChat();view="profile";renderProfile();return}
+  const cur=$("#chatRoot");if(cur&&cur.dataset.uid===chatUid)return;closeChat();
+  $("#view").innerHTML="";const adm=isAdm(),title=adm?(chatName||CL("مستخدم","User")):"RAM FOR ENGLISH";
+  const r=document.createElement("div");r.id="chatRoot";r.className="chatv";r.dataset.uid=chatUid;
+  r.innerHTML=`<header class="chead"><button type="button" class="cbtn" data-go="${adm?"inbox":"profile"}" aria-label="${CL("رجوع","Back")}">${ci("back","flip")}</button><span class="cava" data-notr>${esc(title.trim().charAt(0).toUpperCase())}</span><div class="cname" data-notr><b>${esc(title)}</b>${adm&&chatMail?`<small>${esc(chatMail)}</small>`:""}</div><button type="button" class="cbtn" data-cmenu aria-label="${CL("خلفية المحادثة","Chat background")}">${ci("more")}</button></header>
+  <div class="chat" id="chatList"></div>
+  <div class="replybar" id="replyBar" hidden><div data-notr><b id="replyWho"></b><span id="replyTxt" dir="auto"></span></div><button type="button" class="cbtn" data-noreply aria-label="${CL("إلغاء الرد","Cancel reply")}">${ci("x")}</button></div>
+  <form class="chatbar" id="chatForm"><div class="cfield"><button type="button" class="cbtn" id="emoBtn" aria-label="${CL("إيموجي","Emoji")}">${ci("smile")}</button><textarea id="chatIn" rows="1" maxlength="1000" placeholder="${CL("رسالة","Message")}" aria-label="${CL("رسالة","Message")}" dir="auto"></textarea><button type="button" class="cbtn" id="picBtn" aria-label="${CL("إرسال صورة","Send a photo")}">${ci("clip")}</button></div><button type="submit" class="cgo" id="chatSend"></button></form>
+  <div class="recbar" id="recBar" hidden><button type="button" class="cbtn" data-reccancel aria-label="${CL("إلغاء التسجيل","Cancel recording")}">${ci("trash")}</button><span class="recdot"></span><span id="recTime">0:00</span><span class="rechint">${CL("جارٍ التسجيل","Recording")}</span><button type="button" class="cgo" data-recsend aria-label="${CL("إرسال","Send")}">${ci("send","flip")}</button></div>
+  <div class="emos" id="emoBox" hidden data-notr>${EMOJIS.map(g=>`<div>${g.split(" ").map(e=>`<button type="button" data-emo="${e}">${e}</button>`).join("")}</div>`).join("")}</div>
+  <input type="file" id="picIn" accept="image/*" hidden><input type="file" id="wallIn" accept="image/*" hidden>
+  <div class="csheet" id="cSheet" hidden></div>`;
+  document.body.appendChild(r);document.documentElement.classList.add("in-chat");
+  const inp=$("#chatIn");
+  const grow=()=>{inp.style.height="auto";inp.style.height=Math.min(120,inp.scrollHeight)+"px";goIcon()};
+  inp.addEventListener("input",grow);inp.addEventListener("focus",()=>{$("#emoBox").hidden=true});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!("ontouchstart" in window)){e.preventDefault();if(inp.value.trim())sendText()}});
+  $("#chatForm").addEventListener("submit",e=>{e.preventDefault();inp.value.trim()?sendText():startRec()});
+  $("#emoBtn").addEventListener("click",()=>{const b=$("#emoBox");b.hidden=!b.hidden;if(!b.hidden)inp.blur();const l=$("#chatList");l.scrollTop=l.scrollHeight});
+  $("#picBtn").addEventListener("click",()=>$("#picIn").click());
+  $("#picIn").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+    try{const d=await toData(f,1280,700000);await sendMedia("img",d)}catch(x){toast(CL("تعذّر إرسال الصورة.","Couldn't send the photo."))}});
+  $("#wallIn").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+    try{setWall({img:await toData(f,1100,600000)})}catch(x){toast(CL("تعذّر فتح الصورة.","Couldn't open the image."))}});
+  goIcon();paintWall();paintMsgs(true);fitChat();refreshChat(true);
+  clearInterval(chatT);chatT=setInterval(()=>{if(view!=="chat"){closeChat();return}if(document.visibilityState==="visible")refreshChat()},5000)}
+function goIcon(){const b=$("#chatSend"),i=$("#chatIn");if(!b||!i)return;const t=!!i.value.trim();if(b.dataset.m===String(t))return;b.dataset.m=String(t);b.innerHTML=t?ci("send","flip"):ci("mic");b.setAttribute("aria-label",t?CL("إرسال","Send"):CL("تسجيل رسالة صوتية","Record a voice message"))}
+function setReply(m){chatReply=m;const b=$("#replyBar");if(!b)return;b.hidden=!m;if(!m)return;
+  $("#replyWho").textContent=m.f===mineF()?CL("أنت","You"):(isAdm()?chatName||CL("مستخدم","User"):"RAM FOR ENGLISH");$("#replyTxt").textContent=kindText(m).slice(0,120);$("#chatIn").focus()}
+async function post(fields,preview){
+  const uid=chatUid,adm=isAdm(),now=Date.now(),m=Object.assign({f:adm?"a":"u",t:"",ts:now},fields);
+  if(chatReply){m.rid=chatReply.id;m.rf=chatReply.f;m.rt=kindText(chatReply).slice(0,120)}
+  const doc={};for(const k in m)doc[k]=fv(m[k]);
+  const res=await fs("POST","/chats/"+uid+"/msgs",{fields:doc});
+  m.id=String((res&&res.name)||now).split("/").pop();
+  if(uid===chatUid){setReply(null);chatMsgs=(chatMsgs||[]).concat(m);paintMsgs(true)}
+  await chatMeta(uid,adm?Object.assign({last:preview.slice(0,120),upd:now,rev:now,uu:1,lf:"a"},chatName?{name:chatName}:{},chatMail?{email:chatMail}:{}):{last:preview.slice(0,120),upd:now,rev:now,ua:1,lf:"u",name:A.name||"",email:A.email||""});
+  token().then(id=>fetch(CHAT_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:id,to:adm?"user":"admin",uid,text:preview})})).catch(()=>{})}
+async function sendText(){const inp=$("#chatIn"),t=inp.value.trim();if(!t)return;const btn=$("#chatSend");btn.disabled=true;
+  try{inp.value="";inp.style.height="";goIcon();await post({t},t)}
+  catch(e){if(inp.isConnected&&!inp.value){inp.value=t;goIcon()}toast(CL("تعذّر الإرسال. حاول مرة ثانية.","Couldn't send. Try again."))}
   btn.disabled=false}
+async function sendMedia(k,data,dur){
+  toast(CL("جارٍ الإرسال…","Sending…"));
+  const res=await fs("POST","/chats/"+chatUid+"/media",{fields:{d:fv(data),f:fv(mineF()),ts:fv(Date.now())}});
+  const id=String(res.name).split("/").pop();
+  await post(Object.assign({k,m:id},dur!==undefined?{dur}:{}),k==="img"?CL("صورة","Photo"):CL("رسالة صوتية","Voice message"))}
+async function startRec(){if(chatRec)return;
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast(CL("التسجيل غير مدعوم في هذا المتصفح.","Recording isn't supported in this browser."));return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast(CL("اسمح للتطبيق باستخدام المايك.","Allow the app to use the microphone."));return}
+  if(view!=="chat"||chatRec){stream.getTracks().forEach(t=>t.stop());return}
+  const type=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(t=>MediaRecorder.isTypeSupported(t));
+  const mr=new MediaRecorder(stream,Object.assign({audioBitsPerSecond:32000},type?{mimeType:type}:{})),R={mr,stream,parts:[],start:Date.now(),send:false,dur:0};chatRec=R;
+  mr.ondataavailable=e=>{if(e.data.size)R.parts.push(e.data)};
+  mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(R.send)shipRec(R)};
+  mr.start();$("#chatForm").hidden=true;$("#emoBox").hidden=true;$("#recBar").hidden=false;$("#recTime").textContent="0:00";
+  R.t=setInterval(()=>{const s=Math.floor((Date.now()-R.start)/1000);const el=$("#recTime");if(el)el.textContent=fmtDur(Math.min(60,s));
+    if(s>=60&&mr.state==="recording"){R.dur=60;clearInterval(R.t);mr.stop();toast(CL("وصلت دقيقة. اضغط إرسال.","One minute reached. Tap send."))}},250)}
+function shipRec(R){const blob=new Blob(R.parts,{type:(R.mr.mimeType||"audio/webm").split(";")[0]});if(!blob.size)return;
+  const fr=new FileReader();fr.onload=async()=>{try{if(fr.result.length>950000)throw new Error("BIG");await sendMedia("aud",fr.result,R.dur)}catch(e){toast(CL("تعذّر إرسال التسجيل.","Couldn't send the recording."))}};fr.readAsDataURL(blob)}
+function stopRec(send){const R=chatRec;if(!R)return;chatRec=null;clearInterval(R.t);R.send=send;R.dur=R.dur||Math.max(1,Math.round((Date.now()-R.start)/1000));
+  if(R.mr.state!=="inactive")R.mr.stop();else if(send)shipRec(R);
+  const f=$("#chatForm");if(f){f.hidden=false;$("#recBar").hidden=true}}
+async function delMsg(m){const uid=chatUid,now=Date.now();
+  const mask=["del","t","k","m","dur","rt","rf","rid"].map(x=>"updateMask.fieldPaths="+x).join("&");
+  try{await fs("PATCH","/chats/"+uid+"/msgs/"+m.id,{fields:{del:fv(1)}},"?"+mask);
+    if(m.m){fs("DELETE","/chats/"+uid+"/media/"+m.m).catch(()=>{});chatMedia.delete(m.m)}
+    const last=chatMsgs[chatMsgs.length-1]===m;for(const k of ["k","m","dur","rt","rf","rid"])delete m[k];m.t="";m.del=1;paintMsgs();
+    await chatMeta(uid,Object.assign({rev:now},last?{last:CL("رسالة محذوفة","Deleted message")}:{}))}
+  catch(e){toast(CL("تعذّر الحذف.","Couldn't delete."))}}
+function sheet(html){const s=$("#cSheet");if(!s)return;s.innerHTML=html?`<div class="csheet-in">${html}</div>`:"";s.hidden=!html}
+function msgMenu(m){sheet(`<button type="button" data-act="reply" data-mid2="${esc(m.id)}">${CL("رد","Reply")}</button>${m.t?`<button type="button" data-act="copy" data-mid2="${esc(m.id)}">${CL("نسخ","Copy")}</button>`:""}${m.f===mineF()?`<button type="button" class="danger" data-act="del" data-mid2="${esc(m.id)}">${CL("حذف للجميع","Delete for everyone")}</button>`:""}`)}
+function wallMenu(){sheet(`<b>${CL("خلفية المحادثة","Chat background")}</b><div class="walls">${WALLS.map(c=>`<button type="button" data-wall="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}</div><button type="button" data-wallpic>${CL("صورة من جهازك","Photo from your device")}</button>`)}
+document.addEventListener("click",e=>{if(!e.target.closest("#chatRoot"))return;const q=s=>e.target.closest(s);let x;
+  if(q("[data-cmenu]"))return wallMenu();
+  if(q("[data-noreply]"))return setReply(null);
+  if(q("[data-reccancel]"))return stopRec(false);
+  if(q("[data-recsend]"))return stopRec(true);
+  if(x=q("[data-emo]")){const i=$("#chatIn"),a=i.selectionStart,b=i.selectionEnd;i.setRangeText(x.dataset.emo,a,b,"end");i.dispatchEvent(new Event("input"));return}
+  if(x=q("[data-wall]")){setWall({c:x.dataset.wall});return sheet("")}
+  if(q("[data-wallpic]")){sheet("");return $("#wallIn").click()}
+  if(x=q("[data-act]")){const m=(chatMsgs||[]).find(v=>v.id===x.dataset.mid2);const act=x.dataset.act;if(!m)return sheet("");
+    if(act==="del"){if(x.dataset.sure){sheet("");delMsg(m)}else{x.dataset.sure="1";x.textContent=CL("اضغط مرة ثانية للحذف","Tap again to delete")}return}
+    sheet("");if(act==="reply")setReply(m);else navigator.clipboard.writeText(m.t).then(()=>toast(CL("انتسخ","Copied"))).catch(()=>{});return}
+  if(q("#cSheet")){if(e.target.id==="cSheet")sheet("");return}
+  if(x=q("[data-goto]")){const t=document.querySelector(`#chatList [data-id="${CSS.escape(x.dataset.goto)}"]`);if(t){t.scrollIntoView({block:"center"});t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),1200)}return}
+  if((x=q("img.cimg"))&&x.src&&!q("[data-big]")){const o=document.createElement("div");o.className="cbig";o.dataset.big="1";o.innerHTML=`<img src="${x.src}" alt="">`;o.addEventListener("click",ev=>{ev.stopPropagation();o.remove()});$("#chatRoot").appendChild(o);return}
+  if(q("audio"))return;
+  if(x=q(".msg .bub")){const m=(chatMsgs||[]).find(v=>v.id===x.parentElement.dataset.id);if(m&&!m.del&&!String(getSelection()))msgMenu(m)}});
 function pickRows(){const q=pickQ.trim().toLowerCase(),L=pickL.filter(u=>!q||(u.name||"").toLowerCase().includes(q)||(u.email||"").toLowerCase().includes(q));
   $("#pickList").innerHTML=L.length?L.map(u=>`<button type="button" class="inrow" data-chat="${esc(u.id)}" data-cname="${esc(u.name||u.email||"")}" data-cmail="${esc(u.email||"")}"><div><b>${esc(u.name||"بدون اسم")}</b><small>${esc(u.email||"")}</small></div><span>${rel(u.last)}</span></button>`).join(""):`<p class="chat-empty">ما في نتائج.</p>`}
 async function renderPick(){const old=$("#pickQ"),f=old&&document.activeElement===old;
