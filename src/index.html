@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-29-g">
+<meta name="app-build" content="2026-12-29-h">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -2209,7 +2209,6 @@ document.addEventListener("click",e=>{const md=e.target.closest("[data-setmode]"
   const b=e.target.closest("[data-setlang]");if(b&&b.dataset.setlang!==uiLang)setUiLang(b.dataset.setlang)});
 function modeBtns(){document.querySelectorAll(".langbtn,.w-langbtn").forEach(b=>{b.removeAttribute("data-setlang");b.dataset.setmode=EO?"ar":"en";b.textContent=EO?"عربي + English":"English only"})}
 modeBtns();
-if(uiLang==="en")setUiLang("en");
 
 /* ---------- Account (Firebase REST) ---------- */
 const FB={key:"AIzaSyDQgvcZq6rnN_Abq3lqOmKE9HOdz3_SXOI",pid:"cv-creator-d1fd7"};
@@ -2677,6 +2676,8 @@ if(NAV0&&NAV0.in&&["learn","phrases","words","grammar","practice","profile"].inc
   render();requestAnimationFrame(()=>scrollTo(0,+NAV0.y||0));
 }else showWelcome();
 }
+/* apply English only after every module above is declared */
+if(uiLang==="en")setUiLang("en");
 if(!A)showAuth();else{startApp();const hh=location.hash;if(hh==="#chat")setTimeout(()=>openChat(),300);else if(hh==="#inbox")setTimeout(()=>{if(isAdmin){view="inbox";render()}},1800)}
 setInterval(()=>{if(player.hidden&&$("#welcome").hidden&&$("#auth").hidden)render()},60000);
 render();
