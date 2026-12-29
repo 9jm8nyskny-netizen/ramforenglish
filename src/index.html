@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-29-c">
+<meta name="app-build" content="2026-12-29-d">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -2089,7 +2089,7 @@ const EN={
 "جهازك ما يدعم الإشعارات":"Your device doesn't support notifications",
 "عشان توصلك الإشعارات: اضغط زر المشاركة في Safari، بعدها «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من هناك.":"To get notifications: tap the Share button in Safari, then “Add to Home Screen”, and open the app from there.",
 "تمام":"OK",
-"المحادثة":"Messages",
+"المحادثة":"Messages","محادثة جديدة":"New chat",
 "اكتب رسالتك":"Type your message",
 "إرسال":"Send",
 "تعذّر الإرسال. حاول مرة ثانية.":"Couldn't send. Try again."
@@ -2342,7 +2342,7 @@ $("#aForm").addEventListener("submit",async e=>{
 /* admin screen */
 
 /* ---------- Chat (user <-> admin) ---------- */
-let chatUid=null,chatName="",chatMsgs=null,chatBusy=false,chatT=null,chatUnread=false,inbox=null;
+let chatUid=null,chatName="",chatMsgs=null,chatBusy=false,chatT=null,chatUnread=false,inbox=null,chatMail="",inPick=false,pickQ="",pickL=null;
 const CHAT_API=RESET_API+"/notify";
 const tm=t=>{const d=new Date(t),n=new Date();const hm=d.toLocaleTimeString(uiLang==="en"?"en-GB":"ar-SA-u-nu-latn",{hour:"2-digit",minute:"2-digit"});
   return d.toDateString()===n.toDateString()?hm:d.toLocaleDateString(uiLang==="en"?"en-GB":"ar-SA-u-nu-latn",{day:"numeric",month:"short"})+" "+hm};
@@ -2355,7 +2355,7 @@ async function chatMeta(uid,fields){const mask=Object.keys(fields).map(k=>"updat
 async function checkUnread(){if(!A)return;try{const d=await fs("GET","/chats/"+A.uid);const u=!!(d&&d.fields&&dv(d.fields.uu));
   if(u!==chatUnread){chatUnread=u;if(player.hidden&&$("#modal").hidden&&view!=="chat")render();else markDots()}}catch(e){}}
 function markDots(){document.querySelectorAll('[data-go="profile"]').forEach(b=>b.classList.toggle("hasdot",chatUnread))}
-function openChat(uid,name){chatUid=uid||A.uid;chatName=name||"";chatMsgs=null;view="chat";render();scrollTo(0,0)}
+function openChat(uid,name,mail){if(uid!==chatUid){const i=$("#chatIn");if(i)i.value=""}chatUid=uid||A.uid;chatName=name||"";chatMail=mail||"";inPick=false;chatMsgs=null;view="chat";render();scrollTo(0,0)}
 function chatHTML(){const mine=chatUid===A.uid?"u":"a",adm=mine==="a";
   const list=chatMsgs===null?`<p class="chat-empty">جارٍ التحميل…</p>`:chatMsgs.length?chatMsgs.map(m=>`<div class="msg ${m.f===mine?"me":"them"}"><div class="bub" dir="auto">${esc(m.t)}</div><small>${tm(m.ts)}</small></div>`).join(""):
     `<p class="chat-empty">${adm?"ما فيه رسائل.":uiLang==="en"?"Ask a question or share feedback, and the <bdi>RAM FOR ENGLISH</bdi> team will reply here.":"اكتب سؤالك أو ملاحظتك، ويرد عليك فريق <bdi>RAM FOR ENGLISH</bdi> هنا."}</p>`;
@@ -2368,7 +2368,8 @@ async function refreshChat(force){if(view!=="chat"||chatBusy)return;chatBusy=tru
     const me=chatUid===A.uid?"uu":"ua";if(m.length)chatMeta(chatUid,{[me]:0}).catch(()=>{});if(me==="uu"&&chatUnread){chatUnread=false;markDots()}}catch(e){}
   chatBusy=false}
 function renderChat(){if(!A){view="profile";renderProfile();return}
-  $("#view").innerHTML=chatHTML();const l=$("#chatList");l.scrollTop=l.scrollHeight;
+  const old=$("#chatIn"),keep=old&&old.dataset.uid===chatUid?{v:old.value,f:document.activeElement===old}:null;
+  $("#view").innerHTML=chatHTML();const l=$("#chatList");$("#chatIn").dataset.uid=chatUid;if(keep){$("#chatIn").value=keep.v;if(keep.f)$("#chatIn").focus()}l.scrollTop=l.scrollHeight;
   const inp=$("#chatIn");inp.addEventListener("input",()=>{inp.style.height="auto";inp.style.height=Math.min(140,inp.scrollHeight)+"px"});
   inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!("ontouchstart" in window)){e.preventDefault();$("#chatForm").requestSubmit()}});
   $("#chatForm").addEventListener("submit",e=>{e.preventDefault();sendMsg()});
@@ -2376,20 +2377,31 @@ function renderChat(){if(!A){view="profile";renderProfile();return}
 async function sendMsg(){const inp=$("#chatIn"),t=inp.value.trim();if(!t)return;const btn=$("#chatSend");btn.disabled=true;
   const adm=chatUid!==A.uid,now=Date.now();
   try{await fs("POST","/chats/"+chatUid+"/msgs",{fields:{f:fv(adm?"a":"u"),t:fv(t),ts:fv(now)}});
-    await chatMeta(chatUid,adm?{last:t.slice(0,120),upd:now,uu:1,lf:"a"}:{last:t.slice(0,120),upd:now,ua:1,lf:"u",name:A.name||"",email:A.email||""});
+    await chatMeta(chatUid,adm?Object.assign({last:t.slice(0,120),upd:now,uu:1,lf:"a"},chatName?{name:chatName}:{},chatMail?{email:chatMail}:{}):{last:t.slice(0,120),upd:now,ua:1,lf:"u",name:A.name||"",email:A.email||""});
     inp.value="";inp.style.height="";chatMsgs=(chatMsgs||[]).concat({f:adm?"a":"u",t,ts:now});
     const l=$("#chatList");const tmp=document.createElement("div");tmp.innerHTML=chatHTML();l.innerHTML=tmp.querySelector("#chatList").innerHTML;l.scrollTop=l.scrollHeight;
     token().then(id=>fetch(CHAT_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:id,to:adm?"user":"admin",uid:chatUid,text:t})})).catch(()=>{})}
   catch(e){toast("تعذّر الإرسال. حاول مرة ثانية.")}
   btn.disabled=false}
+function pickRows(){const q=pickQ.trim().toLowerCase(),L=pickL.filter(u=>!q||(u.name||"").toLowerCase().includes(q)||(u.email||"").toLowerCase().includes(q));
+  $("#pickList").innerHTML=L.length?L.map(u=>`<button type="button" class="inrow" data-chat="${esc(u.id)}" data-cname="${esc(u.name||u.email||"")}" data-cmail="${esc(u.email||"")}"><div><b>${esc(u.name||"بدون اسم")}</b><small>${esc(u.email||"")}</small></div><span>${rel(u.last)}</span></button>`).join(""):`<p class="chat-empty">ما في نتائج.</p>`}
+async function renderPick(){const old=$("#pickQ"),f=old&&document.activeElement===old;
+  $("#view").innerHTML=`<div class="view"><button type="button" class="backbtn" data-pick="0" style="align-self:flex-start"><svg><use href="#i-back"/></svg><span style="display:inline">رجوع</span></button><h1>محادثة جديدة</h1><input class="adm-search" id="pickQ" type="search" placeholder="ابحث بالاسم أو البريد" aria-label="بحث" value="${esc(pickQ)}"><div class="adm-list" id="pickList"><p class="chat-empty">جارٍ التحميل…</p></div></div>`;
+  $("#pickQ").addEventListener("input",e=>{pickQ=e.target.value;if(pickL)pickRows()});if(f)$("#pickQ").focus();
+  if(pickL){pickRows();return}
+  try{pickL=(await loadUsers()).filter(u=>u.id!==A.uid).sort((a,b)=>(a.name||a.email||"").localeCompare(b.name||b.email||"","ar"))}catch(e){if(view==="inbox"&&inPick)$("#pickList").innerHTML=`<p class="a-err">تعذّر تحميل المستخدمين.</p>`;return}
+  if(view==="inbox"&&inPick)pickRows()}
 async function renderInbox(){
-  $("#view").innerHTML=`<div class="view"><button type="button" class="backbtn" data-go="profile" style="align-self:flex-start"><svg><use href="#i-back"/></svg><span style="display:inline">رجوع</span></button><h1>المحادثات</h1><div class="adm-list" id="inboxList"><p class="chat-empty">جارٍ التحميل…</p></div></div>`;
+  if(inPick)return renderPick();
+  $("#view").innerHTML=`<div class="view"><button type="button" class="backbtn" data-go="profile" style="align-self:flex-start"><svg><use href="#i-back"/></svg><span style="display:inline">رجوع</span></button><h1>المحادثات</h1><button type="button" class="b3" data-pick="1">محادثة جديدة</button><div class="adm-list" id="inboxList"><p class="chat-empty">جارٍ التحميل…</p></div></div>`;
   try{const out=[];let pt="";do{const j=await fs("GET","/chats",null,"?pageSize=300"+(pt?"&pageToken="+encodeURIComponent(pt):""));if(!j)break;
       for(const d of j.documents||[]){const f=d.fields||{},o={id:d.name.split("/").pop()};for(const k in f)o[k]=dv(f[k]);if(o.upd)out.push(o)}pt=j.nextPageToken||""}while(pt);
     inbox=out.sort((a,b)=>(b.upd||0)-(a.upd||0))}catch(e){if(view==="inbox")$("#inboxList").innerHTML=`<p class="a-err">تعذّر تحميل المحادثات.</p>`;return}
-  if(view!=="inbox")return;
+  if(view!=="inbox"||inPick)return;
   $("#inboxList").innerHTML=inbox.length?inbox.map(c=>`<button type="button" class="inrow${c.ua?" new":""}" data-chat="${esc(c.id)}" data-cname="${esc(c.name||c.email||"")}"><div><b>${esc(c.name||"بدون اسم")}</b><small>${esc(c.email||"")}</small></div><p dir="auto">${c.lf==="a"?"أنت: ":""}${esc(c.last||"")}</p><span>${rel(c.upd)}</span></button>`).join(""):`<p class="chat-empty">ما فيه محادثات للحين.</p>`}
-document.addEventListener("click",e=>{const c=e.target.closest("[data-chat]");if(c){openChat(c.dataset.chat,c.dataset.cname);return}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-chat]");if(c){openChat(c.dataset.chat,c.dataset.cname,c.dataset.cmail);return}
+  const k=e.target.closest("[data-pick]");if(k){inPick=k.dataset.pick==="1";pickQ="";pickL=null;renderInbox();scrollTo(0,0);return}
+  if(e.target.closest('[data-go="inbox"]'))inPick=false;
   if(e.target.closest("[data-openchat]"))openChat()});
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const o=e.data&&e.data.open;if(!A)return;if(o==="chat")openChat();else if(o==="inbox"&&isAdmin){view="inbox";render()}});
 let admUsers=null,admQ="",admBusy=false;
