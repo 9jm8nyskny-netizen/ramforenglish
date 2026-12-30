@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-30-c">
+<meta name="app-build" content="2026-12-30-d">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -375,8 +375,11 @@ svg{display:block}
 /* Other views */
 .view{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .view h1{margin:0;font-size:26px;font-weight:700}
-.pltop .pedit{border:0;background:none;color:var(--blue);font-weight:600;font-size:13.5px;cursor:pointer;padding:0;margin-inline-start:10px;font-family:inherit}
+.pltop .pedit,.pmeta .pedit{border:0;background:none;color:var(--blue);font-weight:600;font-size:13.5px;cursor:pointer;padding:0;margin-inline-start:10px;font-family:inherit}
 .plan.late .pline i{background:linear-gradient(90deg,#2FB574,#1E9E5E)}
+body.calm{background:var(--bg)}
+.pcatch[hidden]{display:none}
+.prev{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:12px 0 0;cursor:pointer;font:inherit;font-size:14.5px;font-weight:600;color:var(--fg);text-align:start}.prev b{color:var(--blue)}
 .pcatch{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}.pcatch p{margin:0;font-size:14px;color:var(--fg);font-weight:600}
 .pcbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media (max-width:420px){.pcbtns{grid-template-columns:1fr}}
 .pcbtns button{border:0;background:var(--soft);border-radius:12px;padding:10px 12px;text-align:start;cursor:pointer;display:grid;gap:2px;font-family:inherit;color:var(--fg);transition:box-shadow .15s}
@@ -1270,6 +1273,8 @@ function revCardHTML(){const st=revStats();const L2=PLx;
     :`<button type="button" class="b3 wide" disabled>${st.all?(st.days===1?L2("المراجعة الجاية بكرة","Next review tomorrow"):`${L2("المراجعة الجاية بعد","Next review in")} <span class="en">${st.days}</span> ${L2("أيام","days")}`):L2("ما فيه شي للمراجعة","Nothing to review yet")}</button>`;
   return `<div class="revbox"><div class="rvh"><span class="pic">${ic("clock")}</span><div><b>${L2("صندوق المراجعة","Review box")}</b><span>${L2("كل كلمة أو جملة تغلط فيها ترجع لك بعد يوم، ثم ٣ أيام، ثم أسبوع، لين تثبت.","Every word or sentence you miss comes back after 1 day, then 3 days, then a week, until it sticks.")}</span></div></div>
     <div class="rvbins">${[[L2("بعد يوم","1 day"),st.bins[0]],[L2("بعد ٣ أيام","3 days"),st.bins[1]],[L2("بعد أسبوع","1 week"),st.bins[2]],[L2("ثبتت","Mastered"),st.m]].map(([l,n],k)=>`<div class="rvbin${k===3?" ok":""}"><b class="en">${n}</b><small>${l}</small></div>`).join("")}</div>${btn}</div>`}
+function revRowHTML(){const n=revDue().length;if(!n)return "";
+  return `<button type="button" class="prev" data-review><span>${uiLang==="en"?`Today's review · <span class="en">${n}</span> ${n===1?"item":"items"}`:`مراجعة اليوم · <span class="en">${n}</span>`}</span><b>${PLx("ابدأ","Start")}</b></button>`}
 function revNoteHTML(){const n=revDue().length;if(!n)return "";
   return `<button type="button" class="revnote" data-review><span class="pic">${ic("clock")}</span><div><b>${PLx("مراجعة اليوم","Today's review")}</b><span>${uiLang==="en"?`<span class="en">${n}</span> ${n===1?"item":"items"} you missed before are due`:`<span class="en">${n}</span> ${n===1?"كلمة أو جملة":"كلمات وجمل"} غلطت فيها قبل، موعد مراجعتها اليوم`}</span></div><span class="go">${PLx("ابدأ","Start")}</span></button>`}
 
@@ -1552,11 +1557,10 @@ const statsHTML=()=>{const h=hearts();return `<span class="flag en" title="ال�
 function railHTML(){
   const tx=todayXP(),g=P.goal,h=hearts(),mm=Math.ceil(nextHeartIn()/60000);
   return `<div class="statbar">${statsHTML()}</div>
-  <div class="box"><h3>هدف اليوم</h3><div style="display:flex;align-items:center;gap:12px"><svg style="width:40px;height:40px;color:var(--gold)"><use href="#i-bolt"/></svg>
-    <div style="flex:1"><div style="font-weight:700">اكسب ${g} XP</div><div class="goalbar"><i style="width:${Math.min(100,tx/g*100)}%"></i></div><div class="goalrow"><span class="en">${Math.min(tx,g)} / ${g}</span>${tx>=g?"<span style=\"color:var(--green);font-weight:700\">تم!</span>":""}</div></div></div></div>
-  <div class="box"><h3>القلوب</h3><p>${h>=MAXH?"قلوبك كاملة. كل خطأ في الدرس يكلّفك قلب.":`عندك ${h} من ${MAXH}. القلب الجاي بعد ${mm} دقيقة، أو تدرّب واكسب قلب.`}</p>
-    ${h<MAXH?`<button type="button" class="b3 ghost wide" style="margin-top:12px" data-practice>تدرّب لكسب قلب</button>`:""}</div>
-  <div class="box"><h3>${streak()?`سلسلة ${streak()} ${streak()===1?"يوم":"أيام"}`:"ابدأ سلسلتك"}</h3><p>${P.days.includes(today())?"أنجزت درس اليوم. ارجع بكرة!":"خلّص درس واحد اليوم عشان تزيد السلسلة."}</p></div>`;
+  ${P.plan?"":`<div class="box"><h3>هدف اليوم</h3><div style="display:flex;align-items:center;gap:12px"><svg style="width:40px;height:40px;color:var(--gold)"><use href="#i-bolt"/></svg>
+    <div style="flex:1"><div style="font-weight:700">اكسب ${g} XP</div><div class="goalbar"><i style="width:${Math.min(100,tx/g*100)}%"></i></div><div class="goalrow"><span class="en">${Math.min(tx,g)} / ${g}</span>${tx>=g?"<span style=\"color:var(--green);font-weight:700\">تم!</span>":""}</div></div></div></div>`}
+  ${h>=MAXH?"":`<div class="box"><h3>القلوب</h3><p>${`عندك ${h} من ${MAXH}. القلب الجاي بعد ${mm} دقيقة، أو تدرّب واكسب قلب.`}</p>
+    <button type="button" class="b3 ghost wide" style="margin-top:12px" data-practice>تدرّب لكسب قلب</button></div>`}`;
 }
 function render(){
   setTimeout(markDots,0);
@@ -1565,6 +1569,7 @@ function render(){
   $("#mbar").innerHTML=`<button type="button" class="mback" data-home aria-label="رجوع لشاشة البداية"><svg><use href="#i-back"/></svg></button>`+statsHTML();$("#rail").innerHTML=railHTML();
   document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go===view)));
   const vv=$("#view"),vk=view+"|"+(phrCat||"")+"|"+(gramSel||"")+"|"+(wordCat||"");if(render.k!==vk){render.k=vk;vv.classList.remove("vin");void vv.offsetWidth;vv.classList.add("vin")}
+  document.body.classList.toggle("calm",view==="learn");
   if(view==="learn")renderPath();else if(view==="phrases")renderPhrases();else if(view==="words")renderWords();else if(view==="grammar")renderGrammar();else if(view==="practice")renderPractice();else if(view==="admin"){if(isAdmin)renderAdmin();else{view="profile";renderProfile()}}else if(view==="chat")renderChat();else if(view==="inbox"){if(isAdmin)renderInbox();else{view="profile";renderProfile()}}else renderProfile();
   navSave();
 }
@@ -1594,13 +1599,12 @@ function planHTML(){const pi=planInfo();
   const left=Math.max(0,pi.target-pi.todayN);
   let catchUp="";
   if(behind){const rem=pi.T-pi.done,spread=Math.ceil(rem/Math.max(1,pi.left));
-    catchUp=`<div class="pcatch"><p>${PLx("عادي يصير. اختر الطريقة اللي تريحك عشان ترجع على الخطة:","It happens. Pick the way that suits you to get back on track:")}</p>
+    catchUp=`<div class="pcatch" hidden><p>${PLx("عادي يصير. اختر الطريقة اللي تريحك عشان ترجع على الخطة:","It happens. Pick the way that suits you to get back on track:")}</p>
       <div class="pcbtns"><button type="button" data-plancatch="spread"><b>${PLx("وزّعها على الأيام الجاية","Spread over the coming days")}</b><span>${en?`${N(spread)} ${ls(spread)} a day, same end date`:`${N(spread)} ${ls(spread)} يومياً، ونفس موعد النهاية`}</span></button>
       <button type="button" data-plancatch="week"><b>${PLx("مدّد الخطة أسبوع","Add one week")}</b><span>${en?`Ends ${fmtD(dAdd(pi.end,7))} instead`:`تخلص ${fmtD(dAdd(pi.end,7))} بدل ${fmtD(pi.end)}`}</span></button></div></div>`}
-  return `<div class="plan${behind?" late":""}"><div class="pltop"><b>${en?pi.len[1]+" plan":"خطة "+pi.len[0]}</b><span>${PLx("اليوم","Day")} ${N(Math.min(pi.dDay,pi.dTot))} ${PLx("من","of")} ${N(pi.dTot)}<button type="button" class="pedit" data-planedit>${PLx("تعديل","Edit")}</button></span></div>
+  return `<div class="plan${behind?" late":""}"><div class="pltop"><b>${pi.done>=pi.T?PLx("خطتك","Your plan"):left?(en?`${N(left)} ${ls(left)} left today`:`باقي لك اليوم ${N(left)} ${ls(left)}`):PLx("خلصت هدف اليوم","Today's goal done")}</b><span>${PLx("اليوم","Day")} ${N(Math.min(pi.dDay,pi.dTot))} ${PLx("من","of")} ${N(pi.dTot)}<button type="button" class="pedit" data-planedit>${PLx("تعديل","Edit")}</button></span></div>
     <div class="pline" role="progressbar" aria-valuemin="0" aria-valuemax="${pi.T}" aria-valuenow="${pi.done}"><i style="width:${pi.pct}%"></i><em style="inset-inline-start:${pi.expPct}%" title="${PLx("المفروض توصل هنا اليوم","Where you should be today")}"></em></div>
-    <div class="pmeta"><span>${N(pi.done+"/"+pi.T)} ${PLx("درس","lessons")} · ${N(pi.pct+"%")}</span><span>${st}</span></div>
-    ${pi.done<pi.T?`<div class="ptoday"><div class="pdots">${Array.from({length:Math.min(pi.target,12)},(_,k)=>`<i class="${k<pi.todayN?"on":""}"></i>`).join("")}</div><span>${left?(en?`Today's goal: ${N(left)} ${ls(left)} left`:`هدف اليوم: باقي ${N(left)} ${ls(left)}`):PLx("خلصت هدف اليوم","Today's goal done")}</span></div>`:""}${catchUp}</div>`}
+    <div class="pmeta"><span>${st}</span>${behind?`<button type="button" class="pedit" data-planmore aria-expanded="false">${PLx("عوّض التأخير","Catch up")}</button>`:""}</div>${catchUp}${revRowHTML()}</div>`}
 function planSetup(){const R0=LESSONS.length-planDone();
   if(!R0){toast(PLx("خلصت كل الدروس!","You finished all lessons!"));return}
   const cur=P.plan||{};let m=cur.mins||20,len=null;const en=uiLang==="en",N=n=>`<span class="en">${n}</span>`;
@@ -1640,8 +1644,8 @@ function renderPath(){
     <div class="pagehead"><h1 data-en="${morning?'Good morning':'Good evening'}">${morning?"صباح الخير":"مساء الخير"}</h1><p><span data-en="Completed">أنجزت</span> <span class="en">${nDone}</span> <span data-en="of">من</span> <span class="en">${LESSONS.length}</span> <span data-en="lessons">درس</span></p></div>
     ${hero}
     ${planHTML()}${notifCardHTML()}
-    ${revNoteHTML()}
-    ${nDone<3||P.placed?pc:""}
+    ${P.plan?"":revNoteHTML()}
+    ${nDone<3&&!P.placed?pc:""}
     <div class="lvtabs" role="group" aria-label="المستويات">${lvs.map(l=>`<button type="button" data-lv="${l}" aria-pressed="${l===lv}"><b class="en">${LVL_INFO[l][1]}</b><span>${LVL_INFO[l][0]}</span></button>`).join("")}</div>
     <div class="lvinfo"><p>${esc(LVL_INFO[lv][2])}</p><span class="pc"><span class="en">${dn}/${ls.length}</span> درس</span></div>
     ${lock?`<div class="lvlock jumpbox"><div><b>المستوى مقفل</b><span>تقدر تقفز له مباشرة إذا نجحت في اختبار المستوى ${LVL_INFO[lv-1][1]}: أقل من ٣ أخطاء.</span></div><button type="button" class="b3" data-jump="${lv}">${ic("target")}اختبار القفز</button></div>`:""}
@@ -1677,6 +1681,7 @@ document.addEventListener("click",e=>{
   const st=e.target.closest("[data-start]");if(st){startLesson(LESSONS[+st.dataset.start]);return}
   const gd=e.target.closest("[data-guide]");if(gd){guide(UNITS.find(x=>x.id===+gd.dataset.guide));return}
   if(e.target.closest("[data-placement]")){startPlacement();return}
+  {const m=e.target.closest("[data-planmore]");if(m){const c=m.closest(".plan").querySelector(".pcatch");c.hidden=!c.hidden;m.setAttribute("aria-expanded",String(!c.hidden));return}}
   if(e.target.closest("[data-planstart]")||e.target.closest("[data-planedit]")){planSetup();return}
   {const pc=e.target.closest("[data-plancatch]");if(pc){planCatch(pc.dataset.plancatch);return}}
   const jb=e.target.closest("[data-jump]");if(jb){startJump(+jb.dataset.jump);return}
