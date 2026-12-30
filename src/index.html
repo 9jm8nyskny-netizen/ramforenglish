@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-29-h">
+<meta name="app-build" content="2026-12-30-a">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -456,6 +456,8 @@ html.in-chat,html.in-chat body{overflow:hidden}
 .cgo{width:46px;height:46px;border-radius:50%;border:0;background:var(--navy);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
 .recbar{display:flex;align-items:center;gap:10px;padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 8px)}
 .recbar .rechint{flex:1;color:#54656f;font-size:14px}.recdot{width:10px;height:10px;border-radius:50%;background:#e5484d;animation:recp 1s infinite alternate}@keyframes recp{to{opacity:.25}}
+.cnotif{display:flex;align-items:center;gap:10px;margin:0 8px 6px;background:#fff6dc;color:#5a4300;border-radius:12px;padding:8px 12px;font-size:13.5px}.cnotif span{flex:1;min-width:0}
+.cnotif button{flex:none;border:0;border-radius:8px;background:var(--navy);color:#fff;font:inherit;font-weight:700;padding:7px 16px;cursor:pointer}
 .replybar{display:flex;align-items:center;gap:8px;margin:0 8px;background:#fff;border-radius:12px;padding:6px 8px;border-inline-start:4px solid #1f9d73}
 .replybar div{flex:1;min-width:0;display:grid;text-align:start}.replybar b{font-size:13px;color:#14805d}.replybar span{font-size:13.5px;color:#54656f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .emos{height:240px;flex:none;overflow-y:auto;background:#fff;padding:6px;direction:ltr}
@@ -2268,7 +2270,7 @@ async function signOutNow(){
   clearTimeout(pushT);try{await Promise.race([push(),new Promise(r=>setTimeout(r,4000))])}catch(e){}
   dropSession()}
 window.__appSync=async()=>{if(!A){if(player.hidden&&$("#modal").hidden)render();return}
-  let ch=false;try{ch=await pull()}catch(e){}try{await push()}catch(e){}if(player.hidden&&$("#modal").hidden)render();return ch};
+  let ch=false;try{ch=await pull()}catch(e){}await syncSub();try{await push()}catch(e){}if(player.hidden&&$("#modal").hidden)render();return ch};
 function accountInit(){
   pull().then(ch=>{syncSub();if(ch&&player.hidden&&$("#modal").hidden)render()}).catch(()=>{});
   checkAdmin().then(()=>{beat();if(view==="profile")render()});
@@ -2298,7 +2300,9 @@ const subKey=e=>{let h=0;for(const c of e)h=(h*31+c.charCodeAt(0))|0;return "s"+
 function keepSub(x){const r=subRec(x),k=subKey(r.e);P.pushSubs=P.pushSubs||{};const o=P.pushSubs[k];
   if(!o||o.e!==r.e||o.p!==r.p||o.a!==r.a||o.l!==r.l){P.pushSubs[k]=r;save();return true}return false}
 async function syncSub(){if(!NOTIF_OK||!swReg||!A||Notification.permission!=="granted")return;
-  try{const x=await swReg.pushManager.getSubscription();notifOn=!!x;if(x&&keepSub(x))push()}catch(e){}}
+  try{let x=await swReg.pushManager.getSubscription();
+    if(!x&&!localStorage.getItem("ram-noff"))x=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8k(await vapidPub())});
+    notifOn=!!x;if(x&&keepSub(x))push();paintNotif()}catch(e){}}
 function notifState(){if(!NOTIF_OK)return IOS&&!STANDALONE?"ios":"no";const pm=Notification.permission;
   if(pm==="denied")return "denied";return pm==="granted"&&notifOn?"on":"off"}
 async function enableNotif(){
@@ -2309,10 +2313,12 @@ async function enableNotif(){
     if(pm==="granted"){swReg=swReg||await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error("SW")),10000))]);
       let x=await swReg.pushManager.getSubscription();
       if(!x)x=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8k(await vapidPub())});
+      try{localStorage.removeItem("ram-noff")}catch(e){}
       keepSub(x);notifOn=true;push();toast("تم تفعيل الإشعارات")}
     else toast("ما تم تفعيل الإشعارات")}catch(e){toast("تعذّر تفعيل الإشعارات")}
   notifBusy=false;render()}
 async function disableNotif(){
+  try{localStorage.setItem("ram-noff","1")}catch(e){}
   try{const x=swReg&&await swReg.pushManager.getSubscription();if(x){if(P.pushSubs)delete P.pushSubs[subKey(x.endpoint)];await x.unsubscribe()}}catch(e){}
   notifOn=false;save();push();render()}
 function notifRowHTML(){const st=notifState();
@@ -2324,7 +2330,7 @@ function askNotif(){
   const st=notifState(),ios=st==="ios";
   if(!ios&&!(st==="off"&&NOTIF_OK&&Notification.permission==="default"))return;
   let last=0;try{last=+localStorage.getItem("ram-nask")||0}catch(e){}
-  if(Date.now()-last<(ios?7:3)*864e5)return;
+  if(Date.now()-last<(ios?7:1)*864e5)return;
   try{localStorage.setItem("ram-nask",String(Date.now()))}catch(e){}
   if(ios)modal(`<h2>فعّل الإشعارات</h2><p class="psub">عشان توصلك الإشعارات: اضغط زر المشاركة في Safari، بعدها «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من هناك.</p><div class="ncbtns"><button type="button" class="b3" data-nclose>تمام</button></div>`);
   else modal(`<h2>فعّل الإشعارات</h2><p class="psub">عشان يوصلك جديد التطبيق وتذكير بدروسك.</p><div class="ncbtns"><button type="button" class="b3" data-nask>تفعيل</button><button type="button" class="nclater" data-nclose>لاحقاً</button></div>`)}
@@ -2478,6 +2484,18 @@ async function checkUnread(){if(!A)return;try{const d=await fs("GET","/chats/"+A
 function markDots(){document.querySelectorAll('[data-go="profile"]').forEach(b=>b.classList.toggle("hasdot",chatUnread))}
 function openChat(uid,name,mail){closeChat();chatUid=uid||A.uid;chatName=name||"";chatMail=mail||"";chatMsgs=null;chatDoc={};chatKey="";chatReply=null;inPick=false;view="chat";render()}
 const isAdm=()=>chatUid!==A.uid;
+const peerSubs={};
+/* tells each side when a message will not ring on a phone */
+async function paintNotif(){const el=$("#cNotif");if(!el||!A)return;const uid=chatUid;let text="",btn=false;
+  if(isAdm()){if(!(uid in peerSubs)){try{const d=await fs("GET","/users/"+uid,null,"?mask.fieldPaths=pushsubs");peerSubs[uid]=JSON.parse((d&&d.fields&&dv(d.fields.pushsubs))||"[]").length}catch(e){return}}
+    if(uid!==chatUid||!el.isConnected)return;
+    if(!peerSubs[uid])text=CL("هذا المستخدم ما فعّل الإشعارات، فرسالتك ما بتنبهه.","This user hasn't turned on notifications, so your message won't alert them.")}
+  else{const st=notifState();
+    if(st==="off"){text=CL("فعّل الإشعارات عشان توصلك الردود.","Turn on notifications to get replies.");btn=true}
+    else if(st==="denied")text=CL("الإشعارات مقفلة. فعّلها من إعدادات الجوال للتطبيق.","Notifications are blocked. Allow them in your phone settings.");
+    else if(st==="ios")text=CL("أضف التطبيق للشاشة الرئيسية وافتحه منها عشان توصلك الإشعارات.","Add the app to your Home Screen and open it from there to get notifications.");
+    else if(st==="no")text=CL("متصفحك ما يدعم الإشعارات. افتح التطبيق في Chrome.","This browser can't show notifications. Open the app in Chrome.")}
+  el.hidden=!text;el.innerHTML=text?`<span>${text}</span>${btn?`<button type="button" data-notifon>${CL("تفعيل","Turn on")}</button>`:""}`:""}
 const mineF=()=>isAdm()?"a":"u";
 const kindText=m=>m.k==="img"?CL("صورة","Photo"):m.k==="aud"?CL("رسالة صوتية","Voice message"):m.t;
 function msgsHTML(){
@@ -2518,11 +2536,12 @@ function fitChat(){const r=$("#chatRoot"),v=window.visualViewport;if(!r||!v)retu
 if(window.visualViewport){visualViewport.addEventListener("resize",fitChat);visualViewport.addEventListener("scroll",fitChat)}
 function closeChat(){stopRec(false);const r=$("#chatRoot");if(r)r.remove();document.documentElement.classList.remove("in-chat");clearInterval(chatT)}
 function renderChat(){if(!A){closeChat();view="profile";renderProfile();return}
-  const cur=$("#chatRoot");if(cur&&cur.dataset.uid===chatUid)return;closeChat();
+  const cur=$("#chatRoot");if(cur&&cur.dataset.uid===chatUid){paintNotif();return}closeChat();delete peerSubs[chatUid];
   $("#view").innerHTML="";const adm=isAdm(),title=adm?(chatName||CL("مستخدم","User")):"RAM FOR ENGLISH";
   const r=document.createElement("div");r.id="chatRoot";r.className="chatv";r.dataset.uid=chatUid;
   r.innerHTML=`<header class="chead"><button type="button" class="cbtn" data-go="${adm?"inbox":"profile"}" aria-label="${CL("رجوع","Back")}">${ci("back","flip")}</button>${avaHTML(adm?chatUid:"team",title)}<div class="cname" data-notr><b>${esc(title)}</b><small id="cStat" hidden></small></div><button type="button" class="cbtn" data-cmenu aria-label="${CL("خلفية المحادثة","Chat background")}">${ci("more")}</button></header>
   <div class="chat" id="chatList"></div>
+  <div class="cnotif" id="cNotif" data-notr hidden></div>
   <div class="replybar" id="replyBar" hidden><div data-notr><b id="replyWho"></b><span id="replyTxt" dir="auto"></span></div><button type="button" class="cbtn" data-noreply aria-label="${CL("إلغاء الرد","Cancel reply")}">${ci("x")}</button></div>
   <form class="chatbar" id="chatForm"><div class="cfield"><button type="button" class="cbtn" id="emoBtn" aria-label="${CL("إيموجي","Emoji")}">${ci("smile")}</button><textarea id="chatIn" rows="1" maxlength="1000" placeholder="${CL("رسالة","Message")}" aria-label="${CL("رسالة","Message")}" dir="auto"></textarea><button type="button" class="cbtn" id="picBtn" aria-label="${CL("إرسال صورة","Send a photo")}">${ci("clip")}</button></div><button type="submit" class="cgo" id="chatSend"></button></form>
   <div class="recbar" id="recBar" hidden><button type="button" class="cbtn" data-reccancel aria-label="${CL("إلغاء التسجيل","Cancel recording")}">${ci("trash")}</button><span class="recdot"></span><span id="recTime">0:00</span><span class="rechint">${CL("جارٍ التسجيل","Recording")}</span><button type="button" class="cgo" data-recsend aria-label="${CL("إرسال","Send")}">${ci("send","flip")}</button></div>
@@ -2541,7 +2560,7 @@ function renderChat(){if(!A){closeChat();view="profile";renderProfile();return}
     try{const d=await toData(f,1280,700000);await sendMedia("img",d)}catch(x){toast(CL("تعذّر إرسال الصورة.","Couldn't send the photo."))}});
   $("#wallIn").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
     try{setWall({img:await toData(f,1100,600000)})}catch(x){toast(CL("تعذّر فتح الصورة.","Couldn't open the image."))}});
-  goIcon();paintWall();paintPhotos();paintStat();teamChecked=0;beat();paintMsgs(true);fitChat();refreshChat(true);
+  goIcon();paintWall();paintPhotos();paintStat();paintNotif();teamChecked=0;beat();paintMsgs(true);fitChat();refreshChat(true);
   clearInterval(chatT);chatT=setInterval(()=>{if(view!=="chat"){closeChat();return}if(document.visibilityState==="visible")refreshChat()},5000)}
 function goIcon(){const b=$("#chatSend"),i=$("#chatIn");if(!b||!i)return;const t=!!i.value.trim();if(b.dataset.m===String(t))return;b.dataset.m=String(t);b.innerHTML=t?ci("send","flip"):ci("mic");b.setAttribute("aria-label",t?CL("إرسال","Send"):CL("تسجيل رسالة صوتية","Record a voice message"))}
 function setReply(m){chatReply=m;const b=$("#replyBar");if(!b)return;b.hidden=!m;if(!m)return;
