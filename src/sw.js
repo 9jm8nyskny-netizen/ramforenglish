@@ -11,6 +11,7 @@ self.addEventListener("push", (e) => {
     icon: "/icon-192.png",
     badge: "/icon-192.png",
     data: { url: d.url || "/" },
+    vibrate: [200, 100, 200],
     lang: "ar",
     dir: "auto",
   }));

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAM FOR ENGLISH</title>
-<meta name="app-build" content="2026-12-30-a">
+<meta name="app-build" content="2026-12-30-b">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -2323,7 +2323,13 @@ async function disableNotif(){
   notifOn=false;save();push();render()}
 function notifRowHTML(){const st=notifState();
   const note={ios:"أضف التطبيق للشاشة الرئيسية من زر المشاركة، وافتحه من هناك عشان تقدر تفعّل الإشعارات.",no:"جهازك أو متصفحك ما يدعم الإشعارات.",denied:"الإشعارات مقفلة. فعّلها من إعدادات الجوال للتطبيق."}[st];
-  return `<div class="setrow"><span>الإشعارات</span>${note?`<small class="setnote">${note}</small>`:`<div class="seg"><button type="button" data-notif="1" aria-pressed="${st==="on"}">تشغيل</button><button type="button" data-notif="0" aria-pressed="${st!=="on"}">إيقاف</button></div>`}</div>`}
+  return `<div class="setrow"><span>الإشعارات</span>${note?`<small class="setnote">${note}</small>`:`<div class="seg"><button type="button" data-notif="1" aria-pressed="${st==="on"}">تشغيل</button><button type="button" data-notif="0" aria-pressed="${st!=="on"}">إيقاف</button></div>`}</div>${st==="on"?`<div class="setrow"><span>تأكد إن الإشعار يظهر</span><button type="button" class="b3 sm ghost" data-ntest>${CL("تجربة","Test")}</button></div>`:""}`}
+/* shows a notification from this phone itself, to tell a blocked phone apart from a delivery problem */
+async function testNotif(){
+  try{const r=swReg||await navigator.serviceWorker.ready;
+    await r.showNotification("RAM FOR ENGLISH",{body:CL("هذا إشعار تجربة.","This is a test notification."),icon:"/icon-192.png",vibrate:[200,100,200],tag:"test",renotify:true})}catch(e){}
+  const droid=/Android/i.test(navigator.userAgent);
+  modal(`<h2 data-notr>${CL("ظهر لك الإشعار؟","Did the notification appear?")}</h2><p class="psub" data-notr>${droid?CL("إذا ما ظهر أو ظهر بدون صوت: افتح إعدادات الجوال، ثم التطبيقات، ثم Chrome، ثم الإشعارات، وشغّلها كلها. وإذا التطبيق مضاف للشاشة الرئيسية شغّل إشعاراته بنفس الطريقة، وألغِ توفير البطارية عنه.","If nothing appeared, or it was silent: open phone Settings, Apps, Chrome, Notifications, and turn them all on. If you added the app to your Home Screen, do the same for it and turn off battery saving for it."):CL("إذا ما ظهر: افتح إعدادات الجوال، ثم الإشعارات، وشغّلها للتطبيق.","If nothing appeared, allow notifications for the app in your phone settings.")}</p><div class="ncbtns"><button type="button" class="b3" data-nclose>${CL("تمام","OK")}</button></div>`)}
 function askNotif(){
   if(!A)return;
   if(!$("#modal").hidden||!player.hidden||!$("#welcome").hidden||!$("#auth").hidden){askNotif.done=0;return}
@@ -2342,6 +2348,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-notifon]")){enableNotif();return}
   if(e.target.closest("[data-nask]")){closeModal();enableNotif();return}
   if(e.target.closest("[data-nclose]")){closeModal();return}
+  if(e.target.closest("[data-ntest]")){testNotif();return}
   if(e.target.closest("[data-notiflater]")){P.notifLater=1;save();render()}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").then(r=>{swReg=r;syncSub().then(()=>{if(notifOn)render()})}).catch(()=>{});
 async function resetCall(ep,body){
@@ -2573,7 +2580,8 @@ async function post(fields,preview){
   m.id=String((res&&res.name)||now).split("/").pop();
   if(uid===chatUid){setReply(null);chatMsgs=(chatMsgs||[]).concat(m);paintMsgs(true)}
   await chatMeta(uid,adm?Object.assign({last:preview.slice(0,120),upd:now,rev:now,uu:1,lf:"a"},chatName?{name:chatName}:{},chatMail?{email:chatMail}:{}):{last:preview.slice(0,120),upd:now,rev:now,ua:1,lf:"u",name:A.name||"",email:A.email||""});
-  token().then(id=>fetch(CHAT_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:id,to:adm?"user":"admin",uid,text:preview})})).catch(()=>{})}
+  token().then(id=>fetch(CHAT_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:id,to:adm?"user":"admin",uid,text:preview})}))
+    .then(r=>r.json()).then(j=>{if(adm&&peerSubs[uid]&&j&&j.sent===0)toast(CL("انحفظت الرسالة، بس الإشعار ما وصل لجهازه.","Message saved, but the alert didn't reach their phone."))}).catch(()=>{})}
 async function sendText(){const inp=$("#chatIn"),t=inp.value.trim();if(!t)return;const btn=$("#chatSend");btn.disabled=true;
   try{inp.value="";inp.style.height="";goIcon();await post({t},t)}
   catch(e){if(inp.isConnected&&!inp.value){inp.value=t;goIcon()}toast(CL("تعذّر الإرسال. حاول مرة ثانية.","Couldn't send. Try again."))}
