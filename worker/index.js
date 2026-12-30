@@ -230,12 +230,9 @@ async function notify(env, b) {
   const lj = await lr.json().catch(() => ({}));
   const uid = lr.ok && lj.users && lj.users[0] && lj.users[0].localId;
   if (!uid) return reply({ error: "AUTH" }, 401);
-  // Users are limited to one alert a minute; admin replies always ring.
-  if (b.to !== "user") {
-    const rk = "n:" + uid;
-    if (await env.CODES.get(rk)) return reply({ ok: true, skipped: true });
-    await env.CODES.put(rk, "1", { expirationTtl: 60 });
-  }
+  const rk = "n:" + uid;
+  if (b.to !== "user" && (await env.CODES.get(rk))) return reply({ ok: true, skipped: true }); // admin replies always ring
+  await env.CODES.put(rk, "1", { expirationTtl: 60 });
   const H = { Authorization: "Bearer " + (await adminToken(env)) };
   let targets = [], msg;
   if (b.to === "user") {
